@@ -9,7 +9,7 @@
         scrollbar-gutter: stable;
       }
       :root {
-        --chart-label-w: 128px;
+        --chart-label-w: 160px;
         --chart-gap: 12px;
       }
       .chart-grid {
@@ -42,6 +42,9 @@
         animation: spin 0.7s linear infinite;
         transform-origin: center;
       }
+      summary::-webkit-details-marker {
+        display: none;
+      }
     </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -52,7 +55,56 @@
       <header class="mb-8">
         <h1 class="text-2xl font-semibold tracking-tight">Log-Normal Planner</h1>
         <p class="mt-1 text-sm text-slate-500">Add tasks, then pick a low and high bound.</p>
+        <p id="usage" class="mt-1 text-xs tabular-nums text-slate-400">0 bytes</p>
       </header>
+
+      <details class="group mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <summary
+          class="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 group-open:rounded-b-none [&::-webkit-details-marker]:hidden"
+        >
+          <span>About this planner &amp; how to use it</span>
+          <svg
+            class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-open:rotate-180"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path d="M5.5 7.5L10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </summary>
+        <div class="border-t border-slate-100 px-4 py-4 text-sm leading-relaxed text-slate-600">
+          <div class="max-w-3xl space-y-3">
+            <p>
+              Low-bound / high-bound Monte Carlo simulations of log-normal distributions make better predictions of actual schedules than single-point estimates.
+            </p>
+            <p>
+              The trick is that the schedule is a lie — for two, maybe three reasons. First, you can always cut scope. Second, you can just work harder and put in extra hours. Third, sometimes you can get extra resources.
+            </p>
+            <p>
+              So the schedule is a lie. Still, in lieu of working backwards from a marketing date — which is best (see my post for informal on
+              <a
+                href="https://www.informal.com/insights/three-ways-to-build-a-hardware-schedule"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >picking dates</a>)
+              — this is the best technique I know for finding out whether a date is feasible, or for picking a good line to draw.
+            </p>
+            <div class="pt-1">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">How to use it</h2>
+              <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-slate-600 marker:text-slate-400">
+                <li>Play a round of planning poker to pick the low bound for each task. Repeat for the high bound. Enter the estimates below.</li>
+                <li>Enter any vacations or holidays under Known Dates.</li>
+                <li>Run the simulation. You'll see the sum of best-case and sum of worst-case estimates, but P70 or P90 is usually more reasonable — it comes down to your risk appetite.</li>
+                <li>Plan day-to-day work against the best-case dates. Missing them gives you an early warning that things aren't going well.</li>
+                <li>Track how much buffer you've consumed relative to where you are in the project, then update the estimates and repeat.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </details>
 
       <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
@@ -180,7 +232,7 @@
 
         <ul id="task-list" class="divide-y divide-slate-100"></ul>
 
-        <div id="add-task-footer" class="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+        <div id="add-task-footer" class="border-t border-slate-100 px-4 py-3">
           <button
             id="add-task-bottom"
             type="button"
@@ -188,9 +240,33 @@
           >
             + Add task
           </button>
-          <p id="usage" class="ml-auto text-sm tabular-nums text-slate-500">0 bytes</p>
         </div>
 
+      </section>
+
+      <section class="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-4 py-3">
+          <h2 class="text-sm font-medium text-slate-700">Known dates</h2>
+        </div>
+        <div
+          class="grid items-center gap-x-3 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(12rem,1fr)_11rem_11rem_5rem_auto]"
+        >
+          <span class="text-sm font-medium text-slate-700">Name</span>
+          <span class="text-sm font-medium text-slate-700">Start</span>
+          <span class="text-sm font-medium text-slate-700">End</span>
+          <span class="text-sm font-medium text-slate-700">Days</span>
+          <span class="w-10"><span class="sr-only">Actions</span></span>
+        </div>
+        <ul id="known-list" class="divide-y divide-slate-100"></ul>
+        <div class="border-t border-slate-100 px-4 py-3">
+          <button
+            id="add-known"
+            type="button"
+            class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            + Add date
+          </button>
+        </div>
       </section>
 
       <div
@@ -210,77 +286,17 @@
       </div>
 
       <div class="mt-8 space-y-4">
-      <section id="summary-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Summary</h2>
-        </div>
-        <p class="px-4 pt-3 text-sm text-slate-500">
-          Simulation percentiles land between padding every task at its best case and at its worst case.
-        </p>
-        <div id="output-stats" class="px-4 pb-4 pt-2">
-          <div class="flex w-full max-w-lg flex-col gap-2">
-            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span class="text-xs font-medium text-slate-500">Sum of best cases</span>
-              <span id="stat-sum-mode" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
-              <span class="w-16 text-right text-xs text-slate-400">days</span>
-            </div>
-            <div class="flex flex-col gap-2 border-l-2 border-slate-200 py-0.5 pl-3">
-              <div class="flex h-8 items-center gap-2 rounded-md bg-blue-50 px-2.5">
-                <span class="text-xs font-medium text-blue-700">Median</span>
-                <span id="stat-sim-median" class="ml-auto text-sm font-medium tabular-nums text-blue-800">—</span>
-                <span id="stat-median-date" class="w-16 text-right text-sm font-medium text-blue-800">—</span>
-              </div>
-              <div class="flex h-8 items-center gap-2 rounded-md bg-amber-50 px-2.5">
-                <span class="text-xs font-medium text-amber-800">P<sub>70</sub></span>
-                <span id="stat-sim-p70" class="ml-auto text-sm font-medium tabular-nums text-amber-900">—</span>
-                <span id="stat-p70-date" class="w-16 text-right text-sm font-medium text-amber-900">—</span>
-              </div>
-              <div class="flex h-8 items-center gap-2 rounded-md bg-red-50 px-2.5">
-                <span class="text-xs font-medium text-red-700">P<sub>90</sub></span>
-                <span id="stat-sim-p90" class="ml-auto text-sm font-medium tabular-nums text-red-800">—</span>
-                <span id="stat-p90-date" class="w-16 text-right text-sm font-medium text-red-800">—</span>
-              </div>
-            </div>
-            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span class="text-xs font-medium text-slate-500">Sum of worst cases</span>
-              <span id="stat-sum-p90" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
-              <span class="w-16 text-right text-xs text-slate-400">days</span>
-            </div>
+      <section id="forecast-bar" class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div class="flex items-baseline gap-2.5">
+            <h2 class="text-sm font-medium text-slate-700">Forecast</h2>
+            <p id="output-status" class="hidden text-xs text-slate-500 transition-colors"></p>
           </div>
+          <div id="forecast-header-actions"></div>
         </div>
-      </section>
-
-      <section id="schedule-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Schedule</h2>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500">Commit to</span>
-            <div id="buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
-              <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
-              <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
-            </div>
-          </div>
-        </div>
-        <p class="px-4 pt-3 text-sm text-slate-500">
-          Each task is scheduled at its best case, back to back. The risk you stripped out of them is pooled into one buffer at the end.
-        </p>
-        <p id="schedule-note" class="px-4 pt-1 text-sm text-slate-500"></p>
-        <div class="px-4 pb-4 pt-2">
-          <div
-            id="schedule-rows"
-            class="chart-grid"
-          ></div>
-        </div>
-      </section>
-
-      <section id="graph-section" class="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Graph</h2>
-          <div id="graph-header-actions"></div>
-        </div>
-        <p id="output-status" class="px-4 pt-4 text-sm text-slate-500"></p>
-        <div id="graph-empty" class="flex flex-col items-center px-4 pb-12 pt-2">
-          <div id="graph-empty-slot">
+        <div id="forecast-empty" class="flex flex-col items-center border-t border-slate-100 px-4 py-8">
+          <p id="forecast-empty-status" class="mb-4 text-sm text-slate-500"></p>
+          <div id="forecast-empty-slot">
             <div id="sim-actions" class="flex flex-col items-center gap-4">
               <button
                 id="resimulate"
@@ -319,20 +335,89 @@
         </div>
         <div
           id="sim-progress"
-          class="hidden flex flex-col items-center justify-center gap-3 px-4 py-16 text-sm text-slate-500"
+          class="hidden flex flex-col items-center justify-center gap-3 border-t border-slate-100 px-4 py-10 text-sm text-slate-500"
         >
-          <svg class="spin h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
-            />
-          </svg>
-          <p id="sim-progress-label">Running simulation…</p>
+          <div class="flex items-center gap-2 text-slate-600">
+            <svg class="spin h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+              />
+            </svg>
+            <p id="sim-progress-label" class="font-medium">Running simulation…</p>
+          </div>
+          <div
+            id="sim-progress-bar"
+            role="progressbar"
+            aria-label="Simulation progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            class="h-2 w-full max-w-sm overflow-hidden rounded-full bg-slate-100"
+          >
+            <div
+              id="sim-progress-fill"
+              class="h-full rounded-full bg-slate-900"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="flex w-full max-w-sm items-center justify-between text-xs tabular-nums text-slate-500">
+            <span id="sim-progress-count">0 / 10,000 runs</span>
+            <span id="sim-progress-pct" class="font-medium text-slate-700">0%</span>
+          </div>
         </div>
-        <div id="histogram-wrap" class="hidden h-80 px-4 pb-4">
-          <canvas id="histogram" class="h-full w-full"></canvas>
+      </section>
+
+      <section id="schedule-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+          <h2 class="text-sm font-medium text-slate-700">Schedule</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Commit to</span>
+            <div id="buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
+              <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
+              <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
+              <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Worst</button>
+            </div>
+            <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
+            <button
+              id="rainbow-buffer-toggle"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              <span
+                class="h-2.5 w-2.5 shrink-0 rounded-full"
+                style="background: conic-gradient(#0072B2 0 90deg, #E69F00 90deg 180deg, #009E73 180deg 270deg, #CC79A7 270deg 360deg);"
+                aria-hidden="true"
+              ></span>
+              Rainbow
+            </button>
+            <button
+              id="schedule-points-btn"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+              </span>
+              Points
+            </button>
+          </div>
+        </div>
+        <p id="schedule-lead" class="px-4 pt-3 text-sm text-slate-500">
+          Each task is scheduled at its best case, back to back. The amber bar at the bottom is the overall project buffer. Check tasks to stack their cumulative buffers inline.
+        </p>
+        <p id="schedule-note" class="px-4 pt-1 text-sm text-slate-500"></p>
+        <div class="px-4 pb-4 pt-2">
+          <div
+            id="schedule-rows"
+            class="chart-grid"
+          ></div>
         </div>
       </section>
 
@@ -341,13 +426,53 @@
           <h2 class="text-sm font-medium text-slate-700">Waterfall</h2>
         </div>
         <p class="px-4 pt-3 text-sm text-slate-500">
-          Simulated finish dates for each task, assuming they run in list order.
+          Cumulative finish distributions in list order, shown as equal-height small multiples. Check tasks to show Best, Median, P70, P90, and Worst milestone lines and labels (the final project total is checked by default).
         </p>
         <div id="waterfall-wrap" class="px-4 pb-4">
           <div
             id="waterfall-rows"
             class="chart-grid"
           ></div>
+        </div>
+      </section>
+
+      <section id="summary-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-4 py-3">
+          <h2 id="summary-heading" class="text-sm font-medium text-slate-700">Summary</h2>
+        </div>
+        <p id="summary-blurb" class="px-4 pt-3 text-sm text-slate-500">
+          Simulation percentiles land between padding every task at its best case and at its worst case.
+        </p>
+        <div id="output-stats" class="px-4 pb-4 pt-2">
+          <div class="flex w-full max-w-lg flex-col gap-2">
+            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
+              <span id="stat-best-label" class="text-xs font-medium text-slate-500">Sum of best cases</span>
+              <span id="stat-sum-mode" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
+              <span class="w-16 text-right text-xs text-slate-400">days</span>
+            </div>
+            <div class="flex flex-col gap-2 border-l-2 border-slate-200 py-0.5 pl-3">
+              <div class="flex h-8 items-center gap-2 rounded-md bg-blue-50 px-2.5">
+                <span class="text-xs font-medium text-blue-700">Median</span>
+                <span id="stat-sim-median" class="ml-auto text-sm font-medium tabular-nums text-blue-800">—</span>
+                <span id="stat-median-date" class="w-16 text-right text-sm font-medium text-blue-800">—</span>
+              </div>
+              <div class="flex h-8 items-center gap-2 rounded-md bg-amber-50 px-2.5">
+                <span class="text-xs font-medium text-amber-800">P<sub>70</sub></span>
+                <span id="stat-sim-p70" class="ml-auto text-sm font-medium tabular-nums text-amber-900">—</span>
+                <span id="stat-p70-date" class="w-16 text-right text-sm font-medium text-amber-900">—</span>
+              </div>
+              <div class="flex h-8 items-center gap-2 rounded-md bg-red-50 px-2.5">
+                <span class="text-xs font-medium text-red-700">P<sub>90</sub></span>
+                <span id="stat-sim-p90" class="ml-auto text-sm font-medium tabular-nums text-red-800">—</span>
+                <span id="stat-p90-date" class="w-16 text-right text-sm font-medium text-red-800">—</span>
+              </div>
+            </div>
+            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
+              <span id="stat-worst-label" class="text-xs font-medium text-slate-500">Sum of worst cases</span>
+              <span id="stat-sum-p90" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
+              <span class="w-16 text-right text-xs text-slate-400">days</span>
+            </div>
+          </div>
         </div>
       </section>
       </div>
@@ -370,6 +495,8 @@
       const lowChipsEl = document.getElementById("low-chips");
       const highChipsEl = document.getElementById("high-chips");
       const addTaskBottomBtn = document.getElementById("add-task-bottom");
+      const knownListEl = document.getElementById("known-list");
+      const addKnownBtn = document.getElementById("add-known");
       const usageEl = document.getElementById("usage");
       const undoToastEl = document.getElementById("undo-toast");
       const undoMessageEl = document.getElementById("undo-message");
@@ -379,10 +506,15 @@
       const simSpinnerEl = document.getElementById("sim-spinner");
       const simProgressEl = document.getElementById("sim-progress");
       const simProgressLabelEl = document.getElementById("sim-progress-label");
+      const simProgressBarEl = document.getElementById("sim-progress-bar");
+      const simProgressFillEl = document.getElementById("sim-progress-fill");
+      const simProgressCountEl = document.getElementById("sim-progress-count");
+      const simProgressPctEl = document.getElementById("sim-progress-pct");
       const simActionsEl = document.getElementById("sim-actions");
-      const graphEmptyEl = document.getElementById("graph-empty");
-      const graphEmptySlotEl = document.getElementById("graph-empty-slot");
-      const graphHeaderActionsEl = document.getElementById("graph-header-actions");
+      const forecastEmptyEl = document.getElementById("forecast-empty");
+      const forecastEmptySlotEl = document.getElementById("forecast-empty-slot");
+      const forecastEmptyStatusEl = document.getElementById("forecast-empty-status");
+      const forecastHeaderActionsEl = document.getElementById("forecast-header-actions");
       const runsSliderEl = document.getElementById("runs-slider");
       const runsLabelEl = document.getElementById("runs-label");
       const outputStatusEl = document.getElementById("output-status");
@@ -395,14 +527,24 @@
       const statMedianDateEl = document.getElementById("stat-median-date");
       const statP70DateEl = document.getElementById("stat-p70-date");
       const statP90DateEl = document.getElementById("stat-p90-date");
-      const histogramEl = document.getElementById("histogram");
-      const histogramWrapEl = document.getElementById("histogram-wrap");
       const waterfallSectionEl = document.getElementById("waterfall-section");
       const waterfallRowsEl = document.getElementById("waterfall-rows");
       const scheduleSectionEl = document.getElementById("schedule-section");
       const scheduleRowsEl = document.getElementById("schedule-rows");
       const scheduleNoteEl = document.getElementById("schedule-note");
+      const scheduleLeadEl = document.getElementById("schedule-lead");
+      const summaryHeadingEl = document.getElementById("summary-heading");
+      const summaryBlurbEl = document.getElementById("summary-blurb");
+      const statBestLabelEl = document.getElementById("stat-best-label");
+      const statWorstLabelEl = document.getElementById("stat-worst-label");
       const bufferTargetChipsEl = document.getElementById("buffer-target-chips");
+      const rainbowBufferToggleEl = document.getElementById("rainbow-buffer-toggle");
+      const schedulePointsBtnEl = document.getElementById("schedule-points-btn");
+      const outputSectionEls = [
+        scheduleSectionEl,
+        summarySectionEl,
+        waterfallSectionEl,
+      ];
 
       const FIB_DAYS = [0.5, 1, 2, 3, 5, 8, 13, 21, 34];
       const LIN_DAYS = [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -416,16 +558,36 @@
       const DEFAULT_LOW_KIND = "mode";
       const HIGH_TARGETS = [90, 95];
       const DEFAULT_HIGH_TARGET = 95;
-      const BUFFER_TARGETS = [70, 90];
+      const BUFFER_TARGETS = [70, 90, "worst"];
       const DEFAULT_BUFFER_TARGET = 90;
       const DEFAULT_RUNS = 10000;
       const DEFAULT_WEEKENDS = true;
       const DEFAULT_FEDERAL_HOLIDAYS = true;
       const DEFAULT_WINTER_BREAK = true;
+      const SIM_CACHE_KEY = "lnp-sim-cache-v1";
+      const SIM_CACHE_VERSION = 1;
       const HIGH_Z = {
         90: 1.2815515655446004,
         95: 1.6448536269514722,
       };
+      const BUFFER_Z = {
+        70: 0.5244005127080407,
+        90: HIGH_Z[90],
+      };
+      const RAINBOW_PALETTE = [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#56B4E9",
+        "#D55E00",
+        "#7C3AED",
+        "#65A30D",
+        "#0891B2",
+        "#E11D48",
+        "#CA8A04",
+        "#4F46E5",
+      ];
 
       const chartGridStyle = getComputedStyle(document.documentElement);
       const CHART_GUTTER =
@@ -440,7 +602,9 @@
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
       let nextId = 1;
+      let knownNextId = 1;
       let tasks = [];
+      let knownDates = [];
       let startDate = todayISO();
       let weekends = DEFAULT_WEEKENDS;
       let federalHolidays = DEFAULT_FEDERAL_HOLIDAYS;
@@ -450,16 +614,22 @@
       let lowKind = DEFAULT_LOW_KIND;
       let highTarget = DEFAULT_HIGH_TARGET;
       let bufferTarget = DEFAULT_BUFFER_TARGET;
+      let rainbowBuffer = false;
+      let showSchedulePoints = false;
+      let selectedScheduleIds = new Set();
+      let selectedWaterfallIds = new Set();
+      let deselectedWaterfallFinalIds = new Set();
       let runs = DEFAULT_RUNS;
       let undo = null;
       let applyingHash = false;
-      let histogramChart = null;
       let waterfallCharts = [];
       let scheduleCharts = [];
       let lastResult = null;
       let resultsFresh = false;
       let simulating = false;
       let simToken = 0;
+      let confirmStatusTimeout = null;
+      let outputResizeTimer = null;
 
       function bytesToBase64Url(bytes) {
         let binary = "";
@@ -569,8 +739,16 @@
       }
 
       function parseBufferTarget(value) {
+        if (value === null || value === "off" || value === "none") return null;
+        if (value === undefined || value === "") return DEFAULT_BUFFER_TARGET;
+        if (value === "worst") return "worst";
         const target = Number(value);
         return BUFFER_TARGETS.includes(target) ? target : DEFAULT_BUFFER_TARGET;
+      }
+
+      function bufferTargetLabel(target = bufferTarget) {
+        if (target == null) return "Off";
+        return target === "worst" ? "Worst" : `P${target}`;
       }
 
       function hoursToDays(hours) {
@@ -676,7 +854,32 @@
         }
         if (federalHolidays && isFederalHoliday(date)) return false;
         if (winterBreak && isWinterBreak(date)) return false;
+        if (isKnownOff(date)) return false;
         return true;
+      }
+
+      function knownSpan(item) {
+        const start = parseISODate(item.start);
+        const end = parseISODate(item.end);
+        if (!start || !end) return null;
+        return start <= end ? { start, end } : { start: end, end: start };
+      }
+
+      function isKnownOff(date) {
+        const key = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+        return knownDates.some((item) => {
+          const span = knownSpan(item);
+          if (!span) return false;
+          const from = Date.UTC(span.start.getFullYear(), span.start.getMonth(), span.start.getDate());
+          const to = Date.UTC(span.end.getFullYear(), span.end.getMonth(), span.end.getDate());
+          return key >= from && key <= to;
+        });
+      }
+
+      function knownDayCount(item) {
+        const span = knownSpan(item);
+        if (!span) return 0;
+        return calendarDaysBetween(span.start, span.end) + 1;
       }
 
       function parseFlag(value, fallback) {
@@ -829,7 +1032,9 @@
 
       function renderBufferChips() {
         for (const btn of bufferTargetChipsEl.querySelectorAll("[data-target]")) {
-          const selected = Number(btn.getAttribute("data-target")) === bufferTarget;
+          const selected =
+            bufferTarget !== null &&
+            parseBufferTarget(btn.getAttribute("data-target")) === bufferTarget;
           btn.setAttribute("aria-pressed", String(selected));
           btn.className = selected
             ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
@@ -837,13 +1042,35 @@
         }
       }
 
-      function setBufferTarget(next) {
-        const target = parseBufferTarget(next);
+      function setBufferTarget(next, { toggle = false } = {}) {
+        const parsed = parseBufferTarget(next);
+        const target = toggle && parsed === bufferTarget ? null : parsed;
         if (target === bufferTarget) return;
         bufferTarget = target;
         renderBufferChips();
+        renderRainbowToggle();
         writeHash();
-        if (lastResult) drawSchedule(lastResult.ready, lastResult.effortDays, lastResult.xMax);
+        if (lastResult) refreshSchedule();
+      }
+
+      function renderRainbowToggle() {
+        const muted = bufferTarget === null;
+        rainbowBufferToggleEl.setAttribute("aria-pressed", String(rainbowBuffer));
+        rainbowBufferToggleEl.title = muted
+          ? "Applies once P70, P90, or Worst is selected"
+          : "Color-code buffer segments by each task’s share";
+        rainbowBufferToggleEl.className =
+          (rainbowBuffer
+            ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
+            : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`) +
+          (muted ? " opacity-60" : "");
+      }
+
+      function renderSchedulePointsToggle() {
+        schedulePointsBtnEl.setAttribute("aria-pressed", String(showSchedulePoints));
+        schedulePointsBtnEl.className = showSchedulePoints
+          ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
+          : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
       }
 
       function dateForWorkingDays(startISO, workingDays) {
@@ -874,6 +1101,76 @@
         return calendarDaysBetween(origin, finish);
       }
 
+      function createWorkdayElapsedLookup(startISO, maxElapsedCap = Infinity) {
+        const origin = parseISODate(startISO) ?? parseISODate(todayISO());
+        const knownSpans = [];
+        for (const item of knownDates) {
+          const span = knownSpan(item);
+          if (!span) continue;
+          knownSpans.push([
+            Date.UTC(span.start.getFullYear(), span.start.getMonth(), span.start.getDate()),
+            Date.UTC(span.end.getFullYear(), span.end.getMonth(), span.end.getDate()),
+          ]);
+        }
+
+        const isFastWorkday = (date) => {
+          if (weekends) {
+            const weekday = date.getDay();
+            if (weekday === 0 || weekday === 6) return false;
+          }
+          if (federalHolidays && isFederalHoliday(date)) return false;
+          if (winterBreak && isWinterBreak(date)) return false;
+          if (knownSpans.length > 0) {
+            const key = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+            for (let i = 0; i < knownSpans.length; i++) {
+              const span = knownSpans[i];
+              if (key >= span[0] && key <= span[1]) return false;
+            }
+          }
+          return true;
+        };
+
+        const cap = Number.isFinite(maxElapsedCap) ? maxElapsedCap : Infinity;
+        const table = [];
+        let cursor = origin;
+        let elapsed = 0;
+        let capped = false;
+
+        const advanceToNextWorkday = () => {
+          while (!isFastWorkday(cursor)) {
+            if (elapsed >= cap) {
+              capped = true;
+              return false;
+            }
+            cursor = addCalendarDays(cursor, 1);
+            elapsed += 1;
+          }
+          if (elapsed >= cap) {
+            capped = true;
+            return false;
+          }
+          table.push(elapsed);
+          cursor = addCalendarDays(cursor, 1);
+          elapsed += 1;
+          return true;
+        };
+
+        advanceToNextWorkday();
+
+        return (workingDays) => {
+          const days = Number(workingDays);
+          if (!Number.isFinite(days) || days <= 0) {
+            return table.length > 0 ? table[0] : cap;
+          }
+          const index = Math.ceil(days) - 1;
+          while (table.length <= index) {
+            if (capped) return cap;
+            if (!advanceToNextWorkday()) return cap;
+          }
+          return table[index];
+        };
+      }
+
       function dateForElapsedDays(startISO, elapsed) {
         const origin = parseISODate(startISO) ?? parseISODate(todayISO());
         return addCalendarDays(origin, Math.round(Number(elapsed) || 0));
@@ -898,6 +1195,13 @@
         scale.paddingRight = 0;
       }
 
+      // Chart.js caps horizontal scales at half the canvas height, which causes the
+      // axis title and tick labels to overlap on standalone axis rows. Let axis-only
+      // canvases allocate nearly the full canvas height to the visible axis.
+      function unlockAxisHeight(scale) {
+        scale.maxHeight = Math.max(scale.maxHeight, scale.chart.height - 6);
+      }
+
       function dayDateScales(xMin, xMax) {
         return {
           x: {
@@ -907,7 +1211,7 @@
             position: "bottom",
             display: true,
             afterFit: lockAxisPadding,
-            title: { display: true, text: "Calendar days" },
+            title: { display: true, text: "Calendar days", padding: { top: 6, bottom: 0 } },
             ticks: { maxTicksLimit: 12 },
             grid: { display: false },
           },
@@ -919,7 +1223,7 @@
             position: "top",
             display: true,
             afterFit: lockAxisPadding,
-            title: { display: true, text: "Date" },
+            title: { display: true, text: "Date", padding: { top: 0, bottom: 6 } },
             ticks: {
               maxTicksLimit: 12,
               callback(value) {
@@ -964,8 +1268,11 @@
           u: estimateUnit,
           l: lowKind,
           p: highTarget,
-          c: bufferTarget,
+          c: bufferTarget === null ? "off" : bufferTarget,
           t: tasks.map((task) => [task.name, task.mode, task.p90]),
+          k: knownDates
+            .filter((item) => item.name.trim() || item.start || item.end)
+            .map((item) => [item.name, item.start, item.end]),
         });
         return bytesToBase64Url(new TextEncoder().encode(json));
       }
@@ -975,6 +1282,7 @@
         if (!raw) {
           return {
             records: [],
+            known: [],
             runs: DEFAULT_RUNS,
             startDate: todayISO(),
             weekends: DEFAULT_WEEKENDS,
@@ -1011,8 +1319,21 @@
             });
           }
           if (!records) return null;
+          const known = Array.isArray(data.k)
+            ? data.k.map((item) => {
+                const name = Array.isArray(item) ? item[0] : "";
+                const start = Array.isArray(item) ? item[1] : null;
+                const end = Array.isArray(item) ? item[2] : null;
+                return {
+                  name: String(name ?? ""),
+                  start: parseISODate(start) ? start : null,
+                  end: parseISODate(end) ? end : null,
+                };
+              })
+            : [];
           return {
             records,
+            known,
             runs: clampRuns(data.r),
             startDate: clampStartDate(data.s),
             weekends: parseFlag(data.w, DEFAULT_WEEKENDS),
@@ -1025,7 +1346,9 @@
             highTarget: Object.prototype.hasOwnProperty.call(data, "p")
               ? parseHighTarget(data.p)
               : 90,
-            bufferTarget: parseBufferTarget(data.c),
+            bufferTarget: Object.prototype.hasOwnProperty.call(data, "c")
+              ? parseBufferTarget(data.c)
+              : DEFAULT_BUFFER_TARGET,
           };
         } catch {
           return null;
@@ -1038,9 +1361,15 @@
         );
       }
 
+      function hasKnownContent() {
+        return knownDates.some((item) => item.name.trim() || item.start || item.end);
+      }
+
       function hasHashState() {
         return (
           hasTaskContent() ||
+          hasKnownContent() ||
+          runs !== DEFAULT_RUNS ||
           startDate !== todayISO() ||
           weekends !== DEFAULT_WEEKENDS ||
           federalHolidays !== DEFAULT_FEDERAL_HOLIDAYS ||
@@ -1087,6 +1416,23 @@
         nextId = tasks.length + 1;
       }
 
+      function applyKnown(records) {
+        knownDates = records.map((record, index) => ({
+          id: index + 1,
+          name: record.name,
+          start: record.start,
+          end: record.end,
+        }));
+        knownNextId = knownDates.length + 1;
+      }
+
+      function ensureStarterKnown() {
+        if (knownDates.length > 0) return false;
+        knownNextId = 1;
+        knownDates = [{ id: knownNextId++, name: "", start: null, end: null }];
+        return true;
+      }
+
       function ensureStarterTask() {
         if (tasks.length > 0) return false;
         nextId = 1;
@@ -1099,6 +1445,7 @@
         const doc = decodeDocument(location.hash);
         if (doc === null) {
           applyTasks([]);
+          applyKnown([]);
           runs = DEFAULT_RUNS;
           startDate = todayISO();
           weekends = DEFAULT_WEEKENDS;
@@ -1111,6 +1458,7 @@
           bufferTarget = DEFAULT_BUFFER_TARGET;
         } else {
           applyTasks(doc.records);
+          applyKnown(doc.known || []);
           runs = doc.runs;
           startDate = doc.startDate;
           weekends = doc.weekends;
@@ -1123,6 +1471,7 @@
           bufferTarget = doc.bufferTarget;
         }
         const seeded = ensureStarterTask();
+        ensureStarterKnown();
         runsSliderEl.value = String(runs);
         runsLabelEl.textContent = runs.toLocaleString("en-US");
         startDateEl.value = startDate;
@@ -1151,9 +1500,13 @@
         if (index === -1) return;
 
         const [task] = tasks.splice(index, 1);
+        selectedScheduleIds.delete(id);
+        selectedWaterfallIds.delete(id);
+        deselectedWaterfallFinalIds.delete(id);
         if (undo) clearTimeout(undo.timeoutId);
         undo = {
-          task,
+          kind: "task",
+          item: task,
           index,
           timeoutId: setTimeout(() => {
             undo = null;
@@ -1171,17 +1524,75 @@
 
       function undoDelete() {
         if (!undo) return;
-        const { task, index, timeoutId } = undo;
+        const { kind, item, index, timeoutId } = undo;
         clearTimeout(timeoutId);
-        tasks.splice(index, 0, task);
+        if (kind === "known") {
+          knownDates.splice(index, 0, item);
+          undo = null;
+          render({ focusKnownId: item.id });
+          restoreCachedSimulation();
+          return;
+        }
+        tasks.splice(index, 0, item);
         undo = null;
-        render({ focusTaskId: task.id });
+        render({ focusTaskId: item.id });
+        restoreCachedSimulation();
       }
 
       function renameTask(id, name) {
         const task = tasks.find((t) => t.id === id);
         if (task) task.name = name;
         writeHash();
+      }
+
+      function knownIndex(id) {
+        return knownDates.findIndex((item) => item.id === id);
+      }
+
+      function addKnown(afterId = null) {
+        const item = { id: knownNextId++, name: "", start: null, end: null };
+        const index = afterId == null ? knownDates.length - 1 : knownIndex(afterId);
+        knownDates.splice(index + 1, 0, item);
+        render({ focusKnownId: item.id, preserveOutput: true });
+      }
+
+      function deleteKnown(id) {
+        const index = knownIndex(id);
+        if (index === -1) return;
+        const [item] = knownDates.splice(index, 1);
+        if (undo) clearTimeout(undo.timeoutId);
+        undo = {
+          kind: "known",
+          item,
+          index,
+          timeoutId: setTimeout(() => {
+            undo = null;
+            renderUndo();
+          }, 5000),
+        };
+        if (knownDates.length === 0) ensureStarterKnown();
+        const focus = knownDates[index] || knownDates[index - 1] || knownDates[0];
+        render({ focusKnownId: focus?.id });
+      }
+
+      function commitKnown(item) {
+        if (item.start && item.end && item.start > item.end) {
+          [item.start, item.end] = [item.end, item.start];
+        }
+        writeHash();
+        invalidateOutput();
+      }
+
+      function setKnownDays(item, raw) {
+        const days = Math.floor(Number(raw));
+        if (!item.start || !Number.isFinite(days) || days <= 0) {
+          item.end = null;
+        } else {
+          const start = parseISODate(item.start);
+          item.end = formatISODate(addCalendarDays(start, days - 1));
+        }
+        commitKnown(item);
+        render({ focusKnownId: item.id, focusKnownField: "days", preserveOutput: true });
       }
 
       function closerToLow(value, low, high, series) {
@@ -1419,42 +1830,163 @@
         return { labels, counts, width, min, max };
       }
 
+      function elapsedBinLabels(length) {
+        const labels = new Array(length);
+        for (let i = 0; i < length; i++) labels[i] = i + 0.5;
+        return labels;
+      }
+
       function binElapsedDays(samples, maxElapsed) {
         const max = Math.max(1, Math.ceil(maxElapsed));
         const counts = Array(max).fill(0);
-        const labels = [];
-        for (let i = 0; i < max; i++) labels.push(i + 0.5);
         for (const value of samples) {
           const day = Math.floor(value);
           if (day < 0 || day >= max) continue;
           counts[day] += 1;
         }
-        return { labels, counts, min: 0, max };
+        return { labels: elapsedBinLabels(max), counts, min: 0, max };
+      }
+
+      function summarizeSamples(hoursSamples, xMax, lookup) {
+        const effortDays = hoursSamples.map(hoursToDays).sort((a, b) => a - b);
+        const elapsed = effortDays.map(lookup);
+        const { counts } = binElapsedDays(elapsed, xMax);
+        return {
+          median: percentile(effortDays, 0.5),
+          p70: percentile(effortDays, 0.7),
+          p90: percentile(effortDays, 0.9),
+          counts,
+        };
+      }
+
+      function simulationCacheKey(readyTasks, runCount = runs) {
+        const activeKnown = knownDates
+          .map((item) => knownSpan(item))
+          .filter(Boolean)
+          .map((span) => [formatISODate(span.start), formatISODate(span.end)])
+          .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+        return JSON.stringify({
+          v: SIM_CACHE_VERSION,
+          t: readyTasks.map((task) => [task.mode, task.p90]),
+          u: estimateUnit,
+          l: lowKind,
+          p: highTarget,
+          s: startDate,
+          w: weekends ? 1 : 0,
+          h: federalHolidays ? 1 : 0,
+          b: winterBreak ? 1 : 0,
+          k: activeKnown,
+          r: runCount,
+        });
+      }
+
+      function isValidCachedSim(data, expectedKey, taskCount) {
+        if (!data || typeof data !== "object") return false;
+        if (data.v !== SIM_CACHE_VERSION || data.key !== expectedKey) return false;
+        if (typeof data.runs !== "number" || !Number.isFinite(data.runs) || data.runs <= 0) {
+          return false;
+        }
+        if (typeof data.xMax !== "number" || !Number.isFinite(data.xMax) || data.xMax <= 0) {
+          return false;
+        }
+        if (!Array.isArray(data.byTask) || data.byTask.length !== taskCount || taskCount <= 0) {
+          return false;
+        }
+        for (const entry of data.byTask) {
+          if (!entry || typeof entry !== "object") return false;
+          if (
+            typeof entry.median !== "number" ||
+            !Number.isFinite(entry.median) ||
+            entry.median < 0 ||
+            typeof entry.p70 !== "number" ||
+            !Number.isFinite(entry.p70) ||
+            entry.p70 < 0 ||
+            typeof entry.p90 !== "number" ||
+            !Number.isFinite(entry.p90) ||
+            entry.p90 < 0
+          ) {
+            return false;
+          }
+          if (!Array.isArray(entry.counts) || entry.counts.length === 0) return false;
+          for (const count of entry.counts) {
+            if (typeof count !== "number" || !Number.isFinite(count) || count < 0) return false;
+          }
+        }
+        return true;
+      }
+
+      function loadCachedSimulation(expectedKey, taskCount) {
+        try {
+          const raw = localStorage.getItem(SIM_CACHE_KEY);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!isValidCachedSim(data, expectedKey, taskCount)) return null;
+          return {
+            runs: data.runs,
+            xMax: data.xMax,
+            byTask: data.byTask,
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      function saveCachedSimulation(key, sim) {
+        try {
+          localStorage.setItem(
+            SIM_CACHE_KEY,
+            JSON.stringify({
+              v: SIM_CACHE_VERSION,
+              key,
+              runs: sim.runs,
+              xMax: sim.xMax,
+              byTask: sim.byTask,
+            }),
+          );
+        } catch {
+          // Ignore storage quota / privacy mode failures.
+        }
       }
 
       function yieldToPaint() {
+        if (!document.hidden && typeof requestAnimationFrame === "function") {
+          return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        }
         return new Promise((resolve) => setTimeout(resolve, 0));
       }
 
-      async function simulateRuns(readyTasks, token) {
+      async function simulateRuns(readyTasks, token, onProgress = null) {
         const fits = readyTasks.map((task) =>
           fitLogNormal(estimateToHours(task.mode), estimateToHours(task.p90)),
         );
         if (fits.some((fit) => !fit)) return { totals: [], finishByTask: [] };
-        const finishByTask = fits.map(() => []);
-        const totals = [];
         const runCount = runs;
-        const chunk = 250;
+        const taskCount = fits.length;
+        const finishByTask = fits.map(() => new Array(runCount));
+        const totals = new Array(runCount);
+        const checkStep = 250;
+        const frameBudgetMs = 12;
+        if (onProgress) onProgress(0, runCount);
+        await yieldToPaint();
+        if (token !== simToken) return null;
+        let sliceStart = performance.now();
         for (let i = 0; i < runCount; i++) {
           let sum = 0;
-          for (let t = 0; t < fits.length; t++) {
+          for (let t = 0; t < taskCount; t++) {
             sum += sampleLogNormal(fits[t].mu, fits[t].sigma);
-            finishByTask[t].push(sum);
+            finishByTask[t][i] = sum;
           }
-          totals.push(sum);
-          if (i > 0 && i % chunk === 0) {
+          totals[i] = sum;
+          const done = i + 1;
+          if (
+            done === runCount ||
+            (done % checkStep === 0 && performance.now() - sliceStart >= frameBudgetMs)
+          ) {
             if (token !== simToken) return null;
+            if (onProgress) onProgress(done, runCount);
             await yieldToPaint();
+            if (token !== simToken) return null;
+            sliceStart = performance.now();
           }
         }
         if (token !== simToken) return null;
@@ -1466,127 +1998,78 @@
         return rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1);
       }
 
-      function placeCalloutLabels(items, xMin, xMax) {
-        const rawWidth =
-          histogramEl.clientWidth ||
-          histogramWrapEl.clientWidth ||
-          histogramWrapEl.parentElement?.clientWidth ||
-          640;
-        const chartWidth = Math.max(rawWidth - 48, 160);
-        const pxPerUnit = chartWidth / Math.max(xMax - xMin, 1);
-        const rowHeight = 26;
-        const gapPx = 8;
-        const laid = items
-          .map((item, index) => {
-            const widthPx = item.content.length * 6.6 + 14;
-            return {
-              index,
-              x: item.x,
-              widthPx,
-              heightPx: 22,
-              halfW: widthPx / 2,
-            };
-          })
-          .sort((a, b) => a.x - b.x || a.index - b.index);
-
-        function rect(item, xAdj, yAdj) {
-          return {
-            left: item.x + (xAdj - item.halfW) / pxPerUnit,
-            right: item.x + (xAdj + item.halfW) / pxPerUnit,
-            top: yAdj,
-            bottom: yAdj + item.heightPx,
-          };
-        }
-
-        function overlaps(a, b) {
-          return (
-            a.left < b.right + gapPx / pxPerUnit &&
-            a.right > b.left - gapPx / pxPerUnit &&
-            a.top < b.bottom + 6 &&
-            b.top < a.bottom + 6
-          );
-        }
-
-        const placed = [];
-        for (const cur of laid) {
-          const side = cur.halfW + 14;
-          const candidates = [];
-          for (let row = 0; row < 5; row++) {
-            const y = -8 + row * rowHeight;
-            candidates.push({ xAdjust: side, yAdjust: y });
-            candidates.push({ xAdjust: -side, yAdjust: y });
-          }
-          const chosen =
-            candidates.find((cand) => {
-              const box = rect(cur, cand.xAdjust, cand.yAdjust);
-              return !placed.some((prev) => overlaps(box, prev.rect));
-            }) || candidates[0];
-          cur.xAdjust = chosen.xAdjust;
-          cur.yAdjust = chosen.yAdjust;
-          cur.rect = rect(cur, chosen.xAdjust, chosen.yAdjust);
-          placed.push(cur);
-        }
-        return items.map((_, index) => {
-          const item = laid.find((el) => el.index === index);
-          return { xAdjust: item.xAdjust, yAdjust: item.yAdjust };
-        });
-      }
-
-      function percentileCallout(color, content, x, y, xAdjust, yAdjust) {
-        return {
-          type: "label",
-          clip: false,
-          xValue: x,
-          yValue: y,
-          xAdjust,
-          yAdjust,
-          content,
-          color,
-          backgroundColor: "rgb(255 255 255 / 0.94)",
-          borderColor: color,
-          borderWidth: 1,
-          borderRadius: 4,
-          font: { size: 11 },
-          padding: { x: 6, y: 3 },
-          callout: {
-            display: true,
-            borderColor: color,
-            borderWidth: 1,
-            margin: 3,
-            side: 5,
-          },
-        };
-      }
-
-      function clearHistogram() {
-        if (histogramChart) {
-          histogramChart.destroy();
-          histogramChart = null;
-        }
+      function clearOutputs() {
         for (const chart of waterfallCharts) chart.destroy();
         waterfallCharts = [];
         waterfallRowsEl.replaceChildren();
         clearScheduleCharts();
-        histogramWrapEl.classList.add("hidden");
         waterfallSectionEl.classList.add("hidden");
         scheduleSectionEl.classList.add("hidden");
         summarySectionEl.classList.add("hidden");
       }
 
-      function setSimProgress(visible) {
+      function clearConfirmStatusTimeout() {
+        if (confirmStatusTimeout != null) {
+          clearTimeout(confirmStatusTimeout);
+          confirmStatusTimeout = null;
+        }
+      }
+
+      function setOutputBusy(busy) {
+        for (const el of outputSectionEls) {
+          el.classList.add("transition-opacity");
+          el.classList.toggle("opacity-50", busy);
+          el.classList.toggle("pointer-events-none", busy);
+          if (busy) el.setAttribute("aria-busy", "true");
+          else el.removeAttribute("aria-busy");
+        }
+      }
+
+      function setOutputStatusTone(tone = "normal") {
+        outputStatusEl.classList.toggle("text-slate-500", tone === "normal");
+        outputStatusEl.classList.toggle("text-amber-700", tone === "stale");
+        outputStatusEl.classList.toggle("text-emerald-700", tone === "confirmed");
+        outputStatusEl.classList.toggle("text-red-600", tone === "error");
+        outputStatusEl.classList.toggle("font-medium", tone !== "normal");
+      }
+
+      function setSimProgress(visible, compact = false) {
         simSpinnerEl.classList.toggle("hidden", !visible);
         simProgressEl.classList.toggle("hidden", !visible);
         simProgressEl.classList.toggle("flex", visible);
+        simProgressEl.classList.toggle("py-4", visible && compact);
+        simProgressEl.classList.toggle("py-10", !(visible && compact));
+      }
+
+      function updateSimProgress(done, total) {
+        const safeTotal = Math.max(1, total);
+        const clamped = Math.max(0, Math.min(done, safeTotal));
+        const pct = Math.round((clamped / safeTotal) * 100);
+        simProgressBarEl.setAttribute("aria-valuenow", String(pct));
+        simProgressFillEl.style.width = `${pct}%`;
+        simProgressCountEl.textContent = `${clamped.toLocaleString("en-US")} / ${safeTotal.toLocaleString("en-US")} runs`;
+        simProgressPctEl.textContent = `${pct}%`;
+        simButtonLabelEl.textContent = `Simulating… ${pct}%`;
+        setForecastStatus(`${clamped.toLocaleString("en-US")} / ${safeTotal.toLocaleString("en-US")} runs (${pct}%)`);
+      }
+
+      function setForecastStatus(message, tone = "normal") {
+        const inHeader = simulating || resultsFresh;
+        outputStatusEl.textContent = inHeader ? message : "";
+        outputStatusEl.classList.toggle("hidden", !inHeader || !message);
+        setOutputStatusTone(inHeader ? tone : "normal");
+        forecastEmptyStatusEl.textContent = inHeader ? "" : message;
+        forecastEmptyStatusEl.classList.toggle("hidden", inHeader || !message);
       }
 
       function placeSimActions() {
         const inHeader = simulating || resultsFresh;
-        const home = inHeader ? graphHeaderActionsEl : graphEmptySlotEl;
+        const home = inHeader ? forecastHeaderActionsEl : forecastEmptySlotEl;
         if (simActionsEl.parentElement !== home) home.append(simActionsEl);
         simActionsEl.className = inHeader
-          ? "flex items-center gap-3"
+          ? "flex flex-row-reverse flex-wrap items-center gap-4"
           : "flex flex-col items-center gap-4";
-        graphEmptyEl.classList.toggle("hidden", inHeader);
+        forecastEmptyEl.classList.toggle("hidden", inHeader);
         resimulateBtn.className = inHeader
           ? "inline-flex items-center gap-2 rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
           : "inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300";
@@ -1597,75 +2080,118 @@
         const unfit = incomplete.length === 0 ? unfitEstimateTasks(ready) : [];
         const canSimulate =
           ready.length > 0 && incomplete.length === 0 && unfit.length === 0 && !simulating;
+        const runsStale = resultsFresh && lastResult != null && lastResult.runs !== runs;
         resimulateBtn.disabled = !canSimulate;
+        runsSliderEl.disabled = simulating;
         simButtonLabelEl.textContent = simulating
           ? "Simulating…"
           : resultsFresh
             ? "Re-simulate"
             : "Simulate";
         placeSimActions();
+        const showStaleRing = runsStale && !simulating;
+        resimulateBtn.classList.toggle("ring-2", showStaleRing);
+        resimulateBtn.classList.toggle("ring-amber-400/80", showStaleRing);
+        resimulateBtn.classList.toggle("ring-offset-1", showStaleRing);
         if (simulating) {
-          outputStatusEl.textContent = `Running ${runs.toLocaleString("en-US")} runs…`;
-          outputStatusEl.classList.remove("hidden");
+          setForecastStatus(`Running ${runs.toLocaleString("en-US")} runs…`);
           return;
         }
         if (tasks.length === 0 || (ready.length === 0 && incomplete.length === 0)) {
-          outputStatusEl.textContent = "Add a task and set a low and high bound to see a forecast.";
-          outputStatusEl.classList.remove("hidden");
+          setForecastStatus("Add a task and set a low and high bound to see a forecast.");
           return;
         }
         if (incomplete.length > 0) {
-          outputStatusEl.textContent = `Finish estimates before simulating: ${incomplete.map(missingLabel).join("; ")}.`;
-          outputStatusEl.classList.remove("hidden");
+          setForecastStatus(`Finish estimates before simulating: ${incomplete.map(missingLabel).join("; ")}.`);
           return;
         }
         if (unfit.length > 0) {
-          outputStatusEl.textContent = unfitEstimateMessage(unfit);
-          outputStatusEl.classList.remove("hidden");
+          setForecastStatus(unfitEstimateMessage(unfit));
           return;
         }
         if (!resultsFresh) {
-          outputStatusEl.textContent = "";
-          outputStatusEl.classList.add("hidden");
+          setForecastStatus("");
           return;
         }
-        outputStatusEl.classList.remove("hidden");
+        if (runsStale) {
+          setForecastStatus(
+            `Showing ${lastResult.runs.toLocaleString("en-US")} runs · click Re-simulate for ${runs.toLocaleString("en-US")}`,
+            "stale",
+          );
+          return;
+        }
+        setForecastStatus(
+          lastResult?.runs ? `${lastResult.runs.toLocaleString("en-US")} runs simulated` : "",
+        );
       }
 
       function invalidateOutput() {
+        clearConfirmStatusTimeout();
         simToken += 1;
         simulating = false;
         resultsFresh = false;
         lastResult = null;
         setSimProgress(false);
-        clearHistogram();
+        setOutputBusy(false);
+        clearOutputs();
         updateSimControls();
       }
 
-      function drawHistogram(calendarSamples, effortSamples, readyTasks, xMax) {
-        if (typeof Chart === "undefined") {
-          outputStatusEl.textContent = "Chart.js failed to load.";
-          return;
+      function selectedScheduleIndices(readyTasks) {
+        const indices = [];
+        for (let i = 0; i < readyTasks.length; i++) {
+          if (selectedScheduleIds.has(readyTasks[i].id)) indices.push(i);
         }
-        const sortedEffort = [...effortSamples].sort((a, b) => a - b);
-        const median = percentile(sortedEffort, 0.5);
-        const p70 = percentile(sortedEffort, 0.7);
-        const p90 = percentile(sortedEffort, 0.9);
-        const medianCal = workingDaysToCalendarElapsed(startDate, median);
-        const p70Cal = workingDaysToCalendarElapsed(startDate, p70);
-        const p90Cal = workingDaysToCalendarElapsed(startDate, p90);
-        const sumMode = readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.mode), 0);
-        const sumP90 = readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.p90), 0);
-        const { labels, counts, min: xMin } = binElapsedDays(calendarSamples, xMax);
-        const medianLabel = `Median · ${formatAxisDate(dateForWorkingDays(startDate, median))}`;
-        const p70Label = `P70 · ${formatAxisDate(dateForWorkingDays(startDate, p70))}`;
-        const p90Label = `P90 · ${formatAxisDate(dateForWorkingDays(startDate, p90))}`;
-        if (histogramChart) {
-          histogramChart.destroy();
-          histogramChart = null;
-        }
-        statSumModeEl.textContent = formatDayCount(sumMode);
-        statSumP90El.textContent = formatDayCount(sumP90);
+        return indices;
+      }
+
+      function cumulativeThrough(readyTasks, byTask, index) {
+        const stats = byTask?.[index];
+        if (!stats) return null;
+        const prefix = readyTasks.slice(0, index + 1);
+        return {
+          task: readyTasks[index],
+          index,
+          stats,
+          bestDays: prefix.reduce(
+            (sum, task) => sum + estimateToBusinessDays(task.mode),
+            0,
+          ),
+          worstDays: prefix.reduce(
+            (sum, task) => sum + estimateToBusinessDays(task.p90),
+            0,
+          ),
+        };
+      }
+
+      function summarySlice(readyTasks, byTask) {
+        const indices = selectedScheduleIndices(readyTasks);
+        if (indices.length === 0) return null;
+        return cumulativeThrough(readyTasks, byTask, indices[indices.length - 1]);
+      }
+
+      function renderSummary(readyTasks, overall, byTask) {
+        const focus = summarySlice(readyTasks, byTask);
+        const stats = focus ? focus.stats : overall;
+        if (!stats) return;
+        const best = focus
+          ? focus.bestDays
+          : readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.mode), 0);
+        const worst = focus
+          ? focus.worstDays
+          : readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.p90), 0);
+        const { median, p70, p90 } = stats;
+        const name = focus ? focus.task.name.trim() || "Untitled task" : "";
+        statBestLabelEl.textContent =
+          focus && focus.index === 0 ? "Best case" : "Sum of best cases";
+        statWorstLabelEl.textContent =
+          focus && focus.index === 0 ? "Worst case" : "Sum of worst cases";
+        summaryHeadingEl.textContent = focus ? `Summary · Through ${name}` : "Summary";
+        summaryBlurbEl.textContent = focus
+          ? `Cumulative best case, median, P70, and P90 through ${name} (last checked row in list order).`
+          : "Simulation percentiles land between padding every task at its best case and at its worst case.";
+        statSumModeEl.textContent = formatDayCount(best);
+        statSumP90El.textContent = formatDayCount(worst);
         statSimMedianEl.textContent = formatDayCount(median);
         statSimP70El.textContent = formatDayCount(p70);
         statSimP90El.textContent = formatDayCount(p90);
@@ -1673,146 +2199,48 @@
         statP70DateEl.textContent = formatChipDate(dateForWorkingDays(startDate, p70));
         statP90DateEl.textContent = formatChipDate(dateForWorkingDays(startDate, p90));
         summarySectionEl.classList.remove("hidden");
-        outputStatusEl.textContent = `${runs.toLocaleString("en-US")} runs`;
-        histogramWrapEl.classList.remove("hidden");
-        const yPeak = Math.max(...counts, 1);
-        const yAt = (day) => {
-          let best = 0;
-          let bestDist = Infinity;
-          for (let i = 0; i < labels.length; i++) {
-            const dist = Math.abs(labels[i] - day);
-            if (dist < bestDist) {
-              bestDist = dist;
-              best = counts[i];
-            }
-          }
-          return best > 0 ? best : yPeak * 0.85;
-        };
-        const [medianPlace, p70Place, p90Place] = placeCalloutLabels(
-          [
-            { x: medianCal, content: medianLabel },
-            { x: p70Cal, content: p70Label },
-            { x: p90Cal, content: p90Label },
-          ],
-          xMin,
-          xMax
+      }
+
+      let lastScheduleToggleId = null;
+      let lastWaterfallToggleId = null;
+
+      function isWaterfallRowSelected(taskId, isFinal) {
+        return isFinal
+          ? !deselectedWaterfallFinalIds.has(taskId)
+          : selectedWaterfallIds.has(taskId);
+      }
+
+      function refreshWaterfall({ focusSelection = false } = {}) {
+        if (!lastResult) return;
+        drawWaterfall(
+          lastResult.byTask,
+          lastResult.ready,
+          lastResult.xMax,
+          lastResult.runs,
         );
-        histogramChart = new Chart(histogramEl, {
-          type: "bar",
-          data: {
-            datasets: [
-              {
-                xAxisID: "x",
-                data: labels.map((day, i) => ({ x: day, y: counts[i] })),
-                backgroundColor: "rgb(15 23 42 / 0.75)",
-                hoverBackgroundColor: "rgb(15 23 42 / 0.9)",
-                borderRadius: 2,
-                barPercentage: 1,
-                categoryPercentage: 1,
-              },
-              {
-                type: "line",
-                xAxisID: "xDate",
-                data: [
-                  { x: xMin, y: 0 },
-                  { x: xMax, y: 0 },
-                ],
-                borderWidth: 0,
-                pointRadius: 0,
-                fill: false,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            parsing: false,
-            layout: { padding: { top: 16, left: CHART_EDGE_PAD, right: CHART_EDGE_PAD } },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                filter(item) {
-                  return item.datasetIndex === 0;
-                },
-                callbacks: {
-                  title(items) {
-                    const days = items[0]?.parsed?.x;
-                    if (days == null) return "";
-                    return formatCalendarPoint(days);
-                  },
-                  label(item) {
-                    return `${item.parsed.y} runs`;
-                  },
-                },
-              },
-              annotation: {
-                clip: false,
-                annotations: {
-                  medianLine: {
-                    type: "line",
-                    clip: false,
-                    xMin: medianCal,
-                    xMax: medianCal,
-                    borderColor: "rgb(37 99 235)",
-                    borderWidth: 2,
-                  },
-                  p70Line: {
-                    type: "line",
-                    clip: false,
-                    xMin: p70Cal,
-                    xMax: p70Cal,
-                    borderColor: "rgb(217 119 6)",
-                    borderWidth: 2,
-                  },
-                  p90Line: {
-                    type: "line",
-                    clip: false,
-                    xMin: p90Cal,
-                    xMax: p90Cal,
-                    borderColor: "rgb(220 38 38)",
-                    borderWidth: 2,
-                  },
-                  medianLabel: percentileCallout(
-                    "rgb(37 99 235)",
-                    medianLabel,
-                    medianCal,
-                    yAt(medianCal),
-                    medianPlace.xAdjust,
-                    medianPlace.yAdjust
-                  ),
-                  p70Label: percentileCallout(
-                    "rgb(217 119 6)",
-                    p70Label,
-                    p70Cal,
-                    yAt(p70Cal),
-                    p70Place.xAdjust,
-                    p70Place.yAdjust
-                  ),
-                  p90Label: percentileCallout(
-                    "rgb(220 38 38)",
-                    p90Label,
-                    p90Cal,
-                    yAt(p90Cal),
-                    p90Place.xAdjust,
-                    p90Place.yAdjust
-                  ),
-                },
-              },
-            },
-            scales: {
-              ...dayDateScales(xMin, xMax),
-              y: {
-                title: { display: true, text: "Runs" },
-                beginAtZero: true,
-                ticks: { precision: 0 },
-                // Stand in for the label column the other charts use, so every plot area starts at the same x.
-                afterFit(scale) {
-                  scale.width = CHART_GUTTER;
-                },
-              },
-            },
-          },
-        });
+        if (!focusSelection || lastWaterfallToggleId == null) return;
+        const selector =
+          lastWaterfallToggleId === "all"
+            ? "[data-waterfall-all] input"
+            : `[data-waterfall-task="${lastWaterfallToggleId}"] input`;
+        waterfallRowsEl.querySelector(selector)?.focus();
+      }
+
+      function refreshSchedule({ focusSelection = false } = {}) {
+        if (!lastResult) return;
+        drawSchedule(
+          lastResult.ready,
+          lastResult.overall,
+          lastResult.xMax,
+          lastResult.byTask,
+        );
+        renderSummary(lastResult.ready, lastResult.overall, lastResult.byTask);
+        if (!focusSelection || lastScheduleToggleId == null) return;
+        const selector =
+          lastScheduleToggleId === "all"
+            ? "[data-schedule-all] input"
+            : `[data-schedule-task="${lastScheduleToggleId}"] input`;
+        scheduleRowsEl.querySelector(selector)?.focus();
       }
 
       function dummyAxisLine(xAxisID, xMax) {
@@ -1829,11 +2257,281 @@
         };
       }
 
-      function addWaterfallChart(canvas, { labels, counts, name, xMax, axis }) {
+      const WATERFALL_ROW_TOP_PAD = 64;
+      const WATERFALL_ROW_COMPACT_TOP_PAD = 16;
+      const WATERFALL_MILESTONES = [
+        { key: "best", label: "Best", color: "rgb(100 116 139)", dashed: true },
+        { key: "median", label: "Med", color: "rgb(37 99 235)", dashed: false },
+        { key: "p70", label: "P70", color: "rgb(217 119 6)", dashed: false },
+        { key: "p90", label: "P90", color: "rgb(220 38 38)", dashed: false },
+        { key: "worst", label: "Worst", color: "rgb(51 65 85)", dashed: true },
+      ];
+
+      function formatRunPct(pct) {
+        if (!(pct > 0)) return "0%";
+        if (pct < 0.1) return "<0.1%";
+        if (pct >= 99.95) return "100%";
+        return `${pct.toFixed(1)}%`;
+      }
+
+      function placeWaterfallLabels(milestones, plotWidthPx, xMax) {
+        if (!milestones || milestones.length === 0) return [];
+        const safeXMax = Math.max(xMax, 1);
+        const gapPx = 5;
+        const edgeSlack = Math.max(0, CHART_EDGE_PAD - 8);
+        const minEdge = -edgeSlack;
+        const maxEdge = plotWidthPx + edgeSlack;
+
+        const tryPlace = (labelGetter, maxDisp, strictDisp) => {
+          const items = milestones.map((pt, order) => {
+            const label = labelGetter(pt);
+            const width = estimatePointLabelWidth(label);
+            return {
+              ...pt,
+              label,
+              order,
+              width,
+              halfW: width / 2,
+              anchorPx: (pt.x / safeXMax) * plotWidthPx,
+            };
+          });
+
+          const tiers = [items, [], []];
+
+          const relaxBounded = (tierItems) => {
+            const sorted = [...tierItems].sort(
+              (a, b) => a.anchorPx - b.anchorPx || a.order - b.order,
+            );
+            const clusters = [];
+            const computeCluster = (cItems) => {
+              const rel = [0];
+              for (let i = 1; i < cItems.length; i++) {
+                rel.push(
+                  rel[i - 1] + cItems[i - 1].halfW + gapPx + cItems[i].halfW,
+                );
+              }
+              let sum = 0;
+              for (let i = 0; i < cItems.length; i++) {
+                sum += cItems[i].anchorPx - rel[i];
+              }
+              let c0 = sum / cItems.length;
+              const minC0 = minEdge + cItems[0].halfW;
+              const maxC0 =
+                maxEdge -
+                cItems[cItems.length - 1].halfW -
+                rel[cItems.length - 1];
+              if (minC0 <= maxC0) {
+                c0 = Math.max(minC0, Math.min(maxC0, c0));
+              } else {
+                c0 = minC0;
+              }
+              const left = c0 - cItems[0].halfW;
+              const right =
+                c0 + rel[cItems.length - 1] + cItems[cItems.length - 1].halfW;
+              return { items: cItems, rel, c0, left, right };
+            };
+
+            for (const item of sorted) {
+              let cur = computeCluster([item]);
+              while (
+                clusters.length > 0 &&
+                clusters[clusters.length - 1].right + gapPx > cur.left
+              ) {
+                const prev = clusters.pop();
+                cur = computeCluster([...prev.items, ...cur.items]);
+              }
+              clusters.push(cur);
+            }
+
+            const placements = new Map();
+            let worstCluster = null;
+            let worstScore = -1;
+            for (const cluster of clusters) {
+              let clusterMaxDisp = 0;
+              let clusterOOB = false;
+              for (let i = 0; i < cluster.items.length; i++) {
+                const item = cluster.items[i];
+                const cx = cluster.c0 + cluster.rel[i];
+                const dx = cx - item.anchorPx;
+                const oob =
+                  cx - item.halfW < minEdge - 0.5 ||
+                  cx + item.halfW > maxEdge + 0.5;
+                if (oob) clusterOOB = true;
+                if (Math.abs(dx) > clusterMaxDisp) {
+                  clusterMaxDisp = Math.abs(dx);
+                }
+                placements.set(item, { cx, dx, oob });
+              }
+              const score = clusterMaxDisp + (clusterOOB ? 1000 : 0);
+              if (cluster.items.length > 1 && score > worstScore) {
+                worstScore = score;
+                worstCluster = cluster;
+              }
+            }
+            return { clusters, placements, worstCluster };
+          };
+
+          const escalate = (fromTier, toTier, minKeep = 1) => {
+            while (tiers[fromTier].length > minKeep) {
+              const res = relaxBounded(tiers[fromTier]);
+              const failing = tiers[fromTier].some((it) => {
+                const p = res.placements.get(it);
+                return p.oob || Math.abs(p.dx) > maxDisp;
+              });
+              if (!failing || !res.worstCluster) break;
+              const cItems = res.worstCluster.items;
+              const victim =
+                cItems.length >= 3
+                  ? cItems[Math.floor(cItems.length / 2)]
+                  : cItems.reduce((best, cur) =>
+                      Math.abs(res.placements.get(cur).dx) >
+                      Math.abs(res.placements.get(best).dx)
+                        ? cur
+                        : best,
+                    );
+              tiers[fromTier] = tiers[fromTier].filter((it) => it !== victim);
+              tiers[toTier].push(victim);
+            }
+          };
+
+          escalate(0, 1, 2);
+          escalate(1, 2, 2);
+          if (tiers[2].length < 2) escalate(0, 1, 1);
+          if (tiers[2].length < 2) escalate(1, 2, 1);
+
+          const placed = [];
+          let clean = true;
+          for (let tier = 0; tier < tiers.length; tier++) {
+            if (tiers[tier].length === 0) continue;
+            const res = relaxBounded(tiers[tier]);
+            const sortedTier = [...tiers[tier]].sort(
+              (a, b) => res.placements.get(a).cx - res.placements.get(b).cx,
+            );
+            for (let i = 0; i < sortedTier.length; i++) {
+              const item = sortedTier[i];
+              const p = res.placements.get(item);
+              if (p.oob || Math.abs(p.dx) > strictDisp) clean = false;
+              if (i > 0) {
+                const prev = sortedTier[i - 1];
+                const prevP = res.placements.get(prev);
+                if (prevP.cx + prev.halfW + 1 > p.cx - item.halfW) {
+                  clean = false;
+                }
+              }
+              placed.push({
+                ...item,
+                tier,
+                xAdjust: Math.round(p.dx * 10) / 10,
+                yAdjust: -(11 + tier * 20),
+              });
+            }
+          }
+          placed.sort((a, b) => a.order - b.order);
+          return { placed, clean };
+        };
+
+        const withDates = tryPlace((pt) => pt.fullLabel, 55, 72);
+        if (withDates.clean) return withDates.placed;
+        return tryPlace((pt) => pt.shortLabel, 40, 1000).placed;
+      }
+
+      function addWaterfallChart(
+        canvas,
+        {
+          labels,
+          counts,
+          name,
+          xMax,
+          axis,
+          milestones = null,
+          showMilestones = false,
+          totalRuns = 1,
+        },
+      ) {
         const scales = dayDateScales(0, xMax);
         scales.x.display = axis === "days";
         scales.xDate.display = axis === "date";
         const showAxes = axis === "date" || axis === "days";
+        if (showAxes) {
+          scales.x.beforeFit = unlockAxisHeight;
+          scales.xDate.beforeFit = unlockAxisHeight;
+        }
+        const yPeak = counts.reduce((m, c) => (c > m ? c : m), 1);
+        const yMaxScale = yPeak * 1.06;
+        const cumCounts = new Array(counts.length);
+        let running = 0;
+        for (let i = 0; i < counts.length; i++) {
+          running += counts[i];
+          cumCounts[i] = running;
+        }
+        const safeTotalRuns = Math.max(totalRuns || 0, running, 1);
+
+        const annotations = {};
+        if (!showAxes) {
+          annotations.baseline = {
+            type: "line",
+            xMin: 0,
+            xMax,
+            yMin: 0,
+            yMax: 0,
+            borderColor: "rgb(226 232 240)",
+            borderWidth: 1,
+            z: 1,
+          };
+          if (showMilestones && Array.isArray(milestones) && milestones.length > 0) {
+            for (const pt of milestones) {
+              annotations[`wfLine_${pt.key}`] = {
+                type: "line",
+                clip: false,
+                xMin: pt.x,
+                xMax: pt.x,
+                yMin: 0,
+                yMax: yMaxScale,
+                borderColor: pt.color,
+                borderWidth: pt.dashed ? 1.5 : 2,
+                borderDash: pt.dashed ? [3, 3] : undefined,
+                z: pt.dashed ? 8 : 10,
+              };
+            }
+            const rawWrapWidth =
+              canvas.parentElement?.clientWidth ||
+              Math.max(0, (waterfallRowsEl.clientWidth || 0) - CHART_GUTTER) ||
+              640;
+            const rowPlotWidthPx = Math.max(
+              120,
+              rawWrapWidth - CHART_EDGE_PAD * 2,
+            );
+            const placed = placeWaterfallLabels(milestones, rowPlotWidthPx, xMax);
+            for (const pt of placed) {
+              annotations[`wfLabel_${pt.key}`] = {
+                type: "label",
+                clip: false,
+                xValue: pt.x,
+                yValue: yMaxScale,
+                xAdjust: pt.xAdjust,
+                yAdjust: pt.yAdjust,
+                content: pt.label,
+                color: pt.color,
+                backgroundColor: "rgb(255 255 255 / 0.96)",
+                borderColor: pt.color,
+                borderWidth: 1,
+                borderRadius: 4,
+                font: { size: 10, weight: "500" },
+                padding: { x: 4, y: 1.5 },
+                z: 18 - pt.tier,
+                callout: {
+                  display: true,
+                  position: "bottom",
+                  borderColor: pt.color,
+                  borderWidth: 1,
+                  margin: 0,
+                  side: 0,
+                },
+              };
+            }
+          }
+        }
+
         const datasets = showAxes
           ? [dummyAxisLine(axis === "date" ? "xDate" : "x", xMax)]
           : [
@@ -1857,26 +2555,61 @@
               maintainAspectRatio: false,
               animation: false,
               parsing: false,
-              layout: { padding: { left: CHART_EDGE_PAD, right: CHART_EDGE_PAD } },
+              interaction: showAxes
+                ? { mode: "nearest", intersect: true }
+                : { mode: "index", intersect: false },
+              layout: {
+                padding: {
+                  left: CHART_EDGE_PAD,
+                  right: CHART_EDGE_PAD,
+                  top:
+                    axis === "date"
+                      ? 4
+                      : showAxes
+                        ? 0
+                        : showMilestones
+                          ? WATERFALL_ROW_TOP_PAD
+                          : WATERFALL_ROW_COMPACT_TOP_PAD,
+                  bottom: axis === "days" ? 4 : showAxes ? 0 : 4,
+                },
+              },
               plugins: {
                 legend: { display: false },
                 tooltip: {
                   enabled: !showAxes,
                   callbacks: {
                     title(items) {
-                      return items[0]?.dataset.label ?? "";
+                      const item = items[0];
+                      if (!item) return "";
+                      const days = item.parsed?.x;
+                      return days == null
+                        ? item.dataset.label ?? ""
+                        : `${item.dataset.label} · ${formatCalendarPoint(days)}`;
                     },
                     label(item) {
-                      return `${formatCalendarPoint(item.parsed.x)} · ${item.parsed.y} runs`;
+                      const count = item.parsed?.y ?? 0;
+                      const pct = (count / safeTotalRuns) * 100;
+                      return `${count.toLocaleString("en-US")} runs (${formatRunPct(pct)} of runs)`;
+                    },
+                    afterLabel(item) {
+                      const idx = item.dataIndex;
+                      const cum = cumCounts[idx] ?? 0;
+                      const cumPct = (cum / safeTotalRuns) * 100;
+                      return `Cumulative: ${formatRunPct(cumPct)} on or before this day`;
                     },
                   },
                 },
+                annotation: showAxes
+                  ? { annotations: {} }
+                  : { clip: false, annotations },
               },
               scales: {
                 ...scales,
                 y: {
                   display: false,
                   beginAtZero: true,
+                  min: 0,
+                  max: showAxes ? undefined : yMaxScale,
                   ticks: { display: false },
                   grid: { display: false },
                   border: { display: false },
@@ -1887,42 +2620,201 @@
         );
       }
 
-      function addWaterfallAxisRow(xMax, axis, heightClass) {
+      function createWaterfallAxisRow(heightClass) {
         const label = document.createElement("div");
         const wrap = document.createElement("div");
         wrap.className = heightClass;
         const canvas = document.createElement("canvas");
         wrap.append(canvas);
-        waterfallRowsEl.append(label, wrap);
-        addWaterfallChart(canvas, { labels: [], counts: [], name: "", xMax, axis });
+        return { label, wrap, canvas };
       }
 
-      function drawWaterfall(finishByTask, readyTasks, xMax) {
-        if (typeof Chart === "undefined" || finishByTask.length === 0) return;
+      function waterfallAllLabel(readyTasks, selectedCount) {
+        const total = readyTasks.length;
+        const allSelected = total > 0 && selectedCount === total;
+        const someSelected = selectedCount > 0 && selectedCount < total;
+        const labelEl = document.createElement("label");
+        labelEl.dataset.waterfallAll = "true";
+        labelEl.className =
+          "flex min-w-0 cursor-pointer items-center gap-1.5 self-end pb-1 text-xs font-medium " +
+          (allSelected || someSelected ? "text-slate-900" : "text-slate-500");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = allSelected;
+        box.indeterminate = someSelected;
+        box.title = allSelected
+          ? "Hide milestone lines and labels on all rows"
+          : "Show milestone lines and labels on all rows";
+        box.className =
+          "h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+        box.addEventListener("change", () => {
+          const finalTask = readyTasks[readyTasks.length - 1];
+          if (allSelected) {
+            selectedWaterfallIds.clear();
+            if (finalTask) deselectedWaterfallFinalIds.add(finalTask.id);
+          } else {
+            for (let i = 0; i < readyTasks.length - 1; i++) {
+              selectedWaterfallIds.add(readyTasks[i].id);
+            }
+            deselectedWaterfallFinalIds.clear();
+          }
+          lastWaterfallToggleId = "all";
+          refreshWaterfall({ focusSelection: true });
+        });
+        const nameEl = document.createElement("span");
+        nameEl.className = "truncate";
+        nameEl.textContent = "All";
+        labelEl.append(box, nameEl);
+        return labelEl;
+      }
+
+      function drawWaterfall(byTask, readyTasks, xMax, simRuns = runs) {
+        if (typeof Chart === "undefined" || byTask.length === 0) return;
         for (const chart of waterfallCharts) chart.destroy();
         waterfallCharts = [];
         waterfallRowsEl.replaceChildren();
         waterfallSectionEl.classList.remove("hidden");
 
-        addWaterfallAxisRow(xMax, "date", "h-12");
+        const fragment = document.createDocumentFragment();
+        const pendingCharts = [];
 
-        finishByTask.forEach((samples, index) => {
-          const { labels, counts } = binElapsedDays(samples, xMax);
-          const name = readyTasks[index].name.trim() || "Untitled task";
+        let selectedCount = 0;
+        for (let i = 0; i < byTask.length; i++) {
+          if (isWaterfallRowSelected(readyTasks[i].id, i === byTask.length - 1)) {
+            selectedCount++;
+          }
+        }
 
-          const nameEl = document.createElement("div");
-          nameEl.className = "truncate text-xs text-slate-600";
-          nameEl.textContent = name;
-
-          const chartWrap = document.createElement("div");
-          chartWrap.className = "h-14";
-          const canvas = document.createElement("canvas");
-          chartWrap.append(canvas);
-          waterfallRowsEl.append(nameEl, chartWrap);
-          addWaterfallChart(canvas, { labels, counts, name, xMax, axis: "none" });
+        const topAxis = createWaterfallAxisRow("h-16");
+        fragment.append(waterfallAllLabel(readyTasks, selectedCount), topAxis.wrap);
+        pendingCharts.push({
+          canvas: topAxis.canvas,
+          config: { labels: [], counts: [], name: "", xMax, axis: "date" },
         });
 
-        addWaterfallAxisRow(xMax, "days", "h-12");
+        let bestCum = 0;
+        let worstCum = 0;
+        byTask.forEach((entry, index) => {
+          const task = readyTasks[index];
+          bestCum += estimateToBusinessDays(task.mode);
+          worstCum += estimateToBusinessDays(task.p90);
+          const counts = entry.counts;
+          const labels = elapsedBinLabels(counts.length);
+          const name = task.name.trim() || "Untitled task";
+          const isFinal = index === byTask.length - 1;
+          const rowTitle =
+            byTask.length > 1 && isFinal
+              ? `${index + 1}. ${name} (Total)`
+              : `${index + 1}. ${name}`;
+
+          const sliceDays = {
+            best: bestCum,
+            median: entry.median,
+            p70: entry.p70,
+            p90: entry.p90,
+            worst: worstCum,
+          };
+          const milestones = WATERFALL_MILESTONES.map((meta) => {
+            const workDays = sliceDays[meta.key];
+            const dateStr = formatScheduleMilestoneValue(workDays);
+            return {
+              key: meta.key,
+              color: meta.color,
+              dashed: meta.dashed,
+              x: scheduleBoundary(workDays),
+              workDays,
+              shortLabel: meta.label,
+              fullLabel: `${meta.label} · ${dateStr}`,
+              dateStr,
+            };
+          });
+          const byKey = Object.fromEntries(milestones.map((m) => [m.key, m]));
+
+          const showMilestones = isWaterfallRowSelected(task.id, isFinal);
+          const rowHeightClass = showMilestones ? "h-32" : "h-20";
+
+          const labelWrap = document.createElement("div");
+          labelWrap.className = `flex ${rowHeightClass} min-w-0 flex-col justify-end pb-2.5 pr-1`;
+          const titleLabel = document.createElement("label");
+          titleLabel.dataset.waterfallTask = String(task.id);
+          titleLabel.className =
+            "flex min-w-0 cursor-pointer items-center gap-1.5";
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = showMilestones;
+          box.title = "Show milestone lines and labels on this row";
+          box.className =
+            "h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+          box.addEventListener("change", () => {
+            if (isFinal) {
+              if (box.checked) deselectedWaterfallFinalIds.delete(task.id);
+              else deselectedWaterfallFinalIds.add(task.id);
+            } else {
+              if (box.checked) selectedWaterfallIds.add(task.id);
+              else selectedWaterfallIds.delete(task.id);
+            }
+            lastWaterfallToggleId = task.id;
+            refreshWaterfall({ focusSelection: true });
+          });
+          const nameEl = document.createElement("span");
+          nameEl.className = showMilestones
+            ? "truncate text-xs font-medium text-slate-900"
+            : "truncate text-xs font-medium text-slate-600";
+          nameEl.textContent = `${index + 1}. ${name}`;
+          titleLabel.append(box, nameEl);
+          if (isFinal) {
+            const badge = document.createElement("span");
+            badge.className =
+              "shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600";
+            badge.textContent = "Total";
+            titleLabel.append(badge);
+          }
+          const subEl = document.createElement("div");
+          subEl.className =
+            "mt-0.5 truncate pl-[22px] text-[11px] tabular-nums text-slate-500";
+          const medSpan = document.createElement("span");
+          medSpan.className = "text-blue-700";
+          medSpan.textContent = `Med ${byKey.median.dateStr}`;
+          const p90Span = document.createElement("span");
+          p90Span.className = "text-red-700";
+          p90Span.textContent = `P90 ${byKey.p90.dateStr}`;
+          subEl.append(medSpan, document.createTextNode(" · "), p90Span);
+          labelWrap.title =
+            `${rowTitle} — Best ${byKey.best.dateStr} · Med ${byKey.median.dateStr} · ` +
+            `P70 ${byKey.p70.dateStr} · P90 ${byKey.p90.dateStr} · Worst ${byKey.worst.dateStr}`;
+          labelWrap.append(titleLabel, subEl);
+
+          const chartWrap = document.createElement("div");
+          chartWrap.className = rowHeightClass;
+          const canvas = document.createElement("canvas");
+          chartWrap.append(canvas);
+          fragment.append(labelWrap, chartWrap);
+          pendingCharts.push({
+            canvas,
+            config: {
+              labels,
+              counts,
+              name: rowTitle,
+              xMax,
+              axis: "none",
+              milestones,
+              showMilestones,
+              totalRuns: simRuns,
+            },
+          });
+        });
+
+        const bottomAxis = createWaterfallAxisRow("h-16");
+        fragment.append(bottomAxis.label, bottomAxis.wrap);
+        pendingCharts.push({
+          canvas: bottomAxis.canvas,
+          config: { labels: [], counts: [], name: "", xMax, axis: "days" },
+        });
+
+        waterfallRowsEl.append(fragment);
+        for (const item of pendingCharts) {
+          addWaterfallChart(item.canvas, item.config);
+        }
       }
 
       function clearScheduleCharts() {
@@ -1937,141 +2829,116 @@
         return workingDaysToCalendarElapsed(startDate, businessDays);
       }
 
-      function placeScheduleMarkerLabels(markers, xMax) {
-        const rawWidth =
-          scheduleRowsEl.clientWidth ||
-          scheduleSectionEl.clientWidth ||
-          640;
-        const chartWidth = Math.max(rawWidth - CHART_GUTTER - CHART_EDGE_PAD * 2, 160);
-        const pxPerUnit = chartWidth / Math.max(xMax, 1);
-        const rowHeight = 18;
-        const laid = markers.map((marker, index) => {
-          const widthPx = marker.content.length * 6.2 + 12;
-          return {
-            index,
-            x: marker.x,
-            halfW: widthPx / 2,
-            heightPx: 18,
-            xAdjust: 0,
-            yAdjust: -8,
-          };
-        });
+      function commitTargetDays(stats, worstDays) {
+        if (bufferTarget == null) return null;
+        if (bufferTarget === "worst") return worstDays;
+        if (!stats) return worstDays;
+        return bufferTarget === 70 ? stats.p70 : stats.p90;
+      }
 
-        function rect(item) {
-          return {
-            left: item.x + (item.xAdjust - item.halfW) / pxPerUnit,
-            right: item.x + (item.xAdjust + item.halfW) / pxPerUnit,
-            top: item.yAdjust,
-            bottom: item.yAdjust + item.heightPx,
-          };
-        }
+      function taskRainbowColor(index) {
+        return RAINBOW_PALETTE[index % RAINBOW_PALETTE.length];
+      }
 
-        function overlaps(a, b) {
-          return (
-            a.left < b.right + 4 / pxPerUnit &&
-            a.right > b.left - 4 / pxPerUnit &&
-            a.top < b.bottom + 2 &&
-            b.top < a.bottom + 2
+      function taskBufferWeight(task) {
+        if (bufferTarget == null) return 0;
+        const best = estimateToBusinessDays(task.mode);
+        const worst = estimateToBusinessDays(task.p90);
+        if (bufferTarget === "worst") return Math.max(0, worst - best);
+        const lowHours = estimateToHours(task.mode);
+        const highHours = estimateToHours(task.p90);
+        const fit = fitLogNormal(lowHours, highHours);
+        if (!fit || fit.sigma === 0) return 0;
+        if (lowKind === "avg") {
+          const meanHours = Math.exp(fit.mu + (fit.sigma * fit.sigma) / 2);
+          return hoursToDays(
+            meanHours * Math.sqrt(Math.max(0, Math.exp(fit.sigma * fit.sigma) - 1)),
           );
         }
+        const z = BUFFER_Z[bufferTarget] ?? HIGH_Z[90];
+        return Math.max(0, hoursToDays(Math.exp(fit.mu + z * fit.sigma)) - best);
+      }
 
-        const placed = [];
-        for (const cur of laid) {
-          let found = false;
-          for (let row = 0; row < 4 && !found; row++) {
-            cur.yAdjust = -8 - row * rowHeight;
-            cur.xAdjust = 0;
-            const box = rect(cur);
-            if (!placed.some((prev) => overlaps(box, prev))) {
-              found = true;
-              break;
-            }
-          }
-          if (!found) {
-            cur.yAdjust = -8;
-            cur.xAdjust = cur.halfW + 8;
-          }
-          placed.push(rect(cur));
+      function buildRainbowBufferSegments(tasksSlice, chainDays, bufferDays) {
+        const bufFrom = scheduleBoundary(chainDays);
+        const bufTo = scheduleBoundary(chainDays + bufferDays);
+        const span = bufTo - bufFrom;
+        if (!(bufferDays > 0) || !(span > 0)) return [];
+
+        let weights = tasksSlice.map((task) => taskBufferWeight(task));
+        let totalWeight = weights.reduce((sum, w) => sum + w, 0);
+        if (!(totalWeight > 0)) {
+          weights = tasksSlice.map((task) =>
+            Math.max(0, estimateToBusinessDays(task.p90) - estimateToBusinessDays(task.mode)),
+          );
+          totalWeight = weights.reduce((sum, w) => sum + w, 0);
         }
-        return laid.map((item) => ({ xAdjust: item.xAdjust, yAdjust: item.yAdjust }));
+        if (!(totalWeight > 0)) return [];
+
+        const contributors = [];
+        for (let i = 0; i < tasksSlice.length; i++) {
+          if (!(weights[i] > 0)) continue;
+          contributors.push({
+            name: tasksSlice[i].name.trim() || "Untitled task",
+            color: taskRainbowColor(i),
+            weight: weights[i],
+          });
+        }
+        if (contributors.length === 0) return [];
+
+        const segments = [];
+        let cursor = bufFrom;
+        for (let k = 0; k < contributors.length; k++) {
+          const item = contributors[k];
+          const share = item.weight / totalWeight;
+          const from = cursor;
+          const to = k === contributors.length - 1 ? bufTo : cursor + span * share;
+          cursor = to;
+          segments.push({
+            taskName: item.name,
+            color: item.color,
+            from,
+            to,
+            days: bufferDays * share,
+            share,
+          });
+        }
+        return segments;
       }
 
-      function buildScheduleMarkers(readyTasks, effortDays) {
-        const chainDays = readyTasks.reduce(
-          (sum, task) => sum + estimateToBusinessDays(task.mode),
-          0,
-        );
-        const sumWorst = readyTasks.reduce(
-          (sum, task) => sum + estimateToBusinessDays(task.p90),
-          0,
-        );
-        const sortedEffort = [...effortDays].sort((a, b) => a - b);
-        const median = percentile(sortedEffort, 0.5);
-        const p70 = percentile(sortedEffort, 0.7);
-        const p90 = percentile(sortedEffort, 0.9);
-        const mark = (id, days, color, name, dash = []) => {
-          const x = workingDaysToCalendarElapsed(startDate, days);
-          const date = formatAxisDate(dateForWorkingDays(startDate, days));
+      function rainbowSegmentDatasets(segments, attachLeft) {
+        const last = segments.length - 1;
+        return segments.map((seg, index) => {
+          const roundLeft = !attachLeft && index === 0 ? 3 : 0;
+          const roundRight = index === last ? 3 : 0;
           return {
-            id,
-            x,
-            color,
-            dash,
-            content: `${name} · ${date}`,
+            label: `${seg.taskName} buffer`,
+            data: [[seg.from, seg.to]],
+            backgroundColor: seg.color,
+            borderRadius: {
+              topLeft: roundLeft,
+              bottomLeft: roundLeft,
+              topRight: roundRight,
+              bottomRight: roundRight,
+            },
+            borderSkipped: false,
+            barPercentage: 0.75,
+            categoryPercentage: 1,
+            grouped: false,
+            rainbowSegment: seg,
           };
-        };
-        return [
-          mark("best", chainDays, "rgb(100 116 139)", "Best", [4, 3]),
-          mark("median", median, "rgb(37 99 235)", "Median"),
-          mark("p70", p70, "rgb(217 119 6)", "P70"),
-          mark("p90", p90, "rgb(220 38 38)", "P90"),
-          mark("worst", sumWorst, "rgb(51 65 85)", "Worst", [4, 3]),
-        ];
-      }
-
-      function scheduleMarkerAnnotations(markers, { withLabels = false, xMax = 1 } = {}) {
-        const annotations = {};
-        const places = withLabels ? placeScheduleMarkerLabels(markers, xMax) : [];
-        markers.forEach((marker, index) => {
-          annotations[`${marker.id}Line`] = {
-            type: "line",
-            clip: false,
-            xMin: marker.x,
-            xMax: marker.x,
-            borderColor: marker.color,
-            borderWidth: 1.5,
-            borderDash: marker.dash,
-          };
-          if (withLabels) {
-            annotations[`${marker.id}Label`] = {
-              type: "label",
-              clip: false,
-              xValue: marker.x,
-              yValue: 0,
-              xAdjust: places[index].xAdjust,
-              yAdjust: places[index].yAdjust,
-              content: marker.content,
-              color: marker.color,
-              backgroundColor: "rgb(255 255 255 / 0.94)",
-              borderColor: marker.color,
-              borderWidth: 1,
-              borderRadius: 4,
-              font: { size: 10 },
-              padding: { x: 5, y: 2 },
-            };
-          }
         });
-        return annotations;
       }
 
-      function addScheduleAxisRow(xMax, axis, markers = []) {
+      function addScheduleAxisRow(xMax, axis, labelEl = null) {
         const scales = dayDateScales(0, xMax);
         scales.x.display = axis === "days";
         scales.xDate.display = axis === "date";
-        const withLabels = axis === "date" && markers.length > 0;
-        const label = document.createElement("div");
+        scales.x.beforeFit = unlockAxisHeight;
+        scales.xDate.beforeFit = unlockAxisHeight;
+        const label = labelEl ?? document.createElement("div");
         const wrap = document.createElement("div");
-        wrap.className = withLabels ? "h-20" : "h-12";
+        wrap.className = "h-16";
         const canvas = document.createElement("canvas");
         wrap.append(canvas);
         scheduleRowsEl.append(label, wrap);
@@ -2088,22 +2955,20 @@
                 padding: {
                   left: CHART_EDGE_PAD,
                   right: CHART_EDGE_PAD,
-                  top: withLabels ? 28 : 0,
+                  top: axis === "date" ? 4 : 0,
+                  bottom: axis === "days" ? 4 : 0,
                 },
               },
               plugins: {
                 legend: { display: false },
                 tooltip: { enabled: false },
-                annotation: {
-                  clip: false,
-                  annotations: scheduleMarkerAnnotations(markers, { withLabels, xMax }),
-                },
               },
               scales: {
                 ...scales,
                 y: {
                   display: false,
                   beginAtZero: true,
+                  ticks: { display: false },
                   grid: { display: false },
                   border: { display: false },
                 },
@@ -2113,71 +2978,790 @@
         );
       }
 
-      function addScheduleBarRow(name, from, to, days, color, xMax, markers = [], endDate = null) {
+      function scheduleAllLabel(readyTasks, selectedCount) {
+        const total = readyTasks.length;
+        const allSelected = total > 0 && selectedCount === total;
+        const someSelected = selectedCount > 0 && selectedCount < total;
+        const labelEl = document.createElement("label");
+        labelEl.dataset.scheduleAll = "true";
+        labelEl.className =
+          "flex min-w-0 cursor-pointer items-center gap-1.5 self-end pb-1 text-xs font-medium " +
+          (allSelected || someSelected ? "text-slate-900" : "text-slate-500");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = allSelected;
+        box.indeterminate = someSelected;
+        box.title =
+          bufferTarget == null
+            ? allSelected
+              ? "Clear all selected tasks"
+              : "Select every task for Summary and Points"
+            : allSelected
+              ? "Clear all stacked task buffers"
+              : "Stack cumulative buffer on every task";
+        box.className =
+          "h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+        box.addEventListener("change", () => {
+          if (allSelected) {
+            selectedScheduleIds.clear();
+          } else {
+            for (const task of readyTasks) selectedScheduleIds.add(task.id);
+          }
+          lastScheduleToggleId = "all";
+          refreshSchedule({ focusSelection: true });
+        });
+        const nameEl = document.createElement("span");
+        nameEl.className = "truncate";
+        nameEl.textContent = "All";
+        labelEl.append(box, nameEl);
+        return labelEl;
+      }
+
+      function scheduleTaskLabel(name, taskId, color = null) {
+        const labelEl = document.createElement("label");
+        labelEl.dataset.scheduleTask = String(taskId);
+        const selected = selectedScheduleIds.has(taskId);
+        labelEl.className = selected
+          ? "flex min-w-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-900"
+          : "flex min-w-0 cursor-pointer items-center gap-1.5 text-xs text-slate-600";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = selected;
+        box.title =
+          bufferTarget == null
+            ? "Include through this task in Summary and Points"
+            : "Show cumulative buffer through this task";
+        box.className =
+          "h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+        box.addEventListener("change", () => {
+          if (box.checked) selectedScheduleIds.add(taskId);
+          else selectedScheduleIds.delete(taskId);
+          lastScheduleToggleId = taskId;
+          refreshSchedule({ focusSelection: true });
+        });
+        const nameEl = document.createElement("span");
+        nameEl.className = "truncate";
+        nameEl.textContent = name;
+        if (color) {
+          const dot = document.createElement("span");
+          dot.className = "h-2.5 w-2.5 shrink-0 rounded-full";
+          dot.style.backgroundColor = color;
+          dot.setAttribute("aria-hidden", "true");
+          labelEl.append(box, dot, nameEl);
+        } else {
+          labelEl.append(box, nameEl);
+        }
+        return labelEl;
+      }
+
+      let scheduleMeasureCtx = null;
+
+      function measureSchedulePillWidth(
+        content,
+        { size = 10, weight = "", padX = 4, border = 1, extra = 2 } = {},
+      ) {
+        const text = String(content ?? "");
+        if (!text) return 0;
+        try {
+          if (!scheduleMeasureCtx && typeof document !== "undefined") {
+            const canvas = document.createElement("canvas");
+            scheduleMeasureCtx = canvas.getContext("2d");
+          }
+          if (scheduleMeasureCtx) {
+            const family =
+              (typeof Chart !== "undefined" && Chart.defaults?.font?.family) ||
+              "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif";
+            scheduleMeasureCtx.font = `${weight ? `${weight} ` : ""}${size}px ${family}`;
+            return Math.ceil(
+              scheduleMeasureCtx.measureText(text).width + padX * 2 + border * 2 + extra,
+            );
+          }
+        } catch {
+          // Fall back to character-width heuristic when canvas is unavailable.
+        }
+        return Math.ceil(text.length * 6.5 + padX * 2 + border * 2 + extra);
+      }
+
+      function scheduleLabelWidth(content) {
+        return measureSchedulePillWidth(content, { size: 10, padX: 4, border: 1, extra: 2 });
+      }
+
+      const SCHEDULE_MILESTONES = [
+        { key: "best", label: "Best", color: "rgb(100 116 139)" },
+        { key: "median", label: "Med", color: "rgb(37 99 235)" },
+        { key: "p70", label: "P70", color: "rgb(217 119 6)" },
+        { key: "p90", label: "P90", color: "rgb(220 38 38)" },
+        { key: "worst", label: "Worst", color: "rgb(51 65 85)" },
+      ];
+
+      function activeBufferMilestoneKey(target = bufferTarget) {
+        if (target == null) return null;
+        if (target === "worst") return "worst";
+        return Number(target) === 70 ? "p70" : "p90";
+      }
+
+      function formatScheduleMilestoneValue(workDays) {
+        if (startDate && parseISODate(startDate)) {
+          return formatAxisDate(dateForWorkingDays(startDate, workDays));
+        }
+        return `${formatDayCount(workDays)}d`;
+      }
+
+      function formatSchedulePointLabel(prefix, workDays) {
+        return `${prefix} · ${formatScheduleMilestoneValue(workDays)}`;
+      }
+
+      function buildRowMilestonePoints(
+        sliceDays,
+        endpointXs = [],
+        { includeBest = false } = {},
+      ) {
+        if (!sliceDays) return [];
+        const skipKey = activeBufferMilestoneKey();
+        const points = [];
+        for (const meta of SCHEDULE_MILESTONES) {
+          if ((!includeBest && meta.key === "best") || meta.key === skipKey) continue;
+          const workDays = sliceDays[meta.key];
+          if (typeof workDays !== "number" || !Number.isFinite(workDays)) continue;
+          const x = scheduleBoundary(workDays);
+          if (endpointXs.some((ex) => ex != null && Math.abs(x - ex) <= 0.05)) continue;
+          points.push({
+            key: meta.key,
+            color: meta.color,
+            x,
+            workDays,
+            label: formatSchedulePointLabel(meta.label, workDays),
+          });
+        }
+        return points;
+      }
+
+      function estimatePointLabelWidth(text) {
+        return measureSchedulePillWidth(text, {
+          size: 10,
+          weight: "500",
+          padX: 4,
+          border: 1,
+          extra: 4,
+        });
+      }
+
+      function relaxPointTier(tierItems, plotWidthPx, gapPx = 6) {
+        const sorted = [...tierItems].sort(
+          (a, b) => a.anchorPx - b.anchorPx || a.order - b.order,
+        );
+        const minEdge = 2;
+        const maxEdge = Math.max(minEdge + 20, plotWidthPx - 2);
+        const clusters = [];
+
+        const computeCluster = (items) => {
+          const rel = [0];
+          for (let i = 1; i < items.length; i++) {
+            rel.push(rel[i - 1] + items[i - 1].halfW + gapPx + items[i].halfW);
+          }
+          let sum = 0;
+          for (let i = 0; i < items.length; i++) sum += items[i].anchorPx - rel[i];
+          let c0 = sum / items.length;
+          const minC0 = minEdge + items[0].halfW;
+          const maxC0 =
+            maxEdge - items[items.length - 1].halfW - rel[items.length - 1];
+          if (minC0 <= maxC0) {
+            c0 = Math.max(minC0, Math.min(maxC0, c0));
+          } else {
+            c0 = minC0;
+          }
+          const left = c0 - items[0].halfW;
+          const right =
+            c0 + rel[items.length - 1] + items[items.length - 1].halfW;
+          return { items, rel, c0, left, right };
+        };
+
+        for (const item of sorted) {
+          let cur = computeCluster([item]);
+          while (
+            clusters.length > 0 &&
+            clusters[clusters.length - 1].right + gapPx > cur.left
+          ) {
+            const prev = clusters.pop();
+            cur = computeCluster([...prev.items, ...cur.items]);
+          }
+          clusters.push(cur);
+        }
+
+        const placements = new Map();
+        let worstCluster = null;
+        let worstScore = -1;
+
+        for (const cluster of clusters) {
+          let clusterMaxDisp = 0;
+          let clusterOOB = false;
+          for (let i = 0; i < cluster.items.length; i++) {
+            const item = cluster.items[i];
+            const cx = cluster.c0 + cluster.rel[i];
+            const dx = cx - item.anchorPx;
+            const oob =
+              cx - item.halfW < minEdge - 0.5 || cx + item.halfW > maxEdge + 0.5;
+            if (oob) clusterOOB = true;
+            if (Math.abs(dx) > clusterMaxDisp) clusterMaxDisp = Math.abs(dx);
+            placements.set(item, { cx, dx, oob });
+          }
+          const score = clusterMaxDisp + (clusterOOB ? 1000 : 0);
+          if (cluster.items.length > 1 && score > worstScore) {
+            worstScore = score;
+            worstCluster = cluster;
+          }
+        }
+
+        return { clusters, placements, worstCluster };
+      }
+
+      function placePointLabels(points, plotWidthPx, xMax) {
+        if (!points || points.length === 0) return { placed: [], maxTier: 0 };
+        const safeXMax = Math.max(xMax, 1);
+        const maxDisp = 55;
+        const gapPx = 6;
+        const items = points.map((pt, order) => {
+          const width = estimatePointLabelWidth(pt.label);
+          return {
+            ...pt,
+            order,
+            width,
+            halfW: width / 2,
+            anchorPx: (pt.x / safeXMax) * plotWidthPx,
+          };
+        });
+
+        const tiers = [items, [], []];
+
+        const escalateTier = (fromTier, toTier) => {
+          while (tiers[fromTier].length > 1) {
+            const res = relaxPointTier(tiers[fromTier], plotWidthPx, gapPx);
+            const failing = tiers[fromTier].some((it) => {
+              const p = res.placements.get(it);
+              return p.oob || Math.abs(p.dx) > maxDisp;
+            });
+            if (!failing || !res.worstCluster) break;
+            const cItems = res.worstCluster.items;
+            const victim =
+              cItems.length >= 3
+                ? cItems[Math.floor(cItems.length / 2)]
+                : cItems.reduce((best, cur) =>
+                    Math.abs(res.placements.get(cur).dx) >
+                    Math.abs(res.placements.get(best).dx)
+                      ? cur
+                      : best,
+                  );
+            tiers[fromTier] = tiers[fromTier].filter((it) => it !== victim);
+            tiers[toTier].push(victim);
+          }
+        };
+
+        escalateTier(0, 1);
+        escalateTier(1, 2);
+
+        const placed = [];
+        let maxTier = 0;
+        for (let tier = 0; tier < tiers.length; tier++) {
+          if (tiers[tier].length === 0) continue;
+          maxTier = Math.max(maxTier, tier);
+          const res = relaxPointTier(tiers[tier], plotWidthPx, gapPx);
+          for (const item of tiers[tier]) {
+            const { dx } = res.placements.get(item);
+            const xAdjust = Math.round(dx * 10) / 10;
+            const yAdjust = -(24 + tier * 20);
+            placed.push({
+              ...item,
+              tier,
+              xAdjust,
+              yAdjust,
+              needsLeader: true,
+            });
+          }
+        }
+        placed.sort((a, b) => a.order - b.order);
+        return { placed, maxTier };
+      }
+
+      function scheduleDateLabel(content, xValue, name, style, xAdjust = null) {
+        const halfW = Math.ceil(scheduleLabelWidth(content) / 2);
+        return {
+          type: "label",
+          clip: false,
+          xValue,
+          yValue: name,
+          content,
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          borderColor: style.borderColor,
+          borderWidth: 1,
+          borderRadius: 3,
+          font: { size: 10 },
+          padding: { x: 4, y: 1 },
+          xAdjust: xAdjust ?? halfW + 6,
+          z: 12,
+        };
+      }
+
+      function intervalHitsDots(left, right, dotPx, pad = 7) {
+        for (let i = 0; i < dotPx.length; i++) {
+          if (dotPx[i] + pad > left && dotPx[i] - pad < right) return true;
+        }
+        return false;
+      }
+
+      function resolveSingleLabel(scale, to, labelW, dotXs = []) {
+        const gap = 6;
+        const dotPad = 8;
+        const halfW = Math.ceil(labelW / 2);
+        if (!scale) return { xAdjust: halfW + gap, clean: true };
+        const xEnd = scale.getPixelForValue(to);
+        const dotPx = Array.isArray(dotXs)
+          ? dotXs.map((x) => scale.getPixelForValue(x)).sort((a, b) => a - b)
+          : [];
+        const minLeft = scale.left - CHART_EDGE_PAD + 4;
+        const maxRight = scale.right + CHART_EDGE_PAD - 4;
+
+        const candidates = [
+          { left: xEnd + gap, right: xEnd + gap + labelW, pref: 0 },
+          { left: xEnd - gap - labelW, right: xEnd - gap, pref: 1 },
+        ];
+        if (xEnd + gap + labelW > maxRight) {
+          candidates.push({ left: maxRight - labelW, right: maxRight, pref: 2 });
+        }
+        if (xEnd - gap - labelW < minLeft) {
+          candidates.push({ left: minLeft, right: minLeft + labelW, pref: 3 });
+        }
+        if (
+          dotPx.length > 0 &&
+          intervalHitsDots(xEnd + gap, xEnd + gap + labelW, dotPx, dotPad)
+        ) {
+          let slideLeft = xEnd + gap;
+          for (const d of dotPx) {
+            if (d + dotPad > slideLeft && d - dotPad < slideLeft + labelW) {
+              slideLeft = d + dotPad;
+            }
+          }
+          candidates.push({ left: slideLeft, right: slideLeft + labelW, pref: 4 });
+        }
+
+        let best = candidates[0];
+        let bestScore = Infinity;
+        let bestClean = false;
+        for (const c of candidates) {
+          const hitsDot = dotPx.length > 0 && intervalHitsDots(c.left, c.right, dotPx, dotPad);
+          const oob = Math.max(0, minLeft - c.left) + Math.max(0, c.right - maxRight);
+          const score = (hitsDot ? 10000 : 0) + (oob > 0 ? 1000 + oob : 0) + c.pref;
+          if (score < bestScore) {
+            bestScore = score;
+            best = c;
+            bestClean = !hitsDot && oob === 0;
+          }
+        }
+        return { xAdjust: (best.left + best.right) / 2 - xEnd, clean: bestClean };
+      }
+
+      function singleLabelOffset(scale, to, labelW, dotXs = []) {
+        return resolveSingleLabel(scale, to, labelW, dotXs).xAdjust;
+      }
+
+      function resolveStackedLabels(scale, to, stackTo, workW, commitW, dotXs = []) {
+        const gap = 6;
+        const minLabelGap = 6;
+        const dotPad = 8;
+        const workHalf = Math.ceil(workW / 2);
+        const commitHalf = Math.ceil(commitW / 2);
+        if (!scale) {
+          return {
+            work: workHalf + gap,
+            commit: commitHalf + gap,
+            clean: true,
+          };
+        }
+        const xWork = scale.getPixelForValue(to);
+        const xCommit = scale.getPixelForValue(stackTo);
+        const dotPx = Array.isArray(dotXs)
+          ? dotXs.map((x) => scale.getPixelForValue(x)).sort((a, b) => a - b)
+          : [];
+        const minLeft = scale.left - CHART_EDGE_PAD + 4;
+        const maxRight = scale.right + CHART_EDGE_PAD - 4;
+
+        const workCandidates = [
+          { left: xWork + gap, right: xWork + gap + workW, pref: 0 },
+          { left: xWork - gap - workW, right: xWork - gap, pref: 2 },
+        ];
+        if (xWork - gap - workW < scale.left) {
+          workCandidates.push({ left: scale.left, right: scale.left + workW, pref: 5 });
+        }
+        if (xWork - gap - workW < minLeft) {
+          workCandidates.push({ left: minLeft, right: minLeft + workW, pref: 7 });
+        }
+
+        const baseCommitCandidates = [
+          { left: xCommit + gap, right: xCommit + gap + commitW, pref: 0 },
+          { left: xCommit - gap - commitW, right: xCommit - gap, pref: 2 },
+        ];
+        if (xCommit + gap + commitW > maxRight) {
+          baseCommitCandidates.push({
+            left: maxRight - commitW,
+            right: maxRight,
+            pref: 6,
+          });
+        }
+        if (
+          dotPx.length > 0 &&
+          intervalHitsDots(xCommit + gap, xCommit + gap + commitW, dotPx, dotPad)
+        ) {
+          let slideLeft = xCommit + gap;
+          for (const d of dotPx) {
+            if (d + dotPad > slideLeft && d - dotPad < slideLeft + commitW) {
+              slideLeft = d + dotPad;
+            }
+          }
+          baseCommitCandidates.push({
+            left: slideLeft,
+            right: slideLeft + commitW,
+            pref: 5,
+          });
+        }
+
+        let best = null;
+        let bestScore = Infinity;
+
+        for (const w of workCandidates) {
+          const afterWorkLeft = Math.max(xCommit + gap, w.right + minLabelGap);
+          const commitCandidates = [
+            ...baseCommitCandidates,
+            { left: afterWorkLeft, right: afterWorkLeft + commitW, pref: 8 },
+          ];
+
+          const wHitsDot =
+            dotPx.length > 0 && intervalHitsDots(w.left, w.right, dotPx, dotPad);
+          const wOob = Math.max(0, minLeft - w.left) + Math.max(0, w.right - maxRight);
+
+          for (const c of commitCandidates) {
+            const cHitsDot =
+              dotPx.length > 0 && intervalHitsDots(c.left, c.right, dotPx, dotPad);
+            const cOob = Math.max(0, minLeft - c.left) + Math.max(0, c.right - maxRight);
+            const labelsOverlap =
+              w.right + minLabelGap > c.left && c.right + minLabelGap > w.left;
+            const inverted = w.left > c.left;
+            const score =
+              (labelsOverlap ? 100000 : 0) +
+              (inverted ? 50000 : 0) +
+              ((wHitsDot ? 1 : 0) + (cHitsDot ? 1 : 0)) * 10000 +
+              (wOob + cOob > 0 ? 1000 + wOob + cOob : 0) +
+              w.pref +
+              c.pref;
+            if (score < bestScore) {
+              bestScore = score;
+              best = {
+                work: (w.left + w.right) / 2 - xWork,
+                commit: (c.left + c.right) / 2 - xCommit,
+                clean:
+                  !labelsOverlap &&
+                  !inverted &&
+                  !wHitsDot &&
+                  !cHitsDot &&
+                  wOob + cOob === 0,
+              };
+            }
+          }
+        }
+
+        return best;
+      }
+
+      function stackedLabelOffsets(scale, to, stackTo, workW, commitW, dotXs = []) {
+        const res = resolveStackedLabels(scale, to, stackTo, workW, commitW, dotXs);
+        return { work: res.work, commit: res.commit };
+      }
+
+      function addScheduleBarRow(
+        name,
+        from,
+        to,
+        days,
+        color,
+        xMax,
+        endDate = null,
+        taskId = null,
+        stack = null,
+        {
+          taskColor = null,
+          bufferSegments = null,
+          points = null,
+          pointsOnly = false,
+          endPointLabel = null,
+        } = {},
+      ) {
         const scales = dayDateScales(0, xMax);
         scales.x.display = false;
         scales.xDate.display = false;
-        const labelEl = document.createElement("div");
-        labelEl.className = "truncate text-xs text-slate-600";
-        labelEl.textContent = name;
+        const isBuffer = taskId == null;
+        const hasStack =
+          !pointsOnly && Boolean(stack && stack.days > 0 && stack.to > stack.from);
+        const hasRainbowOverall =
+          !pointsOnly &&
+          isBuffer &&
+          Array.isArray(bufferSegments) &&
+          bufferSegments.length > 0;
+        const hasPoints = Array.isArray(points) && points.length > 0;
+        let labelEl;
+        if (isBuffer) {
+          labelEl = document.createElement("div");
+          labelEl.className =
+            "flex h-8 min-w-0 items-center self-end pl-[22px] text-xs font-medium " +
+            (pointsOnly || rainbowBuffer ? "text-slate-700" : "text-amber-800");
+          const textEl = document.createElement("span");
+          textEl.className = "truncate";
+          textEl.textContent = name;
+          labelEl.append(textEl);
+        } else {
+          labelEl = scheduleTaskLabel(name, taskId, taskColor);
+          labelEl.classList.add("self-end", "h-8");
+        }
         const wrap = document.createElement("div");
-        wrap.className = "h-8";
+        wrap.className = hasPoints ? "" : "h-8";
         const canvas = document.createElement("canvas");
         wrap.append(canvas);
         scheduleRowsEl.append(labelEl, wrap);
-        const annotations = scheduleMarkerAnnotations(markers);
-        if (endDate) {
-          annotations.taskEndDate = {
-            type: "label",
-            clip: false,
-            xValue: to,
-            yValue: name,
-            content: endDate,
-            color: "rgb(51 65 85)",
-            backgroundColor: "rgb(255 255 255 / 0.92)",
-            borderColor: "rgb(226 232 240)",
-            borderWidth: 1,
-            borderRadius: 3,
-            font: { size: 10 },
-            padding: { x: 4, y: 1 },
-            xAdjust: 6,
-          };
+
+        let topPad = 0;
+        let rowPlotWidthPx = 0;
+        const annotations = {};
+        const dotXs = hasPoints ? points.map((pt) => pt.x) : [];
+        if (hasPoints) {
+          const rawWrapWidth =
+            wrap.clientWidth ||
+            Math.max(0, (scheduleRowsEl.clientWidth || 0) - CHART_GUTTER) ||
+            640;
+          rowPlotWidthPx = Math.max(120, rawWrapWidth - CHART_EDGE_PAD * 2);
+          const { placed, maxTier } = placePointLabels(points, rowPlotWidthPx, xMax);
+          topPad = 28 + maxTier * 20;
+          wrap.style.height = `${32 + topPad}px`;
+          for (const pt of placed) {
+            annotations[`ptDot_${pt.key}`] = {
+              type: "point",
+              clip: false,
+              xValue: pt.x,
+              yValue: 0,
+              radius: 4.5,
+              backgroundColor: pt.color,
+              borderColor: "#ffffff",
+              borderWidth: 1.5,
+              z: 20,
+            };
+            annotations[`ptLabel_${pt.key}`] = {
+              type: "label",
+              clip: false,
+              xValue: pt.x,
+              yValue: 0,
+              xAdjust: pt.xAdjust,
+              yAdjust: pt.yAdjust,
+              content: pt.label,
+              color: pt.color,
+              backgroundColor: "rgb(255 255 255 / 0.96)",
+              borderColor: pt.color,
+              borderWidth: 1,
+              borderRadius: 4,
+              font: { size: 10, weight: "500" },
+              padding: { x: 4, y: 1.5 },
+              z: 18 - pt.tier,
+              callout: {
+                display: pt.needsLeader,
+                position: "bottom",
+                borderColor: pt.color,
+                borderWidth: 1,
+                margin: 0,
+                side: 0,
+              },
+            };
+          }
+        }
+
+        const taskLabelStyle = {
+          color: "rgb(51 65 85)",
+          backgroundColor: "rgb(255 255 255 / 0.92)",
+          borderColor: "rgb(226 232 240)",
+        };
+        const bufferLabelStyle = rainbowBuffer
+          ? {
+              color: "rgb(51 65 85)",
+              backgroundColor: "rgb(248 250 252 / 0.95)",
+              borderColor: "rgb(203 213 225)",
+            }
+          : {
+              color: "rgb(146 64 14)",
+              backgroundColor: "rgb(255 251 235 / 0.95)",
+              borderColor: "rgb(252 211 77)",
+            };
+        if (hasStack) {
+          const commitLabel = stack.commitDate;
+          const commitW = commitLabel ? scheduleLabelWidth(commitLabel) : 0;
+          let workLabel = stack.workEndDate;
+          if (hasPoints && stack.workEndPointLabel) {
+            const safeXMax = Math.max(xMax, 1);
+            const approxScale = {
+              left: CHART_EDGE_PAD,
+              right: CHART_EDGE_PAD + rowPlotWidthPx,
+              getPixelForValue: (v) => CHART_EDGE_PAD + (v / safeXMax) * rowPlotWidthPx,
+            };
+            const bestW = scheduleLabelWidth(stack.workEndPointLabel);
+            if (
+              resolveStackedLabels(approxScale, to, stack.to, bestW, commitW, dotXs).clean
+            ) {
+              workLabel = stack.workEndPointLabel;
+            }
+          }
+          const workW = workLabel ? scheduleLabelWidth(workLabel) : 0;
+          if (workLabel) {
+            annotations.workEndDate = scheduleDateLabel(
+              workLabel,
+              to,
+              name,
+              taskLabelStyle,
+              (ctx) =>
+                stackedLabelOffsets(
+                  ctx.chart?.scales?.x,
+                  to,
+                  stack.to,
+                  workW,
+                  commitW,
+                  dotXs,
+                ).work,
+            );
+          }
+          if (commitLabel) {
+            annotations.commitDate = scheduleDateLabel(
+              commitLabel,
+              stack.to,
+              name,
+              bufferLabelStyle,
+              (ctx) =>
+                stackedLabelOffsets(
+                  ctx.chart?.scales?.x,
+                  to,
+                  stack.to,
+                  workW,
+                  commitW,
+                  dotXs,
+                ).commit,
+            );
+          }
+        } else if (!pointsOnly && endDate) {
+          let resolvedEndDate = endDate;
+          if (hasPoints && endPointLabel) {
+            const safeXMax = Math.max(xMax, 1);
+            const approxScale = {
+              left: CHART_EDGE_PAD,
+              right: CHART_EDGE_PAD + rowPlotWidthPx,
+              getPixelForValue: (v) => CHART_EDGE_PAD + (v / safeXMax) * rowPlotWidthPx,
+            };
+            const bestW = scheduleLabelWidth(endPointLabel);
+            if (resolveSingleLabel(approxScale, to, bestW, dotXs).clean) {
+              resolvedEndDate = endPointLabel;
+            }
+          }
+          const endW = scheduleLabelWidth(resolvedEndDate);
+          annotations.taskEndDate = scheduleDateLabel(
+            resolvedEndDate,
+            to,
+            name,
+            isBuffer ? bufferLabelStyle : taskLabelStyle,
+            (ctx) => singleLabelOffset(ctx.chart?.scales?.x, to, endW, dotXs),
+          );
+        }
+        const datasets = pointsOnly
+          ? [
+              {
+                label: name,
+                data: [null],
+                backgroundColor: "transparent",
+                borderWidth: 0,
+              },
+            ]
+          : hasRainbowOverall
+            ? rainbowSegmentDatasets(bufferSegments, false)
+            : [
+                {
+                  label: name,
+                  data: [[from, to]],
+                  backgroundColor: color,
+                  borderRadius: hasStack
+                    ? { topLeft: 3, bottomLeft: 3, topRight: 0, bottomRight: 0 }
+                    : 3,
+                  borderSkipped: false,
+                  barPercentage: 0.75,
+                  categoryPercentage: 1,
+                  grouped: false,
+                },
+              ];
+        if (!pointsOnly && !hasRainbowOverall && hasStack) {
+          if (Array.isArray(stack.segments) && stack.segments.length > 0) {
+            datasets.push(...rainbowSegmentDatasets(stack.segments, true));
+          } else {
+            datasets.push({
+              label: `${name} buffer`,
+              data: [[stack.from, stack.to]],
+              backgroundColor: "rgb(245 158 11 / 0.85)",
+              borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 3, bottomRight: 3 },
+              borderSkipped: false,
+              barPercentage: 0.75,
+              categoryPercentage: 1,
+              grouped: false,
+              isBufferSegment: true,
+            });
+          }
         }
         scheduleCharts.push(
           new Chart(canvas, {
             type: "bar",
             data: {
               labels: [name],
-              datasets: [
-                {
-                  label: name,
-                  data: [[from, to]],
-                  backgroundColor: color,
-                  borderRadius: 3,
-                  barPercentage: 0.75,
-                  categoryPercentage: 1,
-                },
-              ],
+              datasets,
             },
             options: {
               indexAxis: "y",
               responsive: true,
               maintainAspectRatio: false,
               animation: false,
-              layout: { padding: { left: CHART_EDGE_PAD, right: CHART_EDGE_PAD } },
+              interaction: { mode: "nearest", intersect: true },
+              layout: {
+                padding: {
+                  left: CHART_EDGE_PAD,
+                  right: CHART_EDGE_PAD,
+                  top: topPad,
+                  bottom: 0,
+                },
+              },
               plugins: {
                 legend: { display: false },
                 tooltip: {
+                  enabled: !pointsOnly,
                   callbacks: {
                     title(items) {
+                      if (items[0]?.dataset?.rainbowSegment) return [];
                       return items[0]?.dataset.label ?? "";
                     },
-                    label() {
-                      const first = formatAxisDate(dateForElapsedDays(startDate, from));
+                    label(item) {
+                      const seg = item.dataset.rainbowSegment;
+                      if (seg) {
+                        const pct = Math.round(seg.share * 100);
+                        const pctLabel = pct < 1 ? "<1%" : `${pct}%`;
+                        return `${seg.taskName} buffer · ${formatDayCount(seg.days)} buffer days (${pctLabel})`;
+                      }
+                      const range = item.raw;
+                      const start = Array.isArray(range) ? range[0] : from;
+                      const end = Array.isArray(range) ? range[1] : to;
+                      const isBuf = Boolean(item.dataset.isBufferSegment);
+                      const dayCount = isBuf ? stack?.days ?? days : days;
+                      const first = formatAxisDate(dateForElapsedDays(startDate, start));
                       const last = formatAxisDate(
-                        dateForElapsedDays(startDate, Math.max(from, to)),
+                        dateForElapsedDays(startDate, Math.max(start, end)),
                       );
-                      return `${first} → ${last} · ${formatDayCount(days)} business days`;
+                      const noun =
+                        isBuf || isBuffer ? "buffer days" : "business days";
+                      return `${first} → ${last} · ${formatDayCount(dayCount)} ${noun}`;
                     },
                   },
                 },
@@ -2192,55 +3776,290 @@
         );
       }
 
-      function drawSchedule(readyTasks, effortDays, xMax) {
+      function drawSchedule(readyTasks, overall, xMax, byTask = []) {
         if (typeof Chart === "undefined" || readyTasks.length === 0) return;
         clearScheduleCharts();
         scheduleSectionEl.classList.remove("hidden");
 
-        const markers = buildScheduleMarkers(readyTasks, effortDays);
-        addScheduleAxisRow(xMax, "date", markers);
+        const selectedIndices = selectedScheduleIndices(readyTasks);
+        const selectedIndexSet = new Set(selectedIndices);
+        const hasSelectedRows = selectedIndices.length > 0;
+        const summaryFocus = summarySlice(readyTasks, byTask);
+        const hasBufferTarget = bufferTarget !== null;
+        const showRainbow = rainbowBuffer && hasBufferTarget;
+        const targetLabel = bufferTargetLabel();
+        addScheduleAxisRow(xMax, "date", scheduleAllLabel(readyTasks, selectedIndices.length));
 
         let chainDays = 0;
-        for (const task of readyTasks) {
+        const barColor = "rgb(15 23 42 / 0.8)";
+        for (let i = 0; i < readyTasks.length; i++) {
+          const task = readyTasks[i];
           const best = estimateToBusinessDays(task.mode);
           const from = scheduleBoundary(chainDays);
-          chainDays += best;
-          addScheduleBarRow(
-            task.name.trim() || "Untitled task",
-            from,
-            scheduleBoundary(chainDays),
-            best,
-            "rgb(15 23 42 / 0.8)",
-            xMax,
-            markers,
-            formatAxisDate(dateForWorkingDays(startDate, chainDays)),
-          );
+          const name = task.name.trim() || "Untitled task";
+          const workTo = scheduleBoundary((chainDays += best));
+          const workEndDate = formatAxisDate(dateForWorkingDays(startDate, chainDays));
+          const taskColor = showRainbow ? taskRainbowColor(i) : null;
+
+          if (selectedIndexSet.has(i)) {
+            const slice = cumulativeThrough(readyTasks, byTask, i);
+            const commitDays =
+              hasBufferTarget && slice
+                ? commitTargetDays(slice.stats, slice.worstDays)
+                : null;
+            const bufferDays =
+              hasBufferTarget && slice && commitDays != null
+                ? Math.max(0, commitDays - slice.bestDays)
+                : 0;
+            const stackFrom = slice ? scheduleBoundary(slice.bestDays) : workTo;
+            const stackTo = slice ? scheduleBoundary(slice.bestDays + bufferDays) : workTo;
+            const hasValidStack = Boolean(
+              hasBufferTarget && slice && bufferDays > 0 && stackTo > stackFrom,
+            );
+            const rowPoints =
+              showSchedulePoints && slice
+                ? buildRowMilestonePoints(
+                    {
+                      best: slice.bestDays,
+                      median: slice.stats.median,
+                      p70: slice.stats.p70,
+                      p90: slice.stats.p90,
+                      worst: slice.worstDays,
+                    },
+                    hasValidStack ? [workTo, stackTo] : [workTo],
+                  )
+                : null;
+            const hasRowPoints = Array.isArray(rowPoints) && rowPoints.length > 0;
+            const commitDate =
+              hasBufferTarget && commitDays != null
+                ? hasRowPoints
+                  ? formatSchedulePointLabel(targetLabel, commitDays)
+                  : formatAxisDate(dateForWorkingDays(startDate, commitDays))
+                : null;
+            const stack = hasValidStack
+              ? {
+                  from: stackFrom,
+                  to: stackTo,
+                  days: bufferDays,
+                  workEndDate,
+                  workEndPointLabel: hasRowPoints
+                    ? formatSchedulePointLabel("Best", chainDays)
+                    : null,
+                  commitDate,
+                  segments: showRainbow
+                    ? buildRainbowBufferSegments(
+                        readyTasks.slice(0, i + 1),
+                        slice.bestDays,
+                        bufferDays,
+                      )
+                    : null,
+                }
+              : null;
+            addScheduleBarRow(
+              name,
+              from,
+              workTo,
+              best,
+              barColor,
+              xMax,
+              stack ? null : workEndDate,
+              task.id,
+              stack,
+              {
+                taskColor,
+                points: rowPoints,
+                endPointLabel:
+                  !stack && hasRowPoints
+                    ? formatSchedulePointLabel("Best", chainDays)
+                    : null,
+              },
+            );
+          } else {
+            addScheduleBarRow(
+              name,
+              from,
+              workTo,
+              best,
+              barColor,
+              xMax,
+              workEndDate,
+              task.id,
+              null,
+              { taskColor },
+            );
+          }
         }
 
-        const sortedEffort = [...effortDays].sort((a, b) => a - b);
-        const commitDays = percentile(sortedEffort, bufferTarget / 100);
-        const bufferDays = Math.max(0, commitDays - chainDays);
-        addScheduleBarRow(
-          `Buffer · P${bufferTarget}`,
-          scheduleBoundary(chainDays),
-          scheduleBoundary(chainDays + bufferDays),
-          bufferDays,
-          "rgb(245 158 11 / 0.85)",
-          xMax,
-          markers,
-          formatAxisDate(dateForWorkingDays(startDate, commitDays)),
-        );
-
-        addScheduleAxisRow(xMax, "days", markers);
-
-        const commitDate = formatAxisDate(dateForWorkingDays(startDate, commitDays));
         const sumWorst = readyTasks.reduce(
           (sum, task) => sum + estimateToBusinessDays(task.p90),
           0,
         );
-        scheduleNoteEl.textContent =
-          `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer, so you commit to ${commitDate}. ` +
-          `Padding every task to its own worst case would cost ${formatDayCount(sumWorst)} days.`;
+        const commitDays = hasBufferTarget
+          ? commitTargetDays(overall, sumWorst)
+          : null;
+        const bufferDays =
+          hasBufferTarget && commitDays != null
+            ? Math.max(0, commitDays - chainDays)
+            : 0;
+
+        if (hasBufferTarget && commitDays != null) {
+          const overallFrom = scheduleBoundary(chainDays);
+          const overallTo = scheduleBoundary(chainDays + bufferDays);
+          const overallSegments = showRainbow
+            ? buildRainbowBufferSegments(readyTasks, chainDays, bufferDays)
+            : null;
+          const overallPoints =
+            showSchedulePoints && !hasSelectedRows
+              ? buildRowMilestonePoints(
+                  {
+                    best: chainDays,
+                    median: overall.median,
+                    p70: overall.p70,
+                    p90: overall.p90,
+                    worst: sumWorst,
+                  },
+                  [overallFrom, overallTo],
+                )
+              : null;
+          const hasOverallPoints =
+            Array.isArray(overallPoints) && overallPoints.length > 0;
+          const overallEndLabel = hasOverallPoints
+            ? formatSchedulePointLabel(targetLabel, commitDays)
+            : formatAxisDate(dateForWorkingDays(startDate, commitDays));
+          addScheduleBarRow(
+            `Buffer · ${targetLabel}`,
+            overallFrom,
+            overallTo,
+            bufferDays,
+            "rgb(245 158 11 / 0.85)",
+            xMax,
+            overallEndLabel,
+            null,
+            null,
+            { bufferSegments: overallSegments, points: overallPoints },
+          );
+        } else if (showSchedulePoints && !hasSelectedRows) {
+          const overallPoints = buildRowMilestonePoints(
+            {
+              best: chainDays,
+              median: overall.median,
+              p70: overall.p70,
+              p90: overall.p90,
+              worst: sumWorst,
+            },
+            [],
+            { includeBest: true },
+          );
+          addScheduleBarRow(
+            "Overall",
+            0,
+            0,
+            0,
+            "transparent",
+            xMax,
+            null,
+            null,
+            null,
+            { points: overallPoints, pointsOnly: true },
+          );
+        }
+
+        addScheduleAxisRow(xMax, "days");
+
+        if (!hasBufferTarget) {
+          scheduleLeadEl.textContent =
+            "Best-case task timeline in series. Select P70, P90, or Worst to add a project buffer.";
+          if (summaryFocus) {
+            const name = summaryFocus.task.name.trim() || "Untitled task";
+            const bestDate = formatAxisDate(
+              dateForWorkingDays(startDate, summaryFocus.bestDays),
+            );
+            scheduleNoteEl.textContent = `${formatDayCount(summaryFocus.bestDays)} business days of best-case work through ${name} (${bestDate}).`;
+          } else {
+            const bestDate = formatAxisDate(
+              dateForWorkingDays(startDate, chainDays),
+            );
+            scheduleNoteEl.textContent = `${formatDayCount(chainDays)} business days of best-case work (${bestDate}).`;
+          }
+        } else if (summaryFocus) {
+          const name = summaryFocus.task.name.trim() || "Untitled task";
+          const commit = commitTargetDays(summaryFocus.stats, summaryFocus.worstDays);
+          const buf = Math.max(0, commit - summaryFocus.bestDays);
+          const commitDate = formatAxisDate(dateForWorkingDays(startDate, commit));
+          const allSelected = selectedIndices.length === readyTasks.length;
+          const colorClause = rainbowBuffer ? ", color-coded by each task’s share" : "";
+          if (selectedIndices.length === 1) {
+            scheduleLeadEl.textContent = `Checked row (${name}) stacks its cumulative ${targetLabel} buffer inline${colorClause}; the overall project buffer stays at the bottom.`;
+          } else if (allSelected) {
+            scheduleLeadEl.textContent = `Every row stacks its cumulative ${targetLabel} buffer inline${colorClause}; the overall project buffer stays at the bottom.`;
+          } else {
+            scheduleLeadEl.textContent = `Checked rows stack their cumulative ${targetLabel} buffers inline${colorClause}; the overall project buffer stays at the bottom.`;
+          }
+          scheduleNoteEl.textContent =
+            bufferTarget === "worst"
+              ? `${formatDayCount(summaryFocus.bestDays)} business days of work through ${name} plus ${formatDayCount(buf)} days of buffer, padding those tasks to their worst case (${formatDayCount(summaryFocus.worstDays)} days total, ${commitDate}).`
+              : `${formatDayCount(summaryFocus.bestDays)} business days of work through ${name} plus ${formatDayCount(buf)} days of buffer (${targetLabel}), so you commit to ${commitDate}. ` +
+                `Padding those tasks to their own worst case would cost ${formatDayCount(summaryFocus.worstDays)} days.`;
+        } else {
+          const commitDate = formatAxisDate(dateForWorkingDays(startDate, commitDays));
+          scheduleLeadEl.textContent = rainbowBuffer
+            ? "Each task is scheduled at its best case, back to back. The color-coded bar at the bottom splits the overall project buffer by each task’s share. Check tasks to stack their cumulative buffers inline."
+            : "Each task is scheduled at its best case, back to back. The amber bar at the bottom is the overall project buffer. Check tasks to stack their cumulative buffers inline.";
+          scheduleNoteEl.textContent =
+            bufferTarget === "worst"
+              ? `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer, padding every task to its worst case (${formatDayCount(sumWorst)} days total, ${commitDate}).`
+              : `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer (${targetLabel}), so you commit to ${commitDate}. ` +
+                `Padding every task to its own worst case would cost ${formatDayCount(sumWorst)} days.`;
+        }
+      }
+
+      function applySimulationResult(sim, ready, { reSimulated = false, fromCache = false } = {}) {
+        const byTask = sim.byTask;
+        const overall = byTask[byTask.length - 1];
+        if (!overall) return false;
+        if (typeof Chart === "undefined") {
+          setForecastStatus("Chart.js failed to load.");
+          return false;
+        }
+        lastResult = {
+          ready,
+          overall,
+          xMax: sim.xMax,
+          byTask,
+          runs: sim.runs,
+        };
+        setForecastStatus("");
+        renderSummary(ready, overall, byTask);
+        drawSchedule(ready, overall, sim.xMax, byTask);
+        drawWaterfall(byTask, ready, sim.xMax, sim.runs);
+        simulating = false;
+        setSimProgress(false);
+        setOutputBusy(false);
+        resultsFresh = true;
+        updateSimControls();
+        if (!fromCache && lastResult.runs === runs) {
+          clearConfirmStatusTimeout();
+          const label = reSimulated
+            ? `Re-simulated · ${sim.runs.toLocaleString("en-US")} runs`
+            : `Simulated · ${sim.runs.toLocaleString("en-US")} runs`;
+          setForecastStatus(label, "confirmed");
+          confirmStatusTimeout = setTimeout(() => {
+            confirmStatusTimeout = null;
+            if (resultsFresh && !simulating) updateSimControls();
+          }, 1400);
+        }
+        return true;
+      }
+
+      function restoreCachedSimulation() {
+        if (typeof Chart === "undefined") return false;
+        const { ready, incomplete } = classifyTasks();
+        if (ready.length === 0 || incomplete.length > 0) return false;
+        if (unfitEstimateTasks(ready).length > 0) return false;
+        const key = simulationCacheKey(ready, runs);
+        const cached = loadCachedSimulation(key, ready.length);
+        if (!cached) return false;
+        return applySimulationResult(cached, ready, { fromCache: true });
       }
 
       async function runSimulation() {
@@ -2248,51 +4067,83 @@
         if (ready.length === 0 || incomplete.length > 0 || simulating) return;
         const unfit = unfitEstimateTasks(ready);
         if (unfit.length > 0) {
-          outputStatusEl.textContent = unfitEstimateMessage(unfit);
-          outputStatusEl.classList.remove("hidden");
           updateSimControls();
           return;
         }
+        clearConfirmStatusTimeout();
+        const hadOutput = resultsFresh && lastResult != null;
+        const simStartMs = performance.now();
         const token = ++simToken;
         simulating = true;
         resultsFresh = false;
-        clearHistogram();
-        updateSimControls();
-        const spinnerTimer = setTimeout(() => {
-          if (token === simToken) setSimProgress(true);
-        }, 150);
-        await yieldToPaint();
-        const result = await simulateRuns(ready, token);
-        clearTimeout(spinnerTimer);
-        if (token !== simToken || !result) return;
-        simulating = false;
-        setSimProgress(false);
-        if (result.totals.length === 0) {
-          outputStatusEl.textContent = unfitEstimateMessage(ready);
-          updateSimControls();
-          return;
+        if (hadOutput) {
+          setOutputBusy(true);
+        } else {
+          clearOutputs();
         }
-        const effortCap = ready.reduce((sum, task) => sum + estimateToBusinessDays(task.p90), 0) * 1.2;
-        const xMax = Math.max(1, workingDaysToCalendarElapsed(startDate, effortCap));
-        const toElapsed = (hours) => workingDaysToCalendarElapsed(startDate, hoursToDays(hours));
-        const effortDays = result.totals.map(hoursToDays);
-        drawHistogram(result.totals.map(toElapsed), effortDays, ready, xMax);
-        drawSchedule(ready, effortDays, xMax);
-        drawWaterfall(
-          result.finishByTask.map((samples) => samples.map(toElapsed)),
-          ready,
-          xMax,
-        );
-        lastResult = { ready, effortDays, xMax };
-        resultsFresh = true;
         updateSimControls();
+        simProgressLabelEl.textContent = "Running simulation…";
+        setSimProgress(true, hadOutput);
+        updateSimProgress(0, runs);
+        try {
+          const result = await simulateRuns(ready, token, (done, total) => {
+            if (token === simToken) updateSimProgress(done, total);
+          });
+          if (token !== simToken || !result) return;
+          if (result.totals.length === 0) {
+            simulating = false;
+            setSimProgress(false);
+            setOutputBusy(false);
+            updateSimControls();
+            setForecastStatus(unfitEstimateMessage(ready));
+            return;
+          }
+          simProgressLabelEl.textContent = "Rendering charts…";
+          await yieldToPaint();
+          if (token !== simToken) return;
+          const effortCap = ready.reduce((sum, task) => sum + estimateToBusinessDays(task.p90), 0) * 1.2;
+          const xMax = Math.max(1, workingDaysToCalendarElapsed(startDate, effortCap));
+          const lookup = createWorkdayElapsedLookup(startDate, Math.max(1, Math.ceil(xMax)));
+          const byTask = result.finishByTask.map((hoursSamples) =>
+            summarizeSamples(hoursSamples, xMax, lookup),
+          );
+          const sim = {
+            runs: result.totals.length,
+            xMax,
+            byTask,
+          };
+          saveCachedSimulation(simulationCacheKey(ready, sim.runs), sim);
+          if (hadOutput) {
+            const remaining = 180 - (performance.now() - simStartMs);
+            if (remaining > 0) {
+              await new Promise((resolve) => setTimeout(resolve, remaining));
+              if (token !== simToken) return;
+            }
+          }
+          applySimulationResult(sim, ready, { reSimulated: hadOutput, fromCache: false });
+        } catch (err) {
+          console.error("Simulation failed:", err);
+          if (token === simToken) {
+            simulating = false;
+            if (hadOutput && lastResult != null) resultsFresh = true;
+            setSimProgress(false);
+            setOutputBusy(false);
+            updateSimControls();
+            setForecastStatus(
+              `Simulation failed: ${err?.message || "unexpected error"}`,
+              "error",
+            );
+          }
+        }
       }
 
       function setRuns(value) {
+        clearConfirmStatusTimeout();
         runs = clampRuns(value);
         runsSliderEl.value = String(runs);
         runsLabelEl.textContent = runs.toLocaleString("en-US");
         writeHash();
+        updateSimControls();
       }
 
       function renderUndo() {
@@ -2300,8 +4151,9 @@
         undoToastEl.classList.toggle("hidden", !visible);
         undoToastEl.classList.toggle("flex", visible);
         if (undo) {
-          const name = undo.task.name.trim();
-          undoMessageEl.textContent = name ? `Deleted “${name}”.` : "Deleted untitled task.";
+          const name = undo.item.name.trim();
+          const noun = undo.kind === "known" ? "date" : "task";
+          undoMessageEl.textContent = name ? `Deleted “${name}”.` : `Deleted untitled ${noun}.`;
         }
       }
 
@@ -2430,9 +4282,99 @@
         return row;
       }
 
+      const dateFieldClass = `rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-900 outline-none focus:border-slate-400 ${focusRing}`;
+
+      function renderKnownDates() {
+        knownListEl.replaceChildren();
+        ensureStarterKnown();
+        for (const item of knownDates) {
+          const li = document.createElement("li");
+          li.dataset.knownId = String(item.id);
+          li.className =
+            "grid items-center gap-x-3 px-4 py-3 [grid-template-columns:minmax(12rem,1fr)_11rem_11rem_5rem_auto]";
+
+          const name = document.createElement("input");
+          name.type = "text";
+          name.value = item.name;
+          name.placeholder = "Vacation, shutdown, …";
+          name.autocomplete = "off";
+          name.className = `w-full min-w-0 rounded-md border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-slate-400 ${focusRing}`;
+          name.addEventListener("input", (event) => {
+            item.name = event.target.value;
+            writeHash();
+          });
+          name.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              const index = knownIndex(item.id);
+              const isLast = index === knownDates.length - 1;
+              if (!item.name.trim() && isLast) return;
+              if (!item.name.trim()) {
+                const next = knownListEl.querySelector(
+                  `[data-known-id="${knownDates[index + 1].id}"] input`,
+                );
+                if (next) next.focus();
+                return;
+              }
+              addKnown(item.id);
+              return;
+            }
+            if (event.key === "Backspace" && item.name === "") {
+              event.preventDefault();
+              deleteKnown(item.id);
+            }
+          });
+
+          const start = document.createElement("input");
+          start.type = "date";
+          start.value = item.start || "";
+          start.setAttribute("aria-label", "Start date");
+          start.className = dateFieldClass;
+          start.addEventListener("change", () => {
+            item.start = parseISODate(start.value) ? start.value : null;
+            commitKnown(item);
+            render({ preserveOutput: true });
+          });
+
+          const end = document.createElement("input");
+          end.type = "date";
+          end.value = item.end || "";
+          end.setAttribute("aria-label", "End date");
+          end.className = dateFieldClass;
+          end.addEventListener("change", () => {
+            item.end = parseISODate(end.value) ? end.value : null;
+            commitKnown(item);
+            render({ preserveOutput: true });
+          });
+
+          const days = document.createElement("input");
+          days.type = "number";
+          days.min = "0";
+          days.step = "1";
+          days.dataset.knownField = "days";
+          days.value = String(knownDayCount(item));
+          days.setAttribute("aria-label", "Number of days");
+          days.className = `w-full rounded-md border border-slate-200 px-2 py-1 text-sm tabular-nums outline-none focus:border-slate-400 ${focusRing}`;
+          days.addEventListener("change", () => setKnownDays(item, days.value));
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.tabIndex = -1;
+          remove.setAttribute("aria-label", item.name.trim() ? `Delete ${item.name}` : "Delete date");
+          remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
+          remove.append(trashIcon());
+          remove.addEventListener("click", () => deleteKnown(item.id));
+
+          li.append(name, start, end, days, remove);
+          knownListEl.append(li);
+        }
+      }
+
       function render(options = {}) {
         const {
           focusTaskId = null,
+          focusKnownId = null,
+          focusKnownField = null,
           focusEstimate = null,
           focusAdd: shouldFocusAdd = false,
           preserveOutput = false,
@@ -2446,6 +4388,8 @@
         renderLowChips();
         renderHighChips();
         renderBufferChips();
+        renderRainbowToggle();
+        renderSchedulePointsToggle();
 
         for (const task of tasks) {
           const li = document.createElement("li");
@@ -2509,8 +4453,15 @@
         }
 
         renderUndo();
+        renderKnownDates();
 
-        if (focusEstimate != null) {
+        if (focusKnownId != null) {
+          const row = knownListEl.querySelector(`[data-known-id="${focusKnownId}"]`);
+          const input = focusKnownField
+            ? row?.querySelector(`[data-known-field="${focusKnownField}"]`)
+            : row?.querySelector("input");
+          if (input) input.focus();
+        } else if (focusEstimate != null) {
           const input = taskListEl.querySelector(
             `[data-task-id="${focusEstimate.id}"] [data-bound="${focusEstimate.which}"]`,
           );
@@ -2560,6 +4511,7 @@
       }
 
       addTaskBottomBtn.addEventListener("click", () => addTask());
+      addKnownBtn.addEventListener("click", () => addKnown());
       undoDeleteBtn.addEventListener("click", undoDelete);
       startDateEl.addEventListener("change", () => setStartDate(startDateEl.value));
       calendarMenuBtnEl.addEventListener("click", (event) => {
@@ -2604,7 +4556,32 @@
       });
       bufferTargetChipsEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-target]");
-        if (btn) setBufferTarget(btn.getAttribute("data-target"));
+        if (btn) setBufferTarget(btn.getAttribute("data-target"), { toggle: true });
+      });
+      rainbowBufferToggleEl.addEventListener("click", () => {
+        rainbowBuffer = !rainbowBuffer;
+        renderRainbowToggle();
+        if (lastResult) refreshSchedule();
+      });
+      schedulePointsBtnEl.addEventListener("click", () => {
+        showSchedulePoints = !showSchedulePoints;
+        renderSchedulePointsToggle();
+        if (lastResult) refreshSchedule();
+      });
+      window.addEventListener("resize", () => {
+        if (!resultsFresh || !lastResult) return;
+        if (outputResizeTimer != null) clearTimeout(outputResizeTimer);
+        outputResizeTimer = setTimeout(() => {
+          outputResizeTimer = null;
+          if (!resultsFresh || !lastResult) return;
+          if (showSchedulePoints) refreshSchedule();
+          drawWaterfall(
+            lastResult.byTask,
+            lastResult.ready,
+            lastResult.xMax,
+            lastResult.runs,
+          );
+        }, 150);
       });
       resimulateBtn.addEventListener("click", () => runSimulation());
       runsSliderEl.addEventListener("input", () => setRuns(runsSliderEl.value));
@@ -2617,10 +4594,12 @@
       window.addEventListener("hashchange", () => {
         const seeded = loadFromHash();
         render(seeded ? { focusTaskId: tasks[0]?.id } : {});
+        restoreCachedSimulation();
       });
       {
         const seeded = loadFromHash();
         render(seeded ? { focusTaskId: tasks[0]?.id } : {});
+        restoreCachedSimulation();
       }
     </script>
   </body>

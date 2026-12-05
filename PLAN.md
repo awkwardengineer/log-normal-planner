@@ -34,12 +34,22 @@ The Monte Carlo simulator then runs many simulations. In each run it samples a d
   - The chip you click wins: a Mode above P90 **raises P90**; a P90 below Mode **pulls Mode down** to the highest legal Fibonacci at or under that P90.
   - Layout: three bands — wide name field, Mode + P90 as one estimate band (equal column width, extra gap between groups), trash in its own action column. Headers use a real P<sub>90</sub> subscript.
 - [x] **URL state.** Encode task names, mode, and P90 into the URL (base64url hash, payload `v: 2`). Unset values are `null`. Older name-only hashes still load. Phase 2 also stores **start date**, **weekends**, **federal holidays**, and **winter break** in that same hash (no version bump). Old hour-based links are thrown out.
-- [x] **URL usage.** Show encoded payload size under the task list (`1,700 bytes`). Remaining headroom and a **2k** / **8k** warn target still TBD.
+- [x] **URL usage.** Encoded payload size sits under the page subtitle (`1,700 bytes`). Remaining headroom and a **2k** / **8k** warn target still TBD.
 - [x] **Output.** Monte Carlo histogram of total duration (Chart.js via CDN). Slider for run count (**500–10,000**, default **10,000**). **Re-simulate** draws a new sample. Phase 2: display in **elapsed calendar days** plus calendar dates.
   - Incomplete estimates: do not invent values. Ignore fully blank rows. If any real task is missing Mode or P₉₀, hide the chart, list what is missing, and disable Re-simulate.
 - [x] **Time units (Phase 2).** UI is **days** (same Fibonacci chips). Simulation stays in **hours** (`1 day = 8 hours`). Hours / days / weeks switching is Phase 3 — no unit field in the hash yet.
-- [x] **Calendar / availability (Phase 2).** Start-date picker, skip weekends, federal holidays, winter break. Defaults: **start date = today**, **weekends on**, **federal holidays off**, **winter break off**. All live in the URL hash. Vacation and sick time still later.
+- [x] **Calendar / availability (Phase 2).** Start-date picker, skip weekends, federal holidays, winter break. Defaults: **start date = today**, **weekends on**, **federal holidays on**, **winter break on**. All live in the URL hash. Custom time off is [Known dates](#known-dates).
 - **Critical chain.** Schedule against the best case and pool the safety into one buffer. See [Critical chain](#critical-chain).
+
+## Known dates
+
+Calendar facts, not estimates. Vacations, shutdowns, and other days you already know about. They do not get sampled. A day covered here is not a workday, same as weekends and the holiday toggles. One section, directly under Tasks.
+
+- [x] **Rows.** Name, start date, end date, and a day count. End unset → day count is **0**. With both dates, the count is inclusive calendar days from start through end. Typing a day count sets the end from the start.
+- [x] **Keyboard.** Same as tasks: Enter on the name adds the next row, Backspace on an empty name deletes, trash is not a tab stop. Start, end, and the day count are in the tab order (they are typed; estimate chips are not).
+- [x] **URL.** Persist in the hash (`k`). Blank rows do not count as content. Covered days are not workdays.
+
+Not in this pass: Off vs Event, recurrence, shading those days on the charts.
 
 ## Presentation Features
 
