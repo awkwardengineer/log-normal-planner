@@ -61,24 +61,28 @@ Ship this floating progress rail **first** before building baseline persistence 
   - The original chain length (`Σ Best₀`), original buffer (`buffer₀ = commit₀ − Σ Best₀`), and original commit date (`commitDate₀`).
   - A deterministic **PRNG seed** (e.g. `mulberry32`, just a few bytes in the URL hash) so the exact baseline simulation reproduces identically on reload without bloating the URL hash with sample arrays.
 - **Reflecting baseline mode in the UI.**
-  - Show a subtle status pill in the Forecast bar (e.g. `Baseline locked · Dec 4 · Plan to P90 (Jan 7)`) with actions to **Re-baseline** (freeze a new baseline from the current state) or **Clear baseline**.
-  - Completed tasks appear visually checked off in the task list, with their original baseline estimates kept intact (read-only or muted) so actuals never overwrite what you originally guessed.
+  - Show a locked status on the Lock plan card (badge + **Unlock plan**) and keep estimates visible as the frozen baseline reference.
+  - Once locked, the **task list itself** should make the locked/tracking state obvious (see §3) — not only the Lock card / workflow rail.
   - Editing remaining estimates or adding/cutting tasks after a baseline is locked is still allowed (scope changes are real!), while the frozen baseline stays visible as the reference line.
 
 ---
 
-## 3. Task list: actual completion date and actual effort
+## 3. Task list: actual finish dates (and derived effort)
 
-Each task row gains two tracking fields once baseline/tracking mode is active (hidden or tucked behind a toggle during initial planning so the planning table stays uncluttered):
+Once the plan is **locked**, the task table switches into tracking mode:
 
-- **Actual completion date** (`YYYY-MM-DD`): the calendar date the task finished. This anchors the downstream schedule.
-- **Actual effort** (optional, in the active estimate unit): how much real work time it took.
+- **Make locked state obvious in the task list.** Visual cue that planning estimates are now the baseline you're tracking against (e.g. muted/locked styling on estimate chips, a small “Locked” / baseline hint in the tasks header, or a distinct tracking column group) so locking isn't only visible down at the Lock card.
+- **Add an Actual finish column on the right.** Each task row gets a date input (`YYYY-MM-DD`) for when that task finished. Keep planning columns (name + estimate bounds) as they are; don't bury finish dates behind a toggle.
+- **Finish dates are optional and unordered.** Users may enter finish dates in any order, leave gaps, or skip tasks entirely. Do not require serial completion or block out-of-order entry.
+- **Show Actual effort when it can be derived.** Effort is **calculated**, not typed in (v1):
+  - **Task 1:** if it has a finish date, effort = working days from the plan **start date** to that finish date (using the same work calendar as the forecast).
+  - **Later tasks:** if this task has a finish date **and** the previous task also has a finish date, effort = working days from the previous finish date to this finish date.
+  - Otherwise leave the effort cell blank / `—` (no previous anchor → don't invent a number).
+  - Display effort in the active estimate unit alongside the finish date (compact read-only cell in the same right-hand tracking columns).
 
-Why track both? Calendar finish date and effort diverge constantly in real projects: a 2-day task can take 10 calendar days while waiting on a vendor, or a 5-day task can finish in 3 calendar days because someone worked the weekend. Entering an actual completion date can hint/prefill implied working days since the previous finish date, while still letting effort be edited or left blank.
+Derived effort is a convenience for the table and for later charts; the finish date remains the source of truth for schedule anchoring. Calendar span and "true productive effort" can still diverge (waiting on a vendor, weekend work) — that's fine; v1 prefers a clear, calendar-derived number over a second manual field.
 
-- **Ordering edge case (open decision).** In a serial chain, tasks usually finish in list order. If Task 2 is marked done before Task 1, v1 should decide between:
-  - **(a)** Treating the frontier as the latest actual completion date and running all remaining incomplete tasks back-to-back from there (forgiving, simple math), or
-  - **(b)** Only allowing actuals in order / warning on out-of-order dates.
+- **Downstream schedule math (when charts catch up).** For Waterfall / Graph / fever updates, treat the tracking frontier as the latest contiguous prefix of finished tasks when possible; skipped / out-of-order finish dates still display in the table and can light individual Actual markers, but may not advance the remaining-chain start until earlier gaps are filled. Exact chart rules stay in §§4–7.
 
 ---
 
@@ -174,7 +178,8 @@ Should a finished task earn credit based on its **best-case estimate** or someth
 
 ## 8. Open design questions to settle before building
 
-1. **Baseline + URL size:** Adding a PRNG seed (`sd`) + baseline snapshot (`bl`) + per-task actuals (`[actualDate, actualEffort]`) is compact (~50–150 bytes). Do we freeze baseline estimates separately if someone edits estimates mid-project, or keep baseline edits locked until **Re-baseline**?
-2. **Partial task progress:** Should tasks only move X on the fever chart when marked **done** (clean, binary, avoids fake "90% done" syndrome — recommended), or also allow an optional "remaining days" input on an in-progress task?
-3. **Card placement:** Should the **Fever Chart** live as its own card (e.g. between **Waterfall** and **Graph**, or beside **Summary** once tracking is active), and stay hidden until a baseline is set?
-4. **Clicking a gated/ready step on the rail:** Should clicking **Simulate** when ready just scroll to `#forecast-bar` (consistent pure navigation), or also offer an inline trigger? Keeping rail clicks pure smooth-scroll avoids surprise side effects while putting the action right in view.
+1. **Baseline edits after lock:** Estimates can still change post-lock (scope is real). Keep the frozen `bl` snapshot as the chart reference until the user **Unlock**s and locks again? (No separate Re-baseline control for now.)
+2. **URL actuals shape:** Persist only finish dates per task (effort is derived on load from start/previous finish + calendar)? That keeps the hash smaller than storing `[actualDate, actualEffort]`.
+3. **Partial task progress:** Should tasks only move X on the fever chart when they have a finish date (clean, binary — recommended), or also allow an optional "remaining days" input on an in-progress task?
+4. **Card placement:** Should the **Fever Chart** live as its own card (e.g. between **Waterfall** and **Graph**) and stay hidden until a baseline is set?
+5. **Clicking a gated/ready step on the rail:** Keep rail clicks as pure smooth-scroll (recommended), or also offer inline action triggers?
