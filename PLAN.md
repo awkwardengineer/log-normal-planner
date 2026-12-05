@@ -72,8 +72,8 @@ The buffer is **not** the sum of each task's gap to its P₉₀. Risk aggregates
 ### Steps
 
 1. [x] **Best case + buffer chart.** Horizontal bars on the shared elapsed-calendar axis: one per task at its best case, then the buffer. Date labels on top, calendar days on the bottom, same as the other graphs. A note under the chart states the chain length, the buffer, the commit date, and what per-task padding would have cost.
-2. **Actuals.** Mark a task done (and how long it really took). The chain reflows from there and overruns **eat buffer**; everything downstream slides right.
-3. **Buffer burn.** Show how much buffer is gone against how much of the chain is complete — the fever chart. Green / yellow / red zones, so "we're late" becomes a measurement instead of a feeling.
+2. **Actuals.** Mark a task done (actual completion date and optional effort). The chain reflows from there and overruns **eat buffer**; everything downstream slides right. See [TRACKING.md](TRACKING.md).
+3. **Buffer burn.** Show how much buffer is gone against how much of the chain is complete — the fever chart. Green / yellow / red zones, so "we're late" becomes a measurement instead of a feeling. See [TRACKING.md](TRACKING.md).
 4. **Feeding buffers.** Once tasks can run in parallel, side chains need their own smaller buffers where they join the critical chain.
 
 Open questions: whether the best case should be the mode or something more aggressive (P₅₀); whether re-simulating after actuals should re-fit the remaining tasks from observed error.
