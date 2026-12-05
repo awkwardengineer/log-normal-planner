@@ -51,12 +51,34 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900">
-    <main class="mx-auto max-w-7xl px-4 py-10">
-      <header class="mb-8">
+    <div class="mx-auto max-w-[92rem] px-4 py-10 lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <aside
+        id="workflow-rail"
+        aria-label="Planning workflow"
+        class="sticky top-8 hidden lg:block"
+      >
+        <div class="rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+          <p class="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Workflow
+          </p>
+          <ol id="workflow-rail-list" class="space-y-0.5"></ol>
+        </div>
+      </aside>
+
+      <main class="mx-auto w-full min-w-0 max-w-7xl lg:mx-0">
+      <header class="mb-6 lg:mb-8">
         <h1 class="text-2xl font-semibold tracking-tight">Log-Normal Planner</h1>
         <p class="mt-1 text-sm text-slate-500">Add tasks, then pick a low and high bound.</p>
         <p id="usage" class="mt-1 text-xs tabular-nums text-slate-400">0 bytes</p>
       </header>
+
+      <nav
+        id="workflow-bar"
+        aria-label="Planning workflow"
+        class="sticky top-3 z-20 mb-4 rounded-xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur lg:hidden"
+      >
+        <ol id="workflow-bar-list" class="grid grid-cols-4 gap-1"></ol>
+      </nav>
 
       <details class="group mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
         <summary
@@ -106,7 +128,7 @@
         </div>
       </details>
 
-      <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
           <div class="relative flex flex-col gap-0.5">
             <label for="start-date" class="text-sm font-medium leading-5 text-slate-700">Start date</label>
@@ -167,7 +189,7 @@
 
         <div
           id="column-headers"
-          class="hidden grid items-start gap-x-8 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(28rem,1fr)_auto_auto]"
+          class="hidden grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
         >
           <span class="border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700">Tasks</span>
           <span class="estimate-row flex flex-col gap-0.5">
@@ -244,7 +266,7 @@
 
       </section>
 
-      <section class="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section id="known-dates-section" class="mt-4 scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="border-b border-slate-100 px-4 py-3">
           <h2 class="text-sm font-medium text-slate-700">Known dates</h2>
         </div>
@@ -286,7 +308,7 @@
       </div>
 
       <div class="mt-8 space-y-4">
-      <section id="forecast-bar" class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section id="forecast-bar" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div class="flex items-baseline gap-2.5">
             <h2 class="text-sm font-medium text-slate-700">Forecast</h2>
@@ -370,7 +392,7 @@
         </div>
       </section>
 
-      <section id="schedule-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section id="schedule-section" class="hidden scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <h2 class="text-sm font-medium text-slate-700">Waterfall</h2>
           <div class="flex items-center gap-2">
@@ -458,47 +480,44 @@
         </div>
       </section>
 
-      <section id="summary-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-4 py-3">
-          <h2 id="summary-heading" class="text-sm font-medium text-slate-700">Summary</h2>
+      <section id="lock-plan-section" class="hidden scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+          <h2 class="text-sm font-medium text-slate-700">Lock plan</h2>
+          <span
+            id="lock-plan-badge"
+            class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+          ></span>
         </div>
-        <p id="summary-blurb" class="px-4 pt-3 text-sm text-slate-500">
-          Simulation percentiles land between padding every task at its best case and at its worst case.
-        </p>
-        <div id="output-stats" class="px-4 pb-4 pt-2">
-          <div class="flex w-full max-w-lg flex-col gap-2">
-            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span id="stat-best-label" class="text-xs font-medium text-slate-500">Σ Best</span>
-              <span id="stat-sum-mode" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
-              <span class="w-16 text-right text-xs text-slate-400">days</span>
-            </div>
-            <div class="flex flex-col gap-2 border-l-2 border-slate-200 py-0.5 pl-3">
-              <div class="flex h-8 items-center gap-2 rounded-md bg-blue-50 px-2.5">
-                <span class="text-xs font-medium text-blue-700">Median</span>
-                <span id="stat-sim-median" class="ml-auto text-sm font-medium tabular-nums text-blue-800">—</span>
-                <span id="stat-median-date" class="w-16 text-right text-sm font-medium text-blue-800">—</span>
-              </div>
-              <div class="flex h-8 items-center gap-2 rounded-md bg-amber-50 px-2.5">
-                <span class="text-xs font-medium text-amber-800">P<sub>70</sub></span>
-                <span id="stat-sim-p70" class="ml-auto text-sm font-medium tabular-nums text-amber-900">—</span>
-                <span id="stat-p70-date" class="w-16 text-right text-sm font-medium text-amber-900">—</span>
-              </div>
-              <div class="flex h-8 items-center gap-2 rounded-md bg-red-50 px-2.5">
-                <span class="text-xs font-medium text-red-700">P<sub>90</sub></span>
-                <span id="stat-sim-p90" class="ml-auto text-sm font-medium tabular-nums text-red-800">—</span>
-                <span id="stat-p90-date" class="w-16 text-right text-sm font-medium text-red-800">—</span>
-              </div>
-            </div>
-            <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span id="stat-worst-label" class="text-xs font-medium text-slate-500">Σ Worst</span>
-              <span id="stat-sum-p90" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
-              <span class="w-16 text-right text-xs text-slate-400">days</span>
-            </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+          <div class="min-w-0 flex-1 space-y-1">
+            <p id="lock-plan-copy" class="text-sm text-slate-700"></p>
+            <p id="lock-plan-sub" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              id="unlock-plan-btn"
+              type="button"
+              class="hidden rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              Unlock plan
+            </button>
+            <button
+              id="lock-plan-btn"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="4.5" y="9" width="11" height="8" rx="2" />
+                <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
+              </svg>
+              <span>Lock plan</span>
+            </button>
           </div>
         </div>
       </section>
       </div>
-    </main>
+      </main>
+    </div>
 
     <script>
       const taskListEl = document.getElementById("task-list");
@@ -540,25 +559,18 @@
       const runsSliderEl = document.getElementById("runs-slider");
       const runsLabelEl = document.getElementById("runs-label");
       const outputStatusEl = document.getElementById("output-status");
-      const summarySectionEl = document.getElementById("summary-section");
-      const statSumModeEl = document.getElementById("stat-sum-mode");
-      const statSumP90El = document.getElementById("stat-sum-p90");
-      const statSimMedianEl = document.getElementById("stat-sim-median");
-      const statSimP70El = document.getElementById("stat-sim-p70");
-      const statSimP90El = document.getElementById("stat-sim-p90");
-      const statMedianDateEl = document.getElementById("stat-median-date");
-      const statP70DateEl = document.getElementById("stat-p70-date");
-      const statP90DateEl = document.getElementById("stat-p90-date");
+      const lockPlanSectionEl = document.getElementById("lock-plan-section");
+      const lockPlanBadgeEl = document.getElementById("lock-plan-badge");
+      const lockPlanCopyEl = document.getElementById("lock-plan-copy");
+      const lockPlanSubEl = document.getElementById("lock-plan-sub");
+      const lockPlanBtn = document.getElementById("lock-plan-btn");
+      const unlockPlanBtn = document.getElementById("unlock-plan-btn");
       const waterfallSectionEl = document.getElementById("waterfall-section");
       const waterfallRowsEl = document.getElementById("waterfall-rows");
       const scheduleSectionEl = document.getElementById("schedule-section");
       const scheduleRowsEl = document.getElementById("schedule-rows");
       const scheduleNoteEl = document.getElementById("schedule-note");
       const scheduleLeadEl = document.getElementById("schedule-lead");
-      const summaryHeadingEl = document.getElementById("summary-heading");
-      const summaryBlurbEl = document.getElementById("summary-blurb");
-      const statBestLabelEl = document.getElementById("stat-best-label");
-      const statWorstLabelEl = document.getElementById("stat-worst-label");
       const bufferTargetChipGroups = () =>
         document.querySelectorAll(
           "#buffer-target-chips, #graph-buffer-target-chips",
@@ -570,10 +582,14 @@
         document.querySelectorAll(
           "#schedule-points-btn, #graph-schedule-points-btn",
         );
+      const workflowRailListEl = document.getElementById("workflow-rail-list");
+      const workflowBarListEl = document.getElementById("workflow-bar-list");
+      const tasksSectionEl = document.getElementById("tasks-section");
+      const forecastBarEl = document.getElementById("forecast-bar");
       const outputSectionEls = [
         scheduleSectionEl,
-        summarySectionEl,
         waterfallSectionEl,
+        lockPlanSectionEl,
       ];
 
       const FIB_DAYS = [0.5, 1, 2, 3, 5, 8, 13, 21, 34];
@@ -662,6 +678,12 @@
       let simToken = 0;
       let confirmStatusTimeout = null;
       let outputResizeTimer = null;
+      let workflowViewedStep = "define";
+      let workflowScrollLockUntil = 0;
+      let workflowScrollRaf = null;
+      let lockedBaseline = null;
+      let simSeed = null;
+      let rngNext = null;
 
       function bytesToBase64Url(bytes) {
         let binary = "";
@@ -1093,6 +1115,8 @@
             lastResult.runs,
           );
         }
+        renderLockPlanSection();
+        renderWorkflowRail();
       }
 
       function renderRainbowToggle() {
@@ -1140,16 +1164,17 @@
           btn.addEventListener("click", () => {
             showSchedulePoints = !showSchedulePoints;
             renderSchedulePointsToggle();
-            if (lastResult) {
-              refreshSchedule();
-              drawWaterfall(
-                lastResult.byTask,
-                lastResult.ready,
-                lastResult.xMax,
-                lastResult.runs,
-              );
-            }
-          });
+        if (lastResult) {
+          refreshSchedule();
+          drawWaterfall(
+            lastResult.byTask,
+            lastResult.ready,
+            lastResult.xMax,
+            lastResult.runs,
+          );
+        }
+        renderWorkflowRail();
+      });
         }
       }
 
@@ -1337,7 +1362,7 @@
       }
 
       function encodeState() {
-        const json = JSON.stringify({
+        const payload = {
           v: 2,
           r: runs,
           s: startDate,
@@ -1353,8 +1378,10 @@
           k: knownDates
             .filter((item) => item.name.trim() || item.start || item.end)
             .map((item) => [item.name, item.start, item.end]),
-        });
-        return bytesToBase64Url(new TextEncoder().encode(json));
+        };
+        const bl = encodeLockedBaseline(lockedBaseline);
+        if (bl) payload.bl = bl;
+        return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
       }
 
       function decodeDocument(hash) {
@@ -1373,6 +1400,8 @@
             lowKind: DEFAULT_LOW_KIND,
             highTarget: DEFAULT_HIGH_TARGET,
             bufferTarget: DEFAULT_BUFFER_TARGET,
+            lockedBaselineRaw: null,
+            simSeed: null,
           };
         }
         try {
@@ -1429,6 +1458,10 @@
             bufferTarget: Object.prototype.hasOwnProperty.call(data, "c")
               ? parseBufferTarget(data.c)
               : DEFAULT_BUFFER_TARGET,
+            lockedBaselineRaw: data.bl || null,
+            simSeed: Number.isFinite(Number(data.bl?.sd))
+              ? Number(data.bl.sd) >>> 0
+              : null,
           };
         } catch {
           return null;
@@ -1458,7 +1491,8 @@
           estimateUnit !== DEFAULT_UNIT ||
           lowKind !== DEFAULT_LOW_KIND ||
           highTarget !== DEFAULT_HIGH_TARGET ||
-          bufferTarget !== DEFAULT_BUFFER_TARGET
+          bufferTarget !== DEFAULT_BUFFER_TARGET ||
+          lockedBaseline != null
         );
       }
 
@@ -1536,6 +1570,9 @@
           lowKind = DEFAULT_LOW_KIND;
           highTarget = DEFAULT_HIGH_TARGET;
           bufferTarget = DEFAULT_BUFFER_TARGET;
+          lockedBaseline = null;
+          simSeed = null;
+          rngNext = null;
         } else {
           applyTasks(doc.records);
           applyKnown(doc.known || []);
@@ -1549,6 +1586,9 @@
           lowKind = doc.lowKind;
           highTarget = doc.highTarget;
           bufferTarget = doc.bufferTarget;
+          lockedBaseline = parseLockedBaseline(doc.lockedBaselineRaw);
+          simSeed = lockedBaseline?.seed ?? doc.simSeed;
+          rngNext = null;
         }
         const seeded = ensureStarterTask();
         ensureStarterKnown();
@@ -1866,12 +1906,122 @@
         return "Could not simulate these estimates.";
       }
 
-      function randomNormal() {
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function next() {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function ensureSimSeed() {
+        if (simSeed == null || !Number.isFinite(simSeed)) {
+          simSeed = (Math.random() * 0x100000000) >>> 0;
+        }
+        return simSeed >>> 0;
+      }
+
+      function resetRng(seed = ensureSimSeed()) {
+        simSeed = seed >>> 0;
+        rngNext = mulberry32(simSeed);
+        return simSeed;
+      }
+
+      function randomUniform() {
+        if (!rngNext) resetRng();
         let u = 0;
-        let v = 0;
-        while (u === 0) u = Math.random();
-        while (v === 0) v = Math.random();
+        while (u === 0) u = rngNext();
+        return u;
+      }
+
+      function randomNormal() {
+        const u = randomUniform();
+        const v = randomUniform();
         return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function roundDayValue(value) {
+        return Math.round(Number(value) * 10) / 10;
+      }
+
+      function compactBaselineTasks(tasks) {
+        if (!Array.isArray(tasks)) return [];
+        return tasks.map((item) => {
+          if (Array.isArray(item)) {
+            return [String(item[0] ?? ""), item[1] ?? null, item[2] ?? null];
+          }
+          return [
+            String(item?.name ?? item?.n ?? ""),
+            item?.mode ?? item?.m ?? null,
+            item?.p90 ?? item?.p ?? null,
+          ];
+        });
+      }
+
+      function encodeLockedBaseline(baseline) {
+        if (!baseline) return undefined;
+        return {
+          a: baseline.lockedAt,
+          c: baseline.target === null ? "off" : baseline.target,
+          d: roundDayValue(baseline.commitDays),
+          s: roundDayValue(baseline.chainDays),
+          b: roundDayValue(baseline.bufferDays),
+          r: baseline.runs,
+          sd: baseline.seed >>> 0,
+          st: baseline.startDate,
+          w: baseline.weekends ? 1 : 0,
+          h: baseline.federalHolidays ? 1 : 0,
+          wb: baseline.winterBreak ? 1 : 0,
+          t: compactBaselineTasks(baseline.tasks),
+        };
+      }
+
+      function parseLockedBaseline(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+        const target = Object.prototype.hasOwnProperty.call(raw, "c")
+          ? parseBufferTarget(raw.c)
+          : null;
+        if (target == null) return null;
+        const commitDays = Number(raw.d);
+        const chainDays = Number(raw.s);
+        const bufferDays = Number(raw.b);
+        if (
+          !Number.isFinite(commitDays) ||
+          !Number.isFinite(chainDays) ||
+          !Number.isFinite(bufferDays)
+        ) {
+          return null;
+        }
+        const frozenStart = parseISODate(raw.st) ? raw.st : null;
+        const seed = Number(raw.sd);
+        const tasks = compactBaselineTasks(raw.t).map(([name, mode, p90]) => ({
+          name,
+          mode: mode == null || mode === "" ? null : Number(mode),
+          p90: p90 == null || p90 === "" ? null : Number(p90),
+        }));
+        const commitDateLabel = frozenStart
+          ? formatAxisDate(dateForWorkingDays(frozenStart, commitDays))
+          : `${formatDayCount(commitDays)}d`;
+        return {
+          lockedAt: parseISODate(raw.a) ? raw.a : todayISO(),
+          target,
+          targetLabel: bufferTargetLabel(target),
+          commitDays: roundDayValue(commitDays),
+          commitDateLabel,
+          chainDays: roundDayValue(chainDays),
+          bufferDays: roundDayValue(bufferDays),
+          runs: clampRuns(raw.r),
+          taskCount: tasks.length || Number(raw.n) || 0,
+          seed: Number.isFinite(seed) ? seed >>> 0 : ensureSimSeed(),
+          startDate: frozenStart || startDate,
+          weekends: parseFlag(raw.w, weekends),
+          federalHolidays: parseFlag(raw.h, federalHolidays),
+          winterBreak: parseFlag(raw.wb, winterBreak),
+          tasks,
+        };
       }
 
       function sampleLogNormal(mu, sigma) {
@@ -2046,6 +2196,7 @@
         const totals = new Array(runCount);
         const checkStep = 250;
         const frameBudgetMs = 12;
+        resetRng(ensureSimSeed());
         if (onProgress) onProgress(0, runCount);
         await yieldToPaint();
         if (token !== simToken) return null;
@@ -2085,7 +2236,7 @@
         clearScheduleCharts();
         waterfallSectionEl.classList.add("hidden");
         scheduleSectionEl.classList.add("hidden");
-        summarySectionEl.classList.add("hidden");
+        if (!lockedBaseline) lockPlanSectionEl.classList.add("hidden");
       }
 
       function clearConfirmStatusTimeout() {
@@ -2155,6 +2306,322 @@
           : "inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300";
       }
 
+      function computeWorkflowSteps() {
+        const { ready, incomplete } = classifyTasks();
+        const unfit = incomplete.length === 0 ? unfitEstimateTasks(ready) : [];
+        const totalNonBlank = ready.length + incomplete.length;
+        const tasksReady =
+          ready.length > 0 && incomplete.length === 0 && unfit.length === 0;
+        const hasSim = resultsFresh && lastResult != null;
+        const runsStale = hasSim && lastResult.runs !== runs;
+        const hasTarget = bufferTarget !== null;
+        const isLocked = lockedBaseline != null;
+
+        let defineStatus = "current";
+        let defineSub = "Add tasks & bounds";
+        if (tasksReady) {
+          defineStatus = "done";
+          defineSub = `${ready.length} ${ready.length === 1 ? "task" : "tasks"} ready`;
+        } else if (incomplete.length > 0) {
+          defineSub = `${ready.length} of ${totalNonBlank} ready`;
+        } else if (unfit.length > 0) {
+          defineSub = "Adjust bounds";
+        }
+
+        let simulateStatus = "locked";
+        let simulateSub = "Add tasks first";
+        let simulateTone = "default";
+        let simulateTitle = "Define at least one complete task before simulating";
+        if (simulating) {
+          simulateStatus = "current";
+          simulateSub = "Simulating…";
+          simulateTitle = "Simulation in progress";
+        } else if (!tasksReady) {
+          simulateStatus = "locked";
+          simulateSub =
+            totalNonBlank === 0 ? "Add tasks first" : "Finish estimates";
+          simulateTitle = "Complete all task estimates to enable simulation";
+        } else if (!hasSim) {
+          simulateStatus = "current";
+          simulateSub = "Ready to run";
+          simulateTitle = "Jump to Forecast and run the simulation";
+        } else if (runsStale) {
+          simulateStatus = "current";
+          simulateSub = "Out of date";
+          simulateTone = "stale";
+          simulateTitle = `Runs changed to ${runs.toLocaleString("en-US")} — jump to Re-simulate`;
+        } else {
+          simulateStatus = "done";
+          simulateSub = `${lastResult.runs.toLocaleString("en-US")} runs`;
+          simulateTitle = "Jump to Forecast results";
+        }
+
+        let lockStatus = "locked";
+        let lockSub = "Simulate first";
+        let lockTitle = "Run a simulation before locking a plan";
+        if (isLocked) {
+          lockStatus = "done";
+          lockSub = `Locked · ${lockedBaseline.targetLabel} ${lockedBaseline.commitDateLabel}`.trim();
+          lockTitle = "Jump to locked plan";
+        } else if (hasSim && !simulating) {
+          if (!hasTarget) {
+            lockStatus = "locked";
+            lockSub = "Pick a Plan to target";
+            lockTitle = `Select P70, P90, or ${LABEL_SUM_WORST} before locking a plan`;
+          } else {
+            lockStatus = "current";
+            const sumWorst = lastResult.ready.reduce(
+              (sum, task) => sum + estimateToBusinessDays(task.p90),
+              0,
+            );
+            const commitDays = commitTargetDays(lastResult.overall, sumWorst);
+            const dateStr =
+              commitDays != null
+                ? formatScheduleMilestoneValue(commitDays)
+                : "";
+            lockSub = `Ready · ${bufferTargetLabel()} ${dateStr}`.trim();
+            lockTitle = "Jump to Lock plan";
+          }
+        }
+
+        let trackStatus = "locked";
+        let trackSub = "Lock plan first";
+        let trackTitle = "Lock a plan before tracking actual dates";
+        if (isLocked) {
+          trackStatus = "current";
+          trackSub = `0 / ${ready.length} done`;
+          trackTitle = "Jump to tracking";
+        }
+
+        return [
+          {
+            id: "define",
+            num: 1,
+            label: "Define tasks",
+            shortLabel: "Tasks",
+            sub: defineSub,
+            status: defineStatus,
+            tone: "default",
+            disabled: false,
+            title: "Jump to Tasks and Known dates",
+            targetId: "tasks-section",
+          },
+          {
+            id: "simulate",
+            num: 2,
+            label: "Simulate",
+            shortLabel: "Simulate",
+            sub: simulateSub,
+            status: simulateStatus,
+            tone: simulateTone,
+            disabled: simulateStatus === "locked",
+            title: simulateTitle,
+            targetId: "forecast-bar",
+          },
+          {
+            id: "lock",
+            num: 3,
+            label: "Lock plan",
+            shortLabel: "Lock",
+            sub: lockSub,
+            status: lockStatus,
+            tone: "default",
+            disabled: lockStatus === "locked",
+            title: lockTitle,
+            targetId: "lock-plan-section",
+          },
+          {
+            id: "track",
+            num: 4,
+            label: "Track",
+            shortLabel: "Track",
+            sub: trackSub,
+            status: trackStatus,
+            tone: "default",
+            disabled: trackStatus === "locked",
+            title: trackTitle,
+            targetId: "tasks-section",
+          },
+        ];
+      }
+
+      function createWorkflowBadge(step, compact = false) {
+        const badge = document.createElement("span");
+        const sizeClass = compact ? "h-4 w-4 text-[10px]" : "h-5 w-5 text-[11px]";
+        let colorClass = "border border-slate-200 bg-slate-50 text-slate-400";
+        if (step.status === "done") {
+          colorClass = "bg-emerald-600 text-white";
+        } else if (step.status === "current") {
+          colorClass =
+            step.tone === "stale"
+              ? "bg-amber-500 text-white"
+              : "bg-slate-900 text-white";
+        }
+        badge.className = `relative z-10 inline-flex shrink-0 items-center justify-center rounded-full font-semibold leading-none ${sizeClass} ${colorClass}`;
+        badge.setAttribute("aria-hidden", "true");
+        if (step.status === "done") {
+          badge.innerHTML =
+            '<svg class="h-3 w-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3.5 8.5l3 3 6-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        } else {
+          badge.textContent = String(step.num);
+        }
+        return badge;
+      }
+
+      function jumpToWorkflowStep(step) {
+        if (step.disabled) return;
+        const target = document.getElementById(step.targetId);
+        if (!target || target.classList.contains("hidden")) return;
+        workflowViewedStep = step.id;
+        workflowScrollLockUntil = performance.now() + 700;
+        renderWorkflowRail();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderWorkflowRail() {
+        if (!workflowRailListEl && !workflowBarListEl) return;
+        const steps = computeWorkflowSteps();
+        const activeStep = steps.find((s) => s.id === workflowViewedStep);
+        if (!activeStep || activeStep.disabled) {
+          workflowViewedStep = "define";
+        }
+
+        if (workflowRailListEl) {
+          const frag = document.createDocumentFragment();
+          steps.forEach((step, idx) => {
+            const isViewed = workflowViewedStep === step.id && !step.disabled;
+            const li = document.createElement("li");
+            li.className = "relative";
+
+            if (idx < steps.length - 1) {
+              const line = document.createElement("span");
+              line.setAttribute("aria-hidden", "true");
+              line.className =
+                "pointer-events-none absolute left-[17px] top-7 bottom-[-8px] w-px " +
+                (step.status === "done" ? "bg-emerald-300" : "bg-slate-200");
+              li.append(line);
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.workflowStep = step.id;
+            btn.disabled = step.disabled;
+            btn.title = step.title;
+            if (isViewed) btn.setAttribute("aria-current", "step");
+            btn.className =
+              `group flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors ${focusRing} ` +
+              (step.disabled
+                ? "cursor-not-allowed opacity-55"
+                : isViewed
+                  ? "bg-slate-100/90"
+                  : "hover:bg-slate-50");
+
+            const badge = createWorkflowBadge(step, false);
+            const textWrap = document.createElement("span");
+            textWrap.className = "min-w-0 flex-1";
+            const labelEl = document.createElement("span");
+            labelEl.className =
+              "block truncate text-xs leading-5 " +
+              (step.disabled
+                ? "font-medium text-slate-400"
+                : step.status === "current"
+                  ? "font-semibold text-slate-900"
+                  : "font-medium text-slate-700");
+            labelEl.textContent = step.label;
+            const subEl = document.createElement("span");
+            subEl.className =
+              "block truncate text-[11px] leading-4 " +
+              (step.disabled
+                ? "text-slate-400"
+                : step.tone === "stale"
+                  ? "font-medium text-amber-700"
+                  : "text-slate-500");
+            subEl.textContent = step.sub;
+
+            textWrap.append(labelEl, subEl);
+            btn.append(badge, textWrap);
+            btn.addEventListener("click", () => jumpToWorkflowStep(step));
+            li.append(btn);
+            frag.append(li);
+          });
+          workflowRailListEl.replaceChildren(frag);
+        }
+
+        if (workflowBarListEl) {
+          const frag = document.createDocumentFragment();
+          steps.forEach((step) => {
+            const isViewed = workflowViewedStep === step.id && !step.disabled;
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.workflowStep = step.id;
+            btn.disabled = step.disabled;
+            btn.title = step.title;
+            if (isViewed) btn.setAttribute("aria-current", "step");
+            btn.className =
+              `flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors ${focusRing} ` +
+              (step.disabled
+                ? "cursor-not-allowed opacity-55"
+                : isViewed
+                  ? "bg-slate-100"
+                  : "hover:bg-slate-50");
+            const badge = createWorkflowBadge(step, true);
+            const labelEl = document.createElement("span");
+            labelEl.className =
+              "truncate text-xs " +
+              (step.disabled
+                ? "font-medium text-slate-400"
+                : step.status === "current"
+                  ? "font-semibold text-slate-900"
+                  : "font-medium text-slate-700");
+            labelEl.textContent = step.shortLabel;
+            btn.append(badge, labelEl);
+            btn.addEventListener("click", () => jumpToWorkflowStep(step));
+            li.append(btn);
+            frag.append(li);
+          });
+          workflowBarListEl.replaceChildren(frag);
+        }
+      }
+
+      function updateWorkflowScrollSpy() {
+        if (performance.now() < workflowScrollLockUntil) return;
+        const steps = computeWorkflowSteps();
+        const byId = Object.fromEntries(steps.map((s) => [s.id, s]));
+        let nextStep = "define";
+        const triggerY = window.innerWidth >= 1024 ? 160 : 140;
+        const atPageBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 24;
+        if (
+          !byId.lock.disabled &&
+          lockPlanSectionEl &&
+          !lockPlanSectionEl.classList.contains("hidden") &&
+          (lockPlanSectionEl.getBoundingClientRect().top <= triggerY ||
+            atPageBottom)
+        ) {
+          nextStep = "lock";
+        } else if (
+          !byId.simulate.disabled &&
+          forecastBarEl &&
+          forecastBarEl.getBoundingClientRect().top <= triggerY
+        ) {
+          nextStep = "simulate";
+        }
+        if (nextStep !== workflowViewedStep) {
+          workflowViewedStep = nextStep;
+          renderWorkflowRail();
+        }
+      }
+
+      function scheduleWorkflowScrollSpy() {
+        if (workflowScrollRaf != null) return;
+        workflowScrollRaf = requestAnimationFrame(() => {
+          workflowScrollRaf = null;
+          updateWorkflowScrollSpy();
+        });
+      }
+
       function updateSimControls() {
         const { ready, incomplete } = classifyTasks();
         const unfit = incomplete.length === 0 ? unfitEstimateTasks(ready) : [];
@@ -2173,6 +2640,8 @@
         resimulateBtn.classList.toggle("ring-2", showStaleRing);
         resimulateBtn.classList.toggle("ring-amber-400/80", showStaleRing);
         resimulateBtn.classList.toggle("ring-offset-1", showStaleRing);
+        renderLockPlanSection();
+        renderWorkflowRail();
         if (simulating) {
           setForecastStatus(`Running ${runs.toLocaleString("en-US")} runs…`);
           return;
@@ -2250,35 +2719,118 @@
         return cumulativeThrough(readyTasks, byTask, indices[indices.length - 1]);
       }
 
-      function renderSummary(readyTasks, overall, byTask) {
-        const focus = summarySlice(readyTasks, byTask);
-        const stats = focus ? focus.stats : overall;
-        if (!stats) return;
-        const best = focus
-          ? focus.bestDays
-          : readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.mode), 0);
-        const worst = focus
-          ? focus.worstDays
-          : readyTasks.reduce((sum, task) => sum + estimateToBusinessDays(task.p90), 0);
-        const { median, p70, p90 } = stats;
-        const name = focus ? focus.task.name.trim() || "Untitled task" : "";
-        statBestLabelEl.textContent =
-          focus && focus.index === 0 ? "Best case" : "Σ Best";
-        statWorstLabelEl.textContent =
-          focus && focus.index === 0 ? "Worst case" : "Σ Worst";
-        summaryHeadingEl.textContent = focus ? `Summary · Through ${name}` : "Summary";
-        summaryBlurbEl.textContent = focus
-          ? `Cumulative best case, median, P70, and P90 through ${name} (last checked row in list order).`
-          : "Simulation percentiles land between padding every task at its best case and at its worst case.";
-        statSumModeEl.textContent = formatDayCount(best);
-        statSumP90El.textContent = formatDayCount(worst);
-        statSimMedianEl.textContent = formatDayCount(median);
-        statSimP70El.textContent = formatDayCount(p70);
-        statSimP90El.textContent = formatDayCount(p90);
-        statMedianDateEl.textContent = formatChipDate(dateForWorkingDays(startDate, median));
-        statP70DateEl.textContent = formatChipDate(dateForWorkingDays(startDate, p70));
-        statP90DateEl.textContent = formatChipDate(dateForWorkingDays(startDate, p90));
-        summarySectionEl.classList.remove("hidden");
+      function currentLockSnapshot() {
+        if (!lastResult || bufferTarget == null) return null;
+        const chainDays = lastResult.ready.reduce(
+          (sum, task) => sum + estimateToBusinessDays(task.mode),
+          0,
+        );
+        const sumWorst = lastResult.ready.reduce(
+          (sum, task) => sum + estimateToBusinessDays(task.p90),
+          0,
+        );
+        const commitDays = commitTargetDays(lastResult.overall, sumWorst);
+        if (commitDays == null) return null;
+        const bufferDays = Math.max(0, commitDays - chainDays);
+        const seed = ensureSimSeed();
+        return {
+          lockedAt: todayISO(),
+          target: bufferTarget,
+          targetLabel: bufferTargetLabel(),
+          commitDays: roundDayValue(commitDays),
+          commitDateLabel: formatScheduleMilestoneValue(commitDays),
+          chainDays: roundDayValue(chainDays),
+          bufferDays: roundDayValue(bufferDays),
+          runs: lastResult.runs,
+          taskCount: lastResult.ready.length,
+          seed,
+          startDate,
+          weekends,
+          federalHolidays,
+          winterBreak,
+          tasks: lastResult.ready.map((task) => [
+            task.name,
+            task.mode,
+            task.p90,
+          ]),
+        };
+      }
+
+      function renderLockPlanSection() {
+        if (!lockPlanSectionEl) return;
+        const hasSim = resultsFresh && lastResult != null;
+        const isLocked = lockedBaseline != null;
+        const canShow = hasSim || isLocked;
+        lockPlanSectionEl.classList.toggle("hidden", !canShow);
+        if (!canShow) {
+          lockPlanBadgeEl.classList.add("hidden");
+          unlockPlanBtn.classList.add("hidden");
+          lockPlanBtn.classList.remove("hidden");
+          lockPlanBtn.disabled = true;
+          return;
+        }
+
+        const snapshot = isLocked ? lockedBaseline : currentLockSnapshot();
+        const hasTarget = bufferTarget != null;
+        const canLock = hasSim && hasTarget && !simulating;
+
+        if (isLocked && snapshot) {
+          lockPlanBadgeEl.classList.remove("hidden");
+          lockPlanBadgeEl.textContent = `Locked · ${snapshot.targetLabel} ${snapshot.commitDateLabel}`;
+          lockPlanCopyEl.textContent =
+            `Plan locked to ${snapshot.targetLabel} on ${snapshot.commitDateLabel}.`;
+          lockPlanSubEl.textContent =
+            `${formatDayCount(snapshot.chainDays)} business days of best-case work plus ${formatDayCount(snapshot.bufferDays)} days of buffer across ${snapshot.taskCount} ${snapshot.taskCount === 1 ? "task" : "tasks"} (${snapshot.runs.toLocaleString("en-US")} runs). Tracking comes next.`;
+          lockPlanBtn.classList.add("hidden");
+          unlockPlanBtn.classList.remove("hidden");
+        } else if (!hasTarget) {
+          lockPlanBadgeEl.classList.add("hidden");
+          lockPlanCopyEl.textContent =
+            `Pick P70, P90, or ${LABEL_SUM_WORST} above to choose a commit date, then lock the plan.`;
+          lockPlanSubEl.textContent =
+            "Locking freezes this forecast as the baseline you'll track actuals against.";
+          lockPlanBtn.classList.remove("hidden");
+          lockPlanBtn.disabled = true;
+          unlockPlanBtn.classList.add("hidden");
+        } else if (snapshot) {
+          lockPlanBadgeEl.classList.add("hidden");
+          lockPlanCopyEl.textContent =
+            `Ready to lock ${snapshot.targetLabel} · ${snapshot.commitDateLabel}.`;
+          lockPlanSubEl.textContent =
+            `${formatDayCount(snapshot.chainDays)} business days of best-case work plus ${formatDayCount(snapshot.bufferDays)} days of buffer across ${snapshot.taskCount} ${snapshot.taskCount === 1 ? "task" : "tasks"} (${snapshot.runs.toLocaleString("en-US")} runs).`;
+          lockPlanBtn.classList.remove("hidden");
+          lockPlanBtn.disabled = !canLock;
+          unlockPlanBtn.classList.add("hidden");
+        } else {
+          lockPlanBadgeEl.classList.add("hidden");
+          lockPlanCopyEl.textContent = "Run a simulation before locking a plan.";
+          lockPlanSubEl.textContent = "";
+          lockPlanBtn.classList.remove("hidden");
+          lockPlanBtn.disabled = true;
+          unlockPlanBtn.classList.add("hidden");
+        }
+      }
+
+      function lockPlan() {
+        const snapshot = currentLockSnapshot();
+        if (!snapshot) return;
+        lockedBaseline = snapshot;
+        simSeed = snapshot.seed;
+        writeHash();
+        renderLockPlanSection();
+        renderWorkflowRail();
+        jumpToWorkflowStep({
+          id: "lock",
+          disabled: false,
+          targetId: "lock-plan-section",
+        });
+      }
+
+      function unlockPlan() {
+        lockedBaseline = null;
+        writeHash();
+        renderLockPlanSection();
+        renderWorkflowRail();
       }
 
       let lastScheduleToggleId = null;
@@ -2314,7 +2866,6 @@
           lastResult.xMax,
           lastResult.byTask,
         );
-        renderSummary(lastResult.ready, lastResult.overall, lastResult.byTask);
         if (!focusSelection || lastScheduleToggleId == null) return;
         const selector =
           lastScheduleToggleId === "all"
@@ -3129,7 +3680,7 @@
           bufferTarget == null
             ? allSelected
               ? "Clear all selected tasks"
-              : "Select every task for Summary and Points"
+              : "Select every task for Points"
             : allSelected
               ? "Clear all stacked task buffers"
               : "Stack cumulative buffer on every task";
@@ -3163,7 +3714,7 @@
         box.checked = selected;
         box.title =
           bufferTarget == null
-            ? "Include through this task in Summary and Points"
+            ? "Include through this task in Points"
             : "Show cumulative buffer through this task";
         box.className =
           "h-4 w-4 shrink-0 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
@@ -4163,9 +4714,9 @@
           runs: sim.runs,
         };
         setForecastStatus("");
-        renderSummary(ready, overall, byTask);
         drawSchedule(ready, overall, sim.xMax, byTask);
         drawWaterfall(byTask, ready, sim.xMax, sim.runs);
+        renderLockPlanSection();
         simulating = false;
         setSimProgress(false);
         setOutputBusy(false);
@@ -4529,7 +5080,7 @@
           const li = document.createElement("li");
           li.dataset.taskId = String(task.id);
           li.className =
-            "grid items-center gap-x-8 px-4 py-3 [grid-template-columns:minmax(28rem,1fr)_auto_auto]";
+            "grid items-center gap-x-6 px-4 py-3 [grid-template-columns:minmax(10rem,1fr)_auto_auto]";
 
           const nameWrap = document.createElement("div");
           nameWrap.className = "min-w-0 border-r border-slate-100 pr-6";
@@ -4691,6 +5242,7 @@
       wireBufferTargetChipGroups();
       wireRainbowBufferToggles();
       wireSchedulePointsToggles();
+      window.addEventListener("scroll", scheduleWorkflowScrollSpy, { passive: true });
       window.addEventListener("resize", () => {
         if (!resultsFresh || !lastResult) return;
         if (outputResizeTimer != null) clearTimeout(outputResizeTimer);
@@ -4708,6 +5260,8 @@
       });
       resimulateBtn.addEventListener("click", () => runSimulation());
       runsSliderEl.addEventListener("input", () => setRuns(runsSliderEl.value));
+      lockPlanBtn.addEventListener("click", () => lockPlan());
+      unlockPlanBtn.addEventListener("click", () => unlockPlan());
       document.querySelector("main").addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         if (event.target === event.currentTarget) return;
