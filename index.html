@@ -372,13 +372,13 @@
 
       <section id="schedule-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Schedule</h2>
+          <h2 class="text-sm font-medium text-slate-700">Waterfall</h2>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500">Commit to</span>
+            <span class="text-xs text-slate-500">Plan to</span>
             <div id="buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
               <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
               <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
-              <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Worst</button>
+              <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Σ Worst</button>
             </div>
             <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
             <button
@@ -422,11 +422,33 @@
       </section>
 
       <section id="waterfall-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Waterfall</h2>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+          <h2 class="text-sm font-medium text-slate-700">Graph</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Plan to</span>
+            <div id="graph-buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
+              <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
+              <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
+              <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Σ Worst</button>
+            </div>
+            <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
+            <button
+              id="graph-schedule-points-btn"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+              </span>
+              Points
+            </button>
+          </div>
         </div>
         <p class="px-4 pt-3 text-sm text-slate-500">
-          Cumulative finish distributions in list order, shown as equal-height small multiples. Check tasks to show Best, Median, P70, P90, and Worst milestone lines and labels (the final project total is checked by default).
+          Cumulative finish distributions in list order, shown as small multiples. Check tasks to show Σ Best and the active Plan to milestone (toggle Points for all five; the final project total is checked by default).
         </p>
         <div id="waterfall-wrap" class="px-4 pb-4">
           <div
@@ -446,7 +468,7 @@
         <div id="output-stats" class="px-4 pb-4 pt-2">
           <div class="flex w-full max-w-lg flex-col gap-2">
             <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span id="stat-best-label" class="text-xs font-medium text-slate-500">Sum of best cases</span>
+              <span id="stat-best-label" class="text-xs font-medium text-slate-500">Σ Best</span>
               <span id="stat-sum-mode" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
               <span class="w-16 text-right text-xs text-slate-400">days</span>
             </div>
@@ -468,7 +490,7 @@
               </div>
             </div>
             <div class="flex h-8 items-center gap-2 rounded-md bg-slate-100 px-2.5">
-              <span id="stat-worst-label" class="text-xs font-medium text-slate-500">Sum of worst cases</span>
+              <span id="stat-worst-label" class="text-xs font-medium text-slate-500">Σ Worst</span>
               <span id="stat-sum-p90" class="ml-auto text-sm font-medium tabular-nums text-slate-900">—</span>
               <span class="w-16 text-right text-xs text-slate-400">days</span>
             </div>
@@ -537,9 +559,17 @@
       const summaryBlurbEl = document.getElementById("summary-blurb");
       const statBestLabelEl = document.getElementById("stat-best-label");
       const statWorstLabelEl = document.getElementById("stat-worst-label");
-      const bufferTargetChipsEl = document.getElementById("buffer-target-chips");
-      const rainbowBufferToggleEl = document.getElementById("rainbow-buffer-toggle");
-      const schedulePointsBtnEl = document.getElementById("schedule-points-btn");
+      const bufferTargetChipGroups = () =>
+        document.querySelectorAll(
+          "#buffer-target-chips, #graph-buffer-target-chips",
+        );
+      const rainbowBufferToggleEl = document.getElementById(
+        "rainbow-buffer-toggle",
+      );
+      const schedulePointsBtns = () =>
+        document.querySelectorAll(
+          "#schedule-points-btn, #graph-schedule-points-btn",
+        );
       const outputSectionEls = [
         scheduleSectionEl,
         summarySectionEl,
@@ -560,6 +590,8 @@
       const DEFAULT_HIGH_TARGET = 95;
       const BUFFER_TARGETS = [70, 90, "worst"];
       const DEFAULT_BUFFER_TARGET = 90;
+      const LABEL_SUM_BEST = "Σ Best";
+      const LABEL_SUM_WORST = "Σ Worst";
       const DEFAULT_RUNS = 10000;
       const DEFAULT_WEEKENDS = true;
       const DEFAULT_FEDERAL_HOLIDAYS = true;
@@ -748,7 +780,7 @@
 
       function bufferTargetLabel(target = bufferTarget) {
         if (target == null) return "Off";
-        return target === "worst" ? "Worst" : `P${target}`;
+        return target === "worst" ? LABEL_SUM_WORST : `P${target}`;
       }
 
       function hoursToDays(hours) {
@@ -1031,14 +1063,16 @@
       }
 
       function renderBufferChips() {
-        for (const btn of bufferTargetChipsEl.querySelectorAll("[data-target]")) {
-          const selected =
-            bufferTarget !== null &&
-            parseBufferTarget(btn.getAttribute("data-target")) === bufferTarget;
-          btn.setAttribute("aria-pressed", String(selected));
-          btn.className = selected
-            ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+        for (const group of bufferTargetChipGroups()) {
+          for (const btn of group.querySelectorAll("[data-target]")) {
+            const selected =
+              bufferTarget !== null &&
+              parseBufferTarget(btn.getAttribute("data-target")) === bufferTarget;
+            btn.setAttribute("aria-pressed", String(selected));
+            btn.className = selected
+              ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
+              : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          }
         }
       }
 
@@ -1050,14 +1084,23 @@
         renderBufferChips();
         renderRainbowToggle();
         writeHash();
-        if (lastResult) refreshSchedule();
+        if (lastResult) {
+          refreshSchedule();
+          drawWaterfall(
+            lastResult.byTask,
+            lastResult.ready,
+            lastResult.xMax,
+            lastResult.runs,
+          );
+        }
       }
 
       function renderRainbowToggle() {
+        if (!rainbowBufferToggleEl) return;
         const muted = bufferTarget === null;
         rainbowBufferToggleEl.setAttribute("aria-pressed", String(rainbowBuffer));
         rainbowBufferToggleEl.title = muted
-          ? "Applies once P70, P90, or Worst is selected"
+          ? `Applies once P70, P90, or ${LABEL_SUM_WORST} is selected`
           : "Color-code buffer segments by each task’s share";
         rainbowBufferToggleEl.className =
           (rainbowBuffer
@@ -1067,10 +1110,47 @@
       }
 
       function renderSchedulePointsToggle() {
-        schedulePointsBtnEl.setAttribute("aria-pressed", String(showSchedulePoints));
-        schedulePointsBtnEl.className = showSchedulePoints
-          ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-          : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+        for (const btn of schedulePointsBtns()) {
+          btn.setAttribute("aria-pressed", String(showSchedulePoints));
+          btn.className = showSchedulePoints
+            ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
+            : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+        }
+      }
+
+      function wireBufferTargetChipGroups() {
+        for (const group of bufferTargetChipGroups()) {
+          group.addEventListener("click", (event) => {
+            const btn = event.target.closest("[data-target]");
+            if (btn) setBufferTarget(btn.getAttribute("data-target"), { toggle: true });
+          });
+        }
+      }
+
+      function wireRainbowBufferToggles() {
+        rainbowBufferToggleEl?.addEventListener("click", () => {
+          rainbowBuffer = !rainbowBuffer;
+          renderRainbowToggle();
+          if (lastResult) refreshSchedule();
+        });
+      }
+
+      function wireSchedulePointsToggles() {
+        for (const btn of schedulePointsBtns()) {
+          btn.addEventListener("click", () => {
+            showSchedulePoints = !showSchedulePoints;
+            renderSchedulePointsToggle();
+            if (lastResult) {
+              refreshSchedule();
+              drawWaterfall(
+                lastResult.byTask,
+                lastResult.ready,
+                lastResult.xMax,
+                lastResult.runs,
+              );
+            }
+          });
+        }
       }
 
       function dateForWorkingDays(startISO, workingDays) {
@@ -2183,9 +2263,9 @@
         const { median, p70, p90 } = stats;
         const name = focus ? focus.task.name.trim() || "Untitled task" : "";
         statBestLabelEl.textContent =
-          focus && focus.index === 0 ? "Best case" : "Sum of best cases";
+          focus && focus.index === 0 ? "Best case" : "Σ Best";
         statWorstLabelEl.textContent =
-          focus && focus.index === 0 ? "Worst case" : "Sum of worst cases";
+          focus && focus.index === 0 ? "Worst case" : "Σ Worst";
         summaryHeadingEl.textContent = focus ? `Summary · Through ${name}` : "Summary";
         summaryBlurbEl.textContent = focus
           ? `Cumulative best case, median, P70, and P90 through ${name} (last checked row in list order).`
@@ -2259,13 +2339,28 @@
 
       const WATERFALL_ROW_TOP_PAD = 64;
       const WATERFALL_ROW_COMPACT_TOP_PAD = 16;
+      const WATERFALL_SMALL_PLOT_HEIGHT = 32;
+      const WATERFALL_SMALL_UNCHECKED_TOP_PAD = 8;
+      const WATERFALL_SMALL_TIER_BASE_TOP_PAD = 26;
+      const WATERFALL_SMALL_TIER_STEP = 20;
+      const WATERFALL_ROW_BOTTOM_PAD = 4;
       const WATERFALL_MILESTONES = [
-        { key: "best", label: "Best", color: "rgb(100 116 139)", dashed: true },
+        { key: "best", label: LABEL_SUM_BEST, color: "rgb(100 116 139)", dashed: true },
         { key: "median", label: "Med", color: "rgb(37 99 235)", dashed: false },
         { key: "p70", label: "P70", color: "rgb(217 119 6)", dashed: false },
         { key: "p90", label: "P90", color: "rgb(220 38 38)", dashed: false },
-        { key: "worst", label: "Worst", color: "rgb(51 65 85)", dashed: true },
+        { key: "worst", label: LABEL_SUM_WORST, color: "rgb(51 65 85)", dashed: true },
       ];
+
+      function visibleWaterfallMilestoneKeys() {
+        if (showSchedulePoints) {
+          return new Set(WATERFALL_MILESTONES.map((meta) => meta.key));
+        }
+        const keys = new Set(["best"]);
+        const commitKey = activeBufferMilestoneKey();
+        if (commitKey) keys.add(commitKey);
+        return keys;
+      }
 
       function formatRunPct(pct) {
         if (!(pct > 0)) return "0%";
@@ -2446,6 +2541,8 @@
           milestones = null,
           showMilestones = false,
           totalRuns = 1,
+          isFinal = false,
+          labelWrap = null,
         },
       ) {
         const scales = dayDateScales(0, xMax);
@@ -2466,6 +2563,7 @@
         }
         const safeTotalRuns = Math.max(totalRuns || 0, running, 1);
 
+        let placed = [];
         const annotations = {};
         if (!showAxes) {
           annotations.baseline = {
@@ -2501,7 +2599,7 @@
               120,
               rawWrapWidth - CHART_EDGE_PAD * 2,
             );
-            const placed = placeWaterfallLabels(milestones, rowPlotWidthPx, xMax);
+            placed = placeWaterfallLabels(milestones, rowPlotWidthPx, xMax);
             for (const pt of placed) {
               annotations[`wfLabel_${pt.key}`] = {
                 type: "label",
@@ -2530,6 +2628,34 @@
               };
             }
           }
+        }
+
+        let topPad;
+        if (axis === "date") {
+          topPad = 4;
+        } else if (showAxes) {
+          topPad = 0;
+        } else if (isFinal) {
+          topPad = showMilestones
+            ? WATERFALL_ROW_TOP_PAD
+            : WATERFALL_ROW_COMPACT_TOP_PAD;
+        } else if (showMilestones) {
+          const maxTier = placed.length
+            ? Math.max(...placed.map((p) => p.tier))
+            : 0;
+          topPad =
+            WATERFALL_SMALL_TIER_BASE_TOP_PAD +
+            maxTier * WATERFALL_SMALL_TIER_STEP;
+        } else {
+          topPad = WATERFALL_SMALL_UNCHECKED_TOP_PAD;
+        }
+
+        if (!showAxes && !isFinal) {
+          const rowHeightPx = `${
+            topPad + WATERFALL_SMALL_PLOT_HEIGHT + WATERFALL_ROW_BOTTOM_PAD
+          }px`;
+          if (labelWrap) labelWrap.style.height = rowHeightPx;
+          if (canvas.parentElement) canvas.parentElement.style.height = rowHeightPx;
         }
 
         const datasets = showAxes
@@ -2562,15 +2688,13 @@
                 padding: {
                   left: CHART_EDGE_PAD,
                   right: CHART_EDGE_PAD,
-                  top:
-                    axis === "date"
+                  top: topPad,
+                  bottom:
+                    axis === "days"
                       ? 4
                       : showAxes
                         ? 0
-                        : showMilestones
-                          ? WATERFALL_ROW_TOP_PAD
-                          : WATERFALL_ROW_COMPACT_TOP_PAD,
-                  bottom: axis === "days" ? 4 : showAxes ? 0 : 4,
+                        : WATERFALL_ROW_BOTTOM_PAD,
                 },
               },
               plugins: {
@@ -2692,6 +2816,7 @@
           config: { labels: [], counts: [], name: "", xMax, axis: "date" },
         });
 
+        const visibleMilestoneKeys = visibleWaterfallMilestoneKeys();
         let bestCum = 0;
         let worstCum = 0;
         byTask.forEach((entry, index) => {
@@ -2703,9 +2828,7 @@
           const name = task.name.trim() || "Untitled task";
           const isFinal = index === byTask.length - 1;
           const rowTitle =
-            byTask.length > 1 && isFinal
-              ? `${index + 1}. ${name} (Total)`
-              : `${index + 1}. ${name}`;
+            byTask.length > 1 && isFinal ? `${name} (Total)` : name;
 
           const sliceDays = {
             best: bestCum,
@@ -2729,16 +2852,26 @@
             };
           });
           const byKey = Object.fromEntries(milestones.map((m) => [m.key, m]));
+          const visibleMilestones = milestones.filter((m) =>
+            visibleMilestoneKeys.has(m.key),
+          );
 
           const showMilestones = isWaterfallRowSelected(task.id, isFinal);
-          const rowHeightClass = showMilestones ? "h-32" : "h-20";
+          const rowHeightClass = isFinal
+            ? showMilestones
+              ? "h-32"
+              : "h-20"
+            : "";
 
           const labelWrap = document.createElement("div");
-          labelWrap.className = `flex ${rowHeightClass} min-w-0 flex-col justify-end pb-2.5 pr-1`;
+          labelWrap.className = isFinal
+            ? `flex ${rowHeightClass} min-w-0 flex-col justify-end pb-1 pr-1`
+            : "flex min-w-0 flex-col justify-end pb-1 pr-1";
           const titleLabel = document.createElement("label");
           titleLabel.dataset.waterfallTask = String(task.id);
-          titleLabel.className =
-            "flex min-w-0 cursor-pointer items-center gap-1.5";
+          titleLabel.className = isFinal
+            ? "flex h-[60px] min-w-0 cursor-pointer items-center gap-1.5"
+            : "flex h-8 min-w-0 cursor-pointer items-center gap-1.5";
           const box = document.createElement("input");
           box.type = "checkbox";
           box.checked = showMilestones;
@@ -2760,7 +2893,7 @@
           nameEl.className = showMilestones
             ? "truncate text-xs font-medium text-slate-900"
             : "truncate text-xs font-medium text-slate-600";
-          nameEl.textContent = `${index + 1}. ${name}`;
+          nameEl.textContent = name;
           titleLabel.append(box, nameEl);
           if (isFinal) {
             const badge = document.createElement("span");
@@ -2769,23 +2902,22 @@
             badge.textContent = "Total";
             titleLabel.append(badge);
           }
-          const subEl = document.createElement("div");
-          subEl.className =
-            "mt-0.5 truncate pl-[22px] text-[11px] tabular-nums text-slate-500";
-          const medSpan = document.createElement("span");
-          medSpan.className = "text-blue-700";
-          medSpan.textContent = `Med ${byKey.median.dateStr}`;
-          const p90Span = document.createElement("span");
-          p90Span.className = "text-red-700";
-          p90Span.textContent = `P90 ${byKey.p90.dateStr}`;
-          subEl.append(medSpan, document.createTextNode(" · "), p90Span);
           labelWrap.title =
-            `${rowTitle} — Best ${byKey.best.dateStr} · Med ${byKey.median.dateStr} · ` +
-            `P70 ${byKey.p70.dateStr} · P90 ${byKey.p90.dateStr} · Worst ${byKey.worst.dateStr}`;
-          labelWrap.append(titleLabel, subEl);
+            `${rowTitle} — ${LABEL_SUM_BEST} ${byKey.best.dateStr} · Med ${byKey.median.dateStr} · ` +
+            `P70 ${byKey.p70.dateStr} · P90 ${byKey.p90.dateStr} · ${LABEL_SUM_WORST} ${byKey.worst.dateStr}`;
+          labelWrap.append(titleLabel);
 
           const chartWrap = document.createElement("div");
-          chartWrap.className = rowHeightClass;
+          if (rowHeightClass) chartWrap.className = rowHeightClass;
+          if (!isFinal && !showMilestones) {
+            const uncheckedHeightPx = `${
+              WATERFALL_SMALL_UNCHECKED_TOP_PAD +
+              WATERFALL_SMALL_PLOT_HEIGHT +
+              WATERFALL_ROW_BOTTOM_PAD
+            }px`;
+            labelWrap.style.height = uncheckedHeightPx;
+            chartWrap.style.height = uncheckedHeightPx;
+          }
           const canvas = document.createElement("canvas");
           chartWrap.append(canvas);
           fragment.append(labelWrap, chartWrap);
@@ -2797,9 +2929,11 @@
               name: rowTitle,
               xMax,
               axis: "none",
-              milestones,
+              milestones: visibleMilestones,
               showMilestones,
               totalRuns: simRuns,
+              isFinal,
+              labelWrap,
             },
           });
         });
@@ -3087,11 +3221,11 @@
       }
 
       const SCHEDULE_MILESTONES = [
-        { key: "best", label: "Best", color: "rgb(100 116 139)" },
+        { key: "best", label: LABEL_SUM_BEST, color: "rgb(100 116 139)" },
         { key: "median", label: "Med", color: "rgb(37 99 235)" },
         { key: "p70", label: "P70", color: "rgb(217 119 6)" },
         { key: "p90", label: "P90", color: "rgb(220 38 38)" },
-        { key: "worst", label: "Worst", color: "rgb(51 65 85)" },
+        { key: "worst", label: LABEL_SUM_WORST, color: "rgb(51 65 85)" },
       ];
 
       function activeBufferMilestoneKey(target = bufferTarget) {
@@ -3843,7 +3977,7 @@
                   days: bufferDays,
                   workEndDate,
                   workEndPointLabel: hasRowPoints
-                    ? formatSchedulePointLabel("Best", chainDays)
+                    ? formatSchedulePointLabel(LABEL_SUM_BEST, chainDays)
                     : null,
                   commitDate,
                   segments: showRainbow
@@ -3870,7 +4004,7 @@
                 points: rowPoints,
                 endPointLabel:
                   !stack && hasRowPoints
-                    ? formatSchedulePointLabel("Best", chainDays)
+                    ? formatSchedulePointLabel(LABEL_SUM_BEST, chainDays)
                     : null,
               },
             );
@@ -3968,7 +4102,7 @@
 
         if (!hasBufferTarget) {
           scheduleLeadEl.textContent =
-            "Best-case task timeline in series. Select P70, P90, or Worst to add a project buffer.";
+            `Best-case task timeline in series. Select P70, P90, or ${LABEL_SUM_WORST} to add a project buffer.`;
           if (summaryFocus) {
             const name = summaryFocus.task.name.trim() || "Untitled task";
             const bestDate = formatAxisDate(
@@ -3998,7 +4132,7 @@
           scheduleNoteEl.textContent =
             bufferTarget === "worst"
               ? `${formatDayCount(summaryFocus.bestDays)} business days of work through ${name} plus ${formatDayCount(buf)} days of buffer, padding those tasks to their worst case (${formatDayCount(summaryFocus.worstDays)} days total, ${commitDate}).`
-              : `${formatDayCount(summaryFocus.bestDays)} business days of work through ${name} plus ${formatDayCount(buf)} days of buffer (${targetLabel}), so you commit to ${commitDate}. ` +
+              : `${formatDayCount(summaryFocus.bestDays)} business days of work through ${name} plus ${formatDayCount(buf)} days of buffer (${targetLabel}), so you plan to ${commitDate}. ` +
                 `Padding those tasks to their own worst case would cost ${formatDayCount(summaryFocus.worstDays)} days.`;
         } else {
           const commitDate = formatAxisDate(dateForWorkingDays(startDate, commitDays));
@@ -4008,7 +4142,7 @@
           scheduleNoteEl.textContent =
             bufferTarget === "worst"
               ? `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer, padding every task to its worst case (${formatDayCount(sumWorst)} days total, ${commitDate}).`
-              : `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer (${targetLabel}), so you commit to ${commitDate}. ` +
+              : `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer (${targetLabel}), so you plan to ${commitDate}. ` +
                 `Padding every task to its own worst case would cost ${formatDayCount(sumWorst)} days.`;
         }
       }
@@ -4554,20 +4688,9 @@
         const btn = event.target.closest("[data-high]");
         if (btn) setHighTarget(btn.getAttribute("data-high"));
       });
-      bufferTargetChipsEl.addEventListener("click", (event) => {
-        const btn = event.target.closest("[data-target]");
-        if (btn) setBufferTarget(btn.getAttribute("data-target"), { toggle: true });
-      });
-      rainbowBufferToggleEl.addEventListener("click", () => {
-        rainbowBuffer = !rainbowBuffer;
-        renderRainbowToggle();
-        if (lastResult) refreshSchedule();
-      });
-      schedulePointsBtnEl.addEventListener("click", () => {
-        showSchedulePoints = !showSchedulePoints;
-        renderSchedulePointsToggle();
-        if (lastResult) refreshSchedule();
-      });
+      wireBufferTargetChipGroups();
+      wireRainbowBufferToggles();
+      wireSchedulePointsToggles();
       window.addEventListener("resize", () => {
         if (!resultsFresh || !lastResult) return;
         if (outputResizeTimer != null) clearTimeout(outputResizeTimer);
