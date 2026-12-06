@@ -188,6 +188,20 @@
         </div>
 
         <div
+          id="plan-locked-banner"
+          class="hidden border-b border-emerald-100 bg-emerald-50/70 px-4 py-2"
+          role="status"
+        >
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="4.5" y="9" width="11" height="8" rx="2" />
+              <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
+            </svg>
+            Plan locked — estimates are the frozen baseline. Enter actual finish dates to track progress.
+          </span>
+        </div>
+
+        <div
           id="column-headers"
           class="hidden grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
         >
@@ -195,6 +209,10 @@
           <span class="estimate-row flex flex-col gap-0.5">
             <span class="flex h-5 items-baseline gap-2">
               <span class="text-sm font-medium leading-5 text-slate-700">Estimates</span>
+              <span
+                id="estimates-locked-badge"
+                class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+              >Locked</span>
               <span class="relative">
                 <button
                   id="estimate-settings-btn"
@@ -245,7 +263,7 @@
                 </div>
               </span>
             </span>
-            <span class="font-normal text-slate-400">Enter a range (recommended) or a single estimate.</span>
+            <span data-estimates-hint class="font-normal text-slate-400">Enter a range (recommended) or a single estimate.</span>
           </span>
           <span class="w-10 border-l border-slate-100 pl-3">
             <span class="sr-only">Actions</span>
@@ -308,22 +326,22 @@
       </div>
 
       <div class="mt-8 space-y-4">
-      <section id="forecast-bar" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <section id="forecast-bar" class="mx-auto w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
+        <div id="forecast-header" class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
           <div class="flex items-baseline gap-2.5">
             <h2 class="text-sm font-medium text-slate-700">Forecast</h2>
             <p id="output-status" class="hidden text-xs text-slate-500 transition-colors"></p>
           </div>
           <div id="forecast-header-actions"></div>
         </div>
-        <div id="forecast-empty" class="flex flex-col items-center border-t border-slate-100 px-4 py-8">
-          <p id="forecast-empty-status" class="mb-4 text-sm text-slate-500"></p>
+        <div id="forecast-empty" class="flex flex-col items-center border-t border-slate-100 px-6 pb-8 pt-6">
+          <p id="forecast-empty-status" class="mb-5 text-sm text-slate-500"></p>
           <div id="forecast-empty-slot">
-            <div id="sim-actions" class="flex flex-col items-center gap-4">
+            <div id="sim-actions" class="flex flex-col items-center gap-5">
               <button
                 id="resimulate"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
+                class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
               >
                 <span id="sim-spinner" class="hidden inline-flex h-4 w-4">
                   <svg class="spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -429,6 +447,39 @@
               </span>
               Points
             </button>
+            <span
+              id="tracking-detail-toggles"
+              class="hidden items-center gap-2"
+            >
+              <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
+              <button
+                id="tracking-original-toggle"
+                type="button"
+                aria-pressed="true"
+                title="Show original planned start→finish spans as dashed lines with end marks"
+                class="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Original
+              </button>
+              <button
+                id="tracking-start-slip-toggle"
+                type="button"
+                aria-pressed="false"
+                title="Add labeled start-slip leaders from original planned start to actual or live chain start"
+                class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Start slip
+              </button>
+              <button
+                id="tracking-plan-points-toggle"
+                type="button"
+                aria-pressed="false"
+                title="Mark P70 / P90 / Σ Worst from each completed task’s actual start"
+                class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Plan points
+              </button>
+            </span>
           </div>
         </div>
         <p id="schedule-lead" class="px-4 pt-3 text-sm text-slate-500">
@@ -467,6 +518,15 @@
               </span>
               Points
             </button>
+            <button
+              id="graph-baseline-toggle"
+              type="button"
+              aria-pressed="true"
+              title="Show original / baseline plan overlay"
+              class="hidden inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              Original
+            </button>
           </div>
         </div>
         <p class="px-4 pt-3 text-sm text-slate-500">
@@ -480,16 +540,16 @@
         </div>
       </section>
 
-      <section id="lock-plan-section" class="hidden scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+      <section id="lock-plan-section" class="mx-auto mt-6 hidden w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
+        <div class="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
           <h2 class="text-sm font-medium text-slate-700">Lock plan</h2>
           <span
             id="lock-plan-badge"
             class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
           ></span>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div class="min-w-0 flex-1 space-y-1">
+        <div class="flex flex-col gap-5 border-t border-slate-100 px-6 pb-8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0 flex-1 space-y-1.5">
             <p id="lock-plan-copy" class="text-sm text-slate-700"></p>
             <p id="lock-plan-sub" class="text-xs text-slate-500"></p>
           </div>
@@ -497,14 +557,14 @@
             <button
               id="unlock-plan-btn"
               type="button"
-              class="hidden rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              class="hidden rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
             >
               Unlock plan
             </button>
             <button
               id="lock-plan-btn"
               type="button"
-              class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
+              class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
             >
               <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                 <rect x="4.5" y="9" width="11" height="8" rx="2" />
@@ -528,6 +588,8 @@
       const federalHolidaysToggleEl = document.getElementById("federal-holidays-toggle");
       const winterBreakToggleEl = document.getElementById("winter-break-toggle");
       const columnHeadersEl = document.getElementById("column-headers");
+      const planLockedBannerEl = document.getElementById("plan-locked-banner");
+      const estimatesLockedBadgeEl = document.getElementById("estimates-locked-badge");
       const estimateSettingsBtnEl = document.getElementById("estimate-settings-btn");
       const estimateSettingsMenuEl = document.getElementById("estimate-settings-menu");
       const estimateSettingsLabelEl = document.getElementById("estimate-settings-label");
@@ -555,6 +617,7 @@
       const forecastEmptyEl = document.getElementById("forecast-empty");
       const forecastEmptySlotEl = document.getElementById("forecast-empty-slot");
       const forecastEmptyStatusEl = document.getElementById("forecast-empty-status");
+      const forecastHeaderEl = document.getElementById("forecast-header");
       const forecastHeaderActionsEl = document.getElementById("forecast-header-actions");
       const runsSliderEl = document.getElementById("runs-slider");
       const runsLabelEl = document.getElementById("runs-label");
@@ -582,6 +645,15 @@
         document.querySelectorAll(
           "#schedule-points-btn, #graph-schedule-points-btn",
         );
+      const graphBaselineToggleEl = document.getElementById("graph-baseline-toggle");
+      const trackingDetailTogglesEl = document.getElementById("tracking-detail-toggles");
+      const trackingOriginalToggleEl = document.getElementById(
+        "tracking-original-toggle",
+      );
+      const trackingStartSlipToggleEl = document.getElementById("tracking-start-slip-toggle");
+      const trackingPlanPointsToggleEl = document.getElementById(
+        "tracking-plan-points-toggle",
+      );
       const workflowRailListEl = document.getElementById("workflow-rail-list");
       const workflowBarListEl = document.getElementById("workflow-bar-list");
       const tasksSectionEl = document.getElementById("tasks-section");
@@ -684,6 +756,9 @@
       let lockedBaseline = null;
       let simSeed = null;
       let rngNext = null;
+      let showOriginal = true;
+      let showTrackingStartSlip = false;
+      let showTrackingPlanPoints = false;
 
       function bytesToBase64Url(bytes) {
         let binary = "";
@@ -1026,6 +1101,7 @@
       }
 
       function setEstimateMethod(next) {
+        if (lockedBaseline != null) return;
         const method = parseMethod(next);
         if (method === estimateMethod) return;
         estimateMethod = method;
@@ -1034,6 +1110,7 @@
       }
 
       function setEstimateUnit(next) {
+        if (lockedBaseline != null) return;
         const unit = parseUnit(next);
         if (unit === estimateUnit) return;
         estimateUnit = unit;
@@ -1054,6 +1131,7 @@
       }
 
       function setLowKind(next) {
+        if (lockedBaseline != null) return;
         const kind = parseLowKind(next);
         if (kind === lowKind) return;
         lowKind = kind;
@@ -1075,6 +1153,7 @@
       }
 
       function setHighTarget(next) {
+        if (lockedBaseline != null) return;
         const target = parseHighTarget(next);
         if (target === highTarget) return;
         highTarget = target;
@@ -1106,15 +1185,7 @@
         renderBufferChips();
         renderRainbowToggle();
         writeHash();
-        if (lastResult) {
-          refreshSchedule();
-          drawWaterfall(
-            lastResult.byTask,
-            lastResult.ready,
-            lastResult.xMax,
-            lastResult.runs,
-          );
-        }
+        if (lastResult) refreshForecastCharts();
         renderLockPlanSection();
         renderWorkflowRail();
       }
@@ -1164,15 +1235,7 @@
           btn.addEventListener("click", () => {
             showSchedulePoints = !showSchedulePoints;
             renderSchedulePointsToggle();
-        if (lastResult) {
-          refreshSchedule();
-          drawWaterfall(
-            lastResult.byTask,
-            lastResult.ready,
-            lastResult.xMax,
-            lastResult.runs,
-          );
-        }
+        if (lastResult) refreshForecastCharts();
         renderWorkflowRail();
       });
         }
@@ -1374,7 +1437,14 @@
           l: lowKind,
           p: highTarget,
           c: bufferTarget === null ? "off" : bufferTarget,
-          t: tasks.map((task) => [task.name, task.mode, task.p90]),
+          o: showOriginal ? 1 : 0,
+          ss: showTrackingStartSlip ? 1 : 0,
+          pp: showTrackingPlanPoints ? 1 : 0,
+          t: tasks.map((task) => {
+            const row = [task.name, task.mode, task.p90];
+            if (task.actualFinish) row.push(task.actualFinish);
+            return row;
+          }),
           k: knownDates
             .filter((item) => item.name.trim() || item.start || item.end)
             .map((item) => [item.name, item.start, item.end]),
@@ -1400,6 +1470,9 @@
             lowKind: DEFAULT_LOW_KIND,
             highTarget: DEFAULT_HIGH_TARGET,
             bufferTarget: DEFAULT_BUFFER_TARGET,
+            showOriginal: true,
+            showTrackingStartSlip: false,
+            showTrackingPlanPoints: false,
             lockedBaselineRaw: null,
             simSeed: null,
           };
@@ -1421,9 +1494,11 @@
               const name = Array.isArray(item) ? item[0] : item?.n;
               const mode = Array.isArray(item) ? item[1] : item?.m;
               const p90 = Array.isArray(item) ? item[2] : item?.p;
+              const actualRaw = Array.isArray(item) ? item[3] : item?.a;
               return {
                 name: String(name ?? ""),
                 ...normalizeEstimate(mode, p90),
+                actualFinish: parseISODate(actualRaw) ? actualRaw : null,
               };
             });
           }
@@ -1458,6 +1533,10 @@
             bufferTarget: Object.prototype.hasOwnProperty.call(data, "c")
               ? parseBufferTarget(data.c)
               : DEFAULT_BUFFER_TARGET,
+            // Tracking header toggles — missing keys keep prior defaults.
+            showOriginal: parseFlag(data.o, true),
+            showTrackingStartSlip: parseFlag(data.ss, false),
+            showTrackingPlanPoints: parseFlag(data.pp, false),
             lockedBaselineRaw: data.bl || null,
             simSeed: Number.isFinite(Number(data.bl?.sd))
               ? Number(data.bl.sd) >>> 0
@@ -1526,6 +1605,7 @@
           name: record.name,
           mode: record.mode,
           p90: record.p90,
+          actualFinish: parseISODate(record.actualFinish) ? record.actualFinish : null,
         }));
         nextId = tasks.length + 1;
       }
@@ -1570,6 +1650,9 @@
           lowKind = DEFAULT_LOW_KIND;
           highTarget = DEFAULT_HIGH_TARGET;
           bufferTarget = DEFAULT_BUFFER_TARGET;
+          showOriginal = true;
+          showTrackingStartSlip = false;
+          showTrackingPlanPoints = false;
           lockedBaseline = null;
           simSeed = null;
           rngNext = null;
@@ -1586,6 +1669,9 @@
           lowKind = doc.lowKind;
           highTarget = doc.highTarget;
           bufferTarget = doc.bufferTarget;
+          showOriginal = doc.showOriginal !== false;
+          showTrackingStartSlip = Boolean(doc.showTrackingStartSlip);
+          showTrackingPlanPoints = Boolean(doc.showTrackingPlanPoints);
           lockedBaseline = parseLockedBaseline(doc.lockedBaselineRaw);
           simSeed = lockedBaseline?.seed ?? doc.simSeed;
           rngNext = null;
@@ -1601,7 +1687,210 @@
       }
 
       function createTask(name = "") {
-        return { id: nextId++, name, mode: null, p90: null };
+        return { id: nextId++, name, mode: null, p90: null, actualFinish: null };
+      }
+
+      function nextWorkdayOnOrAfter(date) {
+        let cursor = date;
+        while (!isWorkday(cursor)) cursor = addCalendarDays(cursor, 1);
+        return cursor;
+      }
+
+      function countWorkdaysInclusive(fromISO, toISO) {
+        const from = parseISODate(fromISO);
+        const to = parseISODate(toISO);
+        if (!from || !to || to < from) return null;
+        let count = 0;
+        let cursor = from;
+        while (cursor <= to) {
+          if (isWorkday(cursor)) count += 1;
+          cursor = addCalendarDays(cursor, 1);
+        }
+        return count;
+      }
+
+      function derivedActualEffortDays(taskIndex) {
+        const task = tasks[taskIndex];
+        if (!task?.actualFinish) return null;
+        if (taskIndex === 0) {
+          return countWorkdaysInclusive(startDate, task.actualFinish);
+        }
+        const prev = tasks[taskIndex - 1];
+        if (!prev?.actualFinish) return null;
+        const resume = nextWorkdayOnOrAfter(
+          addCalendarDays(parseISODate(prev.actualFinish), 1),
+        );
+        return countWorkdaysInclusive(formatISODate(resume), task.actualFinish);
+      }
+
+      function formatEffortDisplay(businessDays) {
+        if (businessDays == null || !Number.isFinite(businessDays)) return "—";
+        if (estimateUnit === "h") {
+          return `${formatDayCount(businessDays * HOURS_PER_DAY)}h`;
+        }
+        if (estimateUnit === "w") {
+          return `${formatDayCount(businessDays / DAYS_PER_WEEK)}w`;
+        }
+        return `${formatDayCount(businessDays)}d`;
+      }
+
+      function refreshActualEffortDisplays(fromIndex) {
+        const end = Math.min(tasks.length - 1, fromIndex + 1);
+        for (let i = Math.max(0, fromIndex); i <= end; i++) {
+          const li = taskListEl.querySelector(`[data-task-id="${tasks[i].id}"]`);
+          if (!li) continue;
+          const effortEl = li.querySelector("[data-actual-effort]");
+          if (effortEl) {
+            effortEl.textContent = formatEffortDisplay(derivedActualEffortDays(i));
+          }
+          li.classList.toggle("bg-slate-50/80", Boolean(tasks[i].actualFinish));
+        }
+      }
+
+      function setActualFinish(id, value) {
+        const task = tasks.find((t) => t.id === id);
+        if (!task) return;
+        const next = value && parseISODate(value) ? value : null;
+        if (task.actualFinish === next) return;
+        task.actualFinish = next;
+        const index = taskIndex(id);
+        const finishInput = taskListEl.querySelector(
+          `[data-task-id="${id}"] [data-actual-finish]`,
+        );
+        if (finishInput && finishInput.value !== (next || "")) {
+          finishInput.value = next || "";
+        }
+        if (index >= 0) refreshActualEffortDisplays(index);
+        writeHash();
+        void ensureTaskHoursForRevision();
+        renderWorkflowRail();
+      }
+
+      function finishedTaskCount() {
+        return tasks.filter((task) => task.actualFinish).length;
+      }
+
+      function trackableTaskCount() {
+        return tasks.filter(
+          (task) => task.name.trim() || task.mode != null || task.p90 != null,
+        ).length;
+      }
+
+      function contiguousFinishedPrefix(readyTasks) {
+        let count = 0;
+        for (const task of readyTasks) {
+          if (!task.actualFinish) break;
+          count += 1;
+        }
+        return count;
+      }
+
+      function elapsedFromStart(iso) {
+        const origin = parseISODate(startDate);
+        const date = parseISODate(iso);
+        if (!origin || !date) return null;
+        return Math.max(0, calendarDaysBetween(origin, date));
+      }
+
+      function trackingScheduleState(readyTasks) {
+        if (!lockedBaseline || !Array.isArray(readyTasks) || readyTasks.length === 0) {
+          return null;
+        }
+        const finished = contiguousFinishedPrefix(readyTasks);
+        if (finished <= 0) return null;
+        const lastDone = readyTasks[finished - 1];
+        const actualChainDays = countWorkdaysInclusive(startDate, lastDone.actualFinish);
+        if (actualChainDays == null) return null;
+        let remainingBest = 0;
+        for (let i = finished; i < readyTasks.length; i++) {
+          remainingBest += estimateToBusinessDays(readyTasks[i].mode);
+        }
+        const chainEndNow = actualChainDays + remainingBest;
+        const chainEnd0 = lockedBaseline.chainDays;
+        const commit0 = lockedBaseline.commitDays;
+        const buffer0 = lockedBaseline.bufferDays;
+        const workCompletePct =
+          chainEnd0 > 0
+            ? Math.round(
+                (100 *
+                  readyTasks
+                    .slice(0, finished)
+                    .reduce((sum, task) => sum + estimateToBusinessDays(task.mode), 0)) /
+                  chainEnd0,
+              )
+            : 0;
+        const bufferConsumedPct =
+          buffer0 > 0
+            ? Math.round((100 * (chainEndNow - chainEnd0)) / buffer0)
+            : chainEndNow > chainEnd0
+              ? 100
+              : 0;
+        return {
+          finished,
+          actualChainDays,
+          remainingBest,
+          chainEndNow,
+          chainEnd0,
+          commit0,
+          buffer0,
+          workCompletePct,
+          bufferConsumedPct,
+          resumeISO: formatISODate(
+            nextWorkdayOnOrAfter(addCalendarDays(parseISODate(lastDone.actualFinish), 1)),
+          ),
+        };
+      }
+
+      function originalToggleClass(pressed, withInlineFlex = false) {
+        const layout = withInlineFlex ? "inline-flex items-center gap-1.5 " : "";
+        return pressed
+          ? `${layout}rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900`
+          : `${layout}rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900`;
+      }
+
+      function renderOriginalToggle() {
+        const show = lockedBaseline != null && resultsFresh && lastResult != null;
+        if (graphBaselineToggleEl) {
+          graphBaselineToggleEl.classList.toggle("hidden", !show);
+          if (show) {
+            graphBaselineToggleEl.setAttribute("aria-pressed", String(showOriginal));
+            graphBaselineToggleEl.className = originalToggleClass(showOriginal, true);
+          }
+        }
+        if (trackingOriginalToggleEl && show) {
+          trackingOriginalToggleEl.setAttribute("aria-pressed", String(showOriginal));
+          trackingOriginalToggleEl.className = originalToggleClass(showOriginal);
+        }
+      }
+
+      function trackingToggleClass(pressed) {
+        return originalToggleClass(pressed);
+      }
+
+      function renderTrackingDetailToggles(trackingActive) {
+        if (!trackingDetailTogglesEl) return;
+        trackingDetailTogglesEl.classList.toggle("hidden", !trackingActive);
+        trackingDetailTogglesEl.classList.toggle("inline-flex", trackingActive);
+        if (!trackingActive) return;
+        renderOriginalToggle();
+        if (trackingStartSlipToggleEl) {
+          trackingStartSlipToggleEl.setAttribute(
+            "aria-pressed",
+            String(showTrackingStartSlip),
+          );
+          trackingStartSlipToggleEl.className = trackingToggleClass(
+            showTrackingStartSlip,
+          );
+        }
+        if (trackingPlanPointsToggleEl) {
+          trackingPlanPointsToggleEl.setAttribute(
+            "aria-pressed",
+            String(showTrackingPlanPoints),
+          );
+          trackingPlanPointsToggleEl.className = trackingToggleClass(
+            showTrackingPlanPoints,
+          );
+        }
       }
 
       function taskIndex(id) {
@@ -1609,6 +1898,7 @@
       }
 
       function addTask(afterId = null) {
+        if (lockedBaseline != null) return;
         const task = createTask();
         const index = afterId == null ? tasks.length - 1 : taskIndex(afterId);
         tasks.splice(index + 1, 0, task);
@@ -1616,6 +1906,7 @@
       }
 
       function deleteTask(id) {
+        if (lockedBaseline != null) return;
         const index = taskIndex(id);
         if (index === -1) return;
 
@@ -1746,6 +2037,7 @@
       }
 
       function setBound(id, which, raw, options = {}) {
+        if (lockedBaseline != null) return;
         const task = tasks.find((t) => t.id === id);
         if (!task) return;
         const value = coerceEstimateValue(raw);
@@ -1760,6 +2052,7 @@
       }
 
       function setBounds(id, days) {
+        if (lockedBaseline != null) return;
         const task = tasks.find((t) => t.id === id);
         if (!task) return;
         const series = estimateDays();
@@ -2089,6 +2382,91 @@
         };
       }
 
+      function summarizeSamplesFromResume(hoursSamples, resumeISO, xMax) {
+        const origin = parseISODate(startDate) ?? parseISODate(todayISO());
+        const effortDays = hoursSamples.map(hoursToDays);
+        const elapsed = effortDays.map((days) => {
+          const finish = dateForWorkingDays(resumeISO, days);
+          return Math.max(0, calendarDaysBetween(origin, finish));
+        });
+        const sortedEffort = [...effortDays].sort((a, b) => a - b);
+        const { counts } = binElapsedDays(elapsed, xMax);
+        return {
+          median: percentile(sortedEffort, 0.5),
+          p70: percentile(sortedEffort, 0.7),
+          p90: percentile(sortedEffort, 0.9),
+          counts,
+        };
+      }
+
+      function displayByTask() {
+        if (!lastResult) return [];
+        return lastResult.revisedByTask || lastResult.byTask;
+      }
+
+      function refreshForecastCharts() {
+        if (!lastResult) return;
+        const byTask = displayByTask();
+        drawSchedule(lastResult.ready, byTask[byTask.length - 1], lastResult.xMax, byTask);
+        drawWaterfall(byTask, lastResult.ready, lastResult.xMax, lastResult.runs);
+      }
+
+      function revisePredictionsFromActuals() {
+        if (!lastResult?.taskHours || !Array.isArray(lastResult.taskHours)) {
+          if (lastResult) lastResult.revisedByTask = null;
+          return false;
+        }
+        const ready = lastResult.ready;
+        const taskHours = lastResult.taskHours;
+        if (taskHours.length !== ready.length) {
+          lastResult.revisedByTask = null;
+          refreshForecastCharts();
+          return false;
+        }
+        const finished = contiguousFinishedPrefix(ready);
+        if (finished <= 0 || finished >= ready.length) {
+          lastResult.revisedByTask = null;
+          refreshForecastCharts();
+          return false;
+        }
+        const doneISO = ready[finished - 1].actualFinish;
+        const resumeISO = formatISODate(
+          nextWorkdayOnOrAfter(addCalendarDays(parseISODate(doneISO), 1)),
+        );
+        const runCount = taskHours[0].length;
+        const revised = lastResult.byTask.map((entry) => entry);
+        for (let k = finished; k < ready.length; k++) {
+          const hoursSamples = new Array(runCount);
+          for (let r = 0; r < runCount; r++) {
+            let sum = 0;
+            for (let j = finished; j <= k; j++) sum += taskHours[j][r];
+            hoursSamples[r] = sum;
+          }
+          revised[k] = summarizeSamplesFromResume(hoursSamples, resumeISO, lastResult.xMax);
+        }
+        lastResult.revisedByTask = revised;
+        refreshForecastCharts();
+        return true;
+      }
+
+      async function ensureTaskHoursForRevision() {
+        if (!lastResult) return false;
+        if (lastResult.taskHours) {
+          revisePredictionsFromActuals();
+          return true;
+        }
+        if (simulating) return false;
+        const ready = lastResult.ready;
+        if (!ready?.length) return false;
+        const token = simToken;
+        const result = await simulateRuns(ready, token);
+        if (token !== simToken || !result?.taskHours?.length) return false;
+        if (!lastResult || lastResult.ready !== ready) return false;
+        lastResult.taskHours = result.taskHours;
+        revisePredictionsFromActuals();
+        return true;
+      }
+
       function simulationCacheKey(readyTasks, runCount = runs) {
         const activeKnown = knownDates
           .map((item) => knownSpan(item))
@@ -2189,10 +2567,13 @@
         const fits = readyTasks.map((task) =>
           fitLogNormal(estimateToHours(task.mode), estimateToHours(task.p90)),
         );
-        if (fits.some((fit) => !fit)) return { totals: [], finishByTask: [] };
+        if (fits.some((fit) => !fit)) {
+          return { totals: [], finishByTask: [], taskHours: [] };
+        }
         const runCount = runs;
         const taskCount = fits.length;
         const finishByTask = fits.map(() => new Array(runCount));
+        const taskHours = fits.map(() => new Array(runCount));
         const totals = new Array(runCount);
         const checkStep = 250;
         const frameBudgetMs = 12;
@@ -2204,7 +2585,9 @@
         for (let i = 0; i < runCount; i++) {
           let sum = 0;
           for (let t = 0; t < taskCount; t++) {
-            sum += sampleLogNormal(fits[t].mu, fits[t].sigma);
+            const hours = sampleLogNormal(fits[t].mu, fits[t].sigma);
+            taskHours[t][i] = hours;
+            sum += hours;
             finishByTask[t][i] = sum;
           }
           totals[i] = sum;
@@ -2221,7 +2604,7 @@
           }
         }
         if (token !== simToken) return null;
-        return { totals, finishByTask };
+        return { totals, finishByTask, taskHours };
       }
 
       function formatDayCount(value) {
@@ -2299,11 +2682,21 @@
         if (simActionsEl.parentElement !== home) home.append(simActionsEl);
         simActionsEl.className = inHeader
           ? "flex flex-row-reverse flex-wrap items-center gap-4"
-          : "flex flex-col items-center gap-4";
+          : "flex flex-col items-center gap-5";
         forecastEmptyEl.classList.toggle("hidden", inHeader);
+        if (forecastBarEl) {
+          forecastBarEl.className = inHeader
+            ? "scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8"
+            : "mx-auto w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8";
+        }
+        if (forecastHeaderEl) {
+          forecastHeaderEl.className = inHeader
+            ? "flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+            : "flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3";
+        }
         resimulateBtn.className = inHeader
           ? "inline-flex items-center gap-2 rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
-          : "inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300";
+          : "inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300";
       }
 
       function computeWorkflowSteps() {
@@ -2388,9 +2781,15 @@
         let trackSub = "Lock plan first";
         let trackTitle = "Lock a plan before tracking actual dates";
         if (isLocked) {
-          trackStatus = "current";
-          trackSub = `0 / ${ready.length} done`;
-          trackTitle = "Jump to tracking";
+          const doneCount = finishedTaskCount();
+          const totalCount = trackableTaskCount();
+          trackSub = `${doneCount} / ${totalCount} done`;
+          trackTitle = "Jump to task actuals";
+          if (totalCount > 0 && doneCount >= totalCount) {
+            trackStatus = "done";
+          } else {
+            trackStatus = "current";
+          }
         }
 
         return [
@@ -2817,8 +3216,10 @@
         lockedBaseline = snapshot;
         simSeed = snapshot.seed;
         writeHash();
+        render({ preserveOutput: true });
         renderLockPlanSection();
         renderWorkflowRail();
+        if (finishedTaskCount() > 0) void ensureTaskHoursForRevision();
         jumpToWorkflowStep({
           id: "lock",
           disabled: false,
@@ -2828,7 +3229,10 @@
 
       function unlockPlan() {
         lockedBaseline = null;
+        if (lastResult) lastResult.revisedByTask = null;
         writeHash();
+        render({ preserveOutput: true });
+        refreshForecastCharts();
         renderLockPlanSection();
         renderWorkflowRail();
       }
@@ -2844,8 +3248,9 @@
 
       function refreshWaterfall({ focusSelection = false } = {}) {
         if (!lastResult) return;
+        const byTask = displayByTask();
         drawWaterfall(
-          lastResult.byTask,
+          byTask,
           lastResult.ready,
           lastResult.xMax,
           lastResult.runs,
@@ -2860,11 +3265,12 @@
 
       function refreshSchedule({ focusSelection = false } = {}) {
         if (!lastResult) return;
+        const byTask = displayByTask();
         drawSchedule(
           lastResult.ready,
-          lastResult.overall,
+          byTask[byTask.length - 1] || lastResult.overall,
           lastResult.xMax,
-          lastResult.byTask,
+          byTask,
         );
         if (!focusSelection || lastScheduleToggleId == null) return;
         const selector =
@@ -3094,6 +3500,9 @@
           totalRuns = 1,
           isFinal = false,
           labelWrap = null,
+          ghostCounts = null,
+          actualMarker = null,
+          baselineMilestones = null,
         },
       ) {
         const scales = dayDateScales(0, xMax);
@@ -3104,7 +3513,14 @@
           scales.x.beforeFit = unlockAxisHeight;
           scales.xDate.beforeFit = unlockAxisHeight;
         }
-        const yPeak = counts.reduce((m, c) => (c > m ? c : m), 1);
+        const ghostPeak = Array.isArray(ghostCounts)
+          ? ghostCounts.reduce((m, c) => (c > m ? c : m), 0)
+          : 0;
+        const yPeak = Math.max(
+          counts.reduce((m, c) => (c > m ? c : m), 1),
+          ghostPeak,
+          1,
+        );
         const yMaxScale = yPeak * 1.06;
         const cumCounts = new Array(counts.length);
         let running = 0;
@@ -3115,6 +3531,7 @@
         const safeTotalRuns = Math.max(totalRuns || 0, running, 1);
 
         let placed = [];
+        let actualTagLeader = null;
         const annotations = {};
         if (!showAxes) {
           annotations.baseline = {
@@ -3179,6 +3596,111 @@
               };
             }
           }
+          if (
+            showOriginal &&
+            Array.isArray(baselineMilestones) &&
+            baselineMilestones.length > 0
+          ) {
+            for (const pt of baselineMilestones) {
+              annotations[`wfBaseLine_${pt.key}`] = {
+                type: "line",
+                clip: false,
+                xMin: pt.x,
+                xMax: pt.x,
+                yMin: 0,
+                yMax: yMaxScale,
+                borderColor: "rgb(148 163 184 / 0.85)",
+                borderWidth: 1.5,
+                borderDash: [4, 3],
+                z: 6,
+              };
+              // Naming lives on the header Original toggle. Only keep a compact
+              // top-of-line delta callout when the revised plan shifted.
+              if (pt.deltaLabel) {
+                annotations[`wfBaseLabel_${pt.key}`] = {
+                  type: "label",
+                  clip: false,
+                  xValue: pt.x,
+                  yValue: yMaxScale,
+                  yAdjust: -6,
+                  content: pt.deltaLabel,
+                  color: "rgb(100 116 139)",
+                  backgroundColor: "rgb(255 255 255 / 0.92)",
+                  borderColor: "rgb(203 213 225)",
+                  borderWidth: 1,
+                  borderRadius: 3,
+                  font: { size: 9, weight: "500" },
+                  padding: { x: 3, y: 1 },
+                  z: 7,
+                };
+              }
+            }
+          }
+          if (actualMarker && Number.isFinite(actualMarker.x)) {
+            annotations.actualDot = {
+              type: "point",
+              clip: false,
+              xValue: actualMarker.x,
+              yValue: 0,
+              radius: 5,
+              backgroundColor: "rgb(37 99 235)",
+              borderColor: "#ffffff",
+              borderWidth: 1.5,
+              z: 16,
+            };
+            // Compact 45° tag from the baseline into the existing plot band —
+            // do not request extra topPad (previously +56 for a 34px leader).
+            const actualLeaderPx = 12;
+            const rawWrapWidth =
+              canvas.parentElement?.clientWidth ||
+              Math.max(0, (waterfallRowsEl.clientWidth || 0) - CHART_GUTTER) ||
+              640;
+            const rowPlotWidthPx = Math.max(
+              120,
+              rawWrapWidth - CHART_EDGE_PAD * 2,
+            );
+            const xPx =
+              xMax > 0 ? (actualMarker.x / xMax) * rowPlotWidthPx : 0;
+            const boxW = measureAnnotationLabelWidth(actualMarker.label, 4);
+            const needRight = actualLeaderPx + boxW + 8;
+            const leaderDir = rowPlotWidthPx - xPx >= needRight ? 1 : -1;
+            const actualLift = 2;
+            const tag = diagonalTagLabelAdjust(
+              actualLeaderPx,
+              actualMarker.label,
+              leaderDir,
+              4,
+              actualLift,
+            );
+            annotations.actualLabel = {
+              type: "label",
+              clip: false,
+              xValue: actualMarker.x,
+              yValue: 0,
+              xAdjust: tag.xAdjust,
+              yAdjust: tag.yAdjust,
+              content: actualMarker.label,
+              color: "rgb(29 78 216)",
+              backgroundColor: "rgb(239 246 255 / 0.96)",
+              borderColor: "rgb(96 165 250)",
+              borderWidth: 1,
+              borderRadius: 4,
+              font: { size: 10, weight: "600" },
+              padding: { x: 4, y: 1.5 },
+              z: 17,
+              callout: { display: false },
+            };
+            actualTagLeader = {
+              anchorX: actualMarker.x,
+              anchorYValue: 0,
+              anchorLift: actualLift,
+              xAdjust: tag.xAdjust,
+              yAdjust: tag.yAdjust,
+              leaderPx: actualLeaderPx,
+              color: "rgb(37 99 235)",
+              label: actualMarker.label,
+            };
+          }
         }
 
         let topPad;
@@ -3211,21 +3733,50 @@
 
         const datasets = showAxes
           ? [dummyAxisLine(axis === "date" ? "xDate" : "x", xMax)]
-          : [
-              {
-                xAxisID: "x",
-                label: name,
-                data: labels.map((day, i) => ({ x: day, y: counts[i] })),
-                backgroundColor: "rgb(15 23 42 / 0.75)",
-                hoverBackgroundColor: "rgb(15 23 42 / 0.9)",
-                borderRadius: 2,
-                barPercentage: 1,
-                categoryPercentage: 1,
-              },
-            ];
+          : [];
+        if (!showAxes) {
+          if (
+            showOriginal &&
+            Array.isArray(ghostCounts) &&
+            ghostCounts.length === labels.length
+          ) {
+            datasets.push({
+              xAxisID: "x",
+              label: `${name} · baseline`,
+              data: labels.map((day, i) => ({ x: day, y: ghostCounts[i] })),
+              backgroundColor: "rgb(148 163 184 / 0.28)",
+              hoverBackgroundColor: "rgb(148 163 184 / 0.4)",
+              borderRadius: 2,
+              barPercentage: 1,
+              categoryPercentage: 1,
+              order: 2,
+            });
+          }
+          datasets.push({
+            xAxisID: "x",
+            label: name,
+            data: labels.map((day, i) => ({ x: day, y: counts[i] })),
+            backgroundColor: "rgb(15 23 42 / 0.75)",
+            hoverBackgroundColor: "rgb(15 23 42 / 0.9)",
+            borderRadius: 2,
+            barPercentage: 1,
+            categoryPercentage: 1,
+            order: 1,
+          });
+        }
         waterfallCharts.push(
           new Chart(canvas, {
             type: showAxes ? "line" : "bar",
+            plugins: actualTagLeader
+              ? [
+                  {
+                    id: "actualTagLeader",
+                    afterDatasetsDraw(chart) {
+                      drawDiagonalTagLeader(chart, actualTagLeader);
+                    },
+                  },
+                ]
+              : [],
             data: { datasets },
             options: {
               responsive: true,
@@ -3368,10 +3919,15 @@
         });
 
         const visibleMilestoneKeys = visibleWaterfallMilestoneKeys();
+        const baselineByTask = lastResult?.byTask || byTask;
+        const tracking = trackingScheduleState(readyTasks);
+        const finishedPrefix = tracking?.finished ?? 0;
+        const hasRevision = Boolean(lastResult?.revisedByTask);
         let bestCum = 0;
         let worstCum = 0;
         byTask.forEach((entry, index) => {
           const task = readyTasks[index];
+          const baselineEntry = baselineByTask[index] || entry;
           bestCum += estimateToBusinessDays(task.mode);
           worstCum += estimateToBusinessDays(task.p90);
           const counts = entry.counts;
@@ -3380,22 +3936,54 @@
           const isFinal = index === byTask.length - 1;
           const rowTitle =
             byTask.length > 1 && isFinal ? `${name} (Total)` : name;
+          const isCompleted = Boolean(task.actualFinish) && index < finishedPrefix;
+          const isRemainingRevised = hasRevision && index >= finishedPrefix;
 
+          let revisedBestCum = bestCum;
+          let revisedWorstCum = worstCum;
+          if (isRemainingRevised && tracking) {
+            revisedBestCum = tracking.actualChainDays;
+            revisedWorstCum = tracking.actualChainDays;
+            for (let j = tracking.finished; j <= index; j++) {
+              revisedBestCum += estimateToBusinessDays(readyTasks[j].mode);
+              revisedWorstCum += estimateToBusinessDays(readyTasks[j].p90);
+            }
+          }
           const sliceDays = {
-            best: bestCum,
+            best: revisedBestCum,
             median: entry.median,
             p70: entry.p70,
             p90: entry.p90,
-            worst: worstCum,
+            worst: revisedWorstCum,
+          };
+          const resumeISO = isRemainingRevised ? tracking?.resumeISO : null;
+          const milestoneX = (key, workDays) => {
+            if (
+              resumeISO &&
+              (key === "median" || key === "p70" || key === "p90")
+            ) {
+              const finish = dateForWorkingDays(resumeISO, workDays);
+              return Math.max(0, calendarDaysBetween(parseISODate(startDate), finish));
+            }
+            return scheduleBoundary(workDays);
+          };
+          const milestoneDate = (key, workDays) => {
+            if (
+              resumeISO &&
+              (key === "median" || key === "p70" || key === "p90")
+            ) {
+              return formatAxisDate(dateForWorkingDays(resumeISO, workDays));
+            }
+            return formatScheduleMilestoneValue(workDays);
           };
           const milestones = WATERFALL_MILESTONES.map((meta) => {
             const workDays = sliceDays[meta.key];
-            const dateStr = formatScheduleMilestoneValue(workDays);
+            const dateStr = milestoneDate(meta.key, workDays);
             return {
               key: meta.key,
               color: meta.color,
               dashed: meta.dashed,
-              x: scheduleBoundary(workDays),
+              x: milestoneX(meta.key, workDays),
               workDays,
               shortLabel: meta.label,
               fullLabel: `${meta.label} · ${dateStr}`,
@@ -3406,6 +3994,67 @@
           const visibleMilestones = milestones.filter((m) =>
             visibleMilestoneKeys.has(m.key),
           );
+
+          let baselineMilestones = null;
+          if (
+            showOriginal &&
+            lockedBaseline &&
+            (isRemainingRevised || isCompleted)
+          ) {
+            const planKey = activeBufferMilestoneKey(lockedBaseline.target);
+            if (planKey) {
+              const origDays = isFinal
+                ? lockedBaseline.commitDays
+                : planKey === "p70"
+                  ? baselineEntry.p70
+                  : planKey === "p90"
+                    ? baselineEntry.p90
+                    : planKey === "worst"
+                      ? worstCum
+                      : bestCum;
+              const origX = scheduleBoundary(origDays);
+              const revisedX = byKey[planKey]?.x;
+              let deltaLabel = "";
+              if (
+                isRemainingRevised &&
+                revisedX != null &&
+                Number.isFinite(origX) &&
+                Number.isFinite(revisedX)
+              ) {
+                const delta = Math.round((revisedX - origX) * 10) / 10;
+                if (Math.abs(delta) >= 0.05) {
+                  deltaLabel = `${delta > 0 ? "+" : ""}${formatDayCount(delta)}d`;
+                }
+              }
+              baselineMilestones = [
+                {
+                  key: "origPlan",
+                  x: origX,
+                  label: `Orig ${lockedBaseline.targetLabel}`,
+                  deltaLabel,
+                },
+              ];
+            }
+          }
+
+          let actualMarker = null;
+          if (task.actualFinish) {
+            const x = elapsedFromStart(task.actualFinish);
+            if (x != null) {
+              actualMarker = {
+                x,
+                label: `Actual · ${formatAxisDate(parseISODate(task.actualFinish))}`,
+              };
+            }
+          }
+
+          const ghostCounts =
+            showOriginal &&
+            isRemainingRevised &&
+            Array.isArray(baselineEntry.counts) &&
+            baselineEntry.counts.length === counts.length
+              ? baselineEntry.counts
+              : null;
 
           const showMilestones = isWaterfallRowSelected(task.id, isFinal);
           const rowHeightClass = isFinal
@@ -3446,6 +4095,13 @@
             : "truncate text-xs font-medium text-slate-600";
           nameEl.textContent = name;
           titleLabel.append(box, nameEl);
+          if (isCompleted) {
+            const doneBadge = document.createElement("span");
+            doneBadge.className =
+              "shrink-0 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700";
+            doneBadge.textContent = "Done";
+            titleLabel.append(doneBadge);
+          }
           if (isFinal) {
             const badge = document.createElement("span");
             badge.className =
@@ -3485,6 +4141,9 @@
               totalRuns: simRuns,
               isFinal,
               labelWrap,
+              ghostCounts,
+              actualMarker,
+              baselineMilestones,
             },
           });
         });
@@ -3500,6 +4159,7 @@
         for (const item of pendingCharts) {
           addWaterfallChart(item.canvas, item.config);
         }
+        renderOriginalToggle();
       }
 
       function clearScheduleCharts() {
@@ -3512,6 +4172,198 @@
         if (businessDays <= 0) return 0;
         // Same elapsed mapping as histogram markers — no +1, or bars sit one day past the lines.
         return workingDaysToCalendarElapsed(startDate, businessDays);
+      }
+
+      function taskPlanToBusinessDays(task) {
+        if (bufferTarget == null || task.mode == null || task.p90 == null) return null;
+        if (bufferTarget === "worst") return estimateToBusinessDays(task.p90);
+        const fit = fitLogNormal(estimateToHours(task.mode), estimateToHours(task.p90));
+        if (!fit) return null;
+        if (fit.sigma === 0) return hoursToDays(Math.exp(fit.mu));
+        const z = BUFFER_Z[bufferTarget] ?? HIGH_Z[90];
+        return hoursToDays(Math.exp(fit.mu + z * fit.sigma));
+      }
+
+      function formatSignedDaysLabel(days, suffix = "d") {
+        const rounded = roundDayValue(days);
+        if (Math.abs(rounded) < 0.05) return "on plan";
+        const late = rounded > 0;
+        return `${late ? "+" : "−"}${formatDayCount(Math.abs(rounded))}${suffix}`;
+      }
+
+      function storyColorForDays(days) {
+        const rounded = roundDayValue(days);
+        if (rounded > 0.049) return "rgb(185 28 28)";
+        if (rounded < -0.049) return "rgb(5 150 105)";
+        return "rgb(100 116 139)";
+      }
+
+      // Standard normal CDF via Abramowitz & Stegun 7.1.26 erf approximation.
+      function normalCdf(z) {
+        if (!Number.isFinite(z)) return z > 0 ? 1 : 0;
+        const t = 1 / (1 + 0.2316419 * Math.abs(z));
+        const d = 0.3989422804014327; // 1/sqrt(2π)
+        const poly =
+          t *
+          (0.319381530 +
+            t *
+              (-0.356563782 +
+                t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+        const cdf = 1 - d * Math.exp((-z * z) / 2) * poly;
+        return z >= 0 ? cdf : 1 - cdf;
+      }
+
+      // Percentile (0–100) of actual business days within the task's fitted lognormal.
+      function actualDurationPercentile(task, actualDays) {
+        if (
+          !task ||
+          !(actualDays > 0) ||
+          task.mode == null ||
+          task.p90 == null
+        ) {
+          return null;
+        }
+        const fit = fitLogNormal(
+          estimateToHours(task.mode),
+          estimateToHours(task.p90),
+        );
+        if (!fit) return null;
+        const actualHours = actualDays * HOURS_PER_DAY;
+        if (!(actualHours > 0)) return null;
+        if (fit.sigma === 0) {
+          const point = Math.exp(fit.mu);
+          if (Math.abs(actualHours - point) / point < 0.02) return 50;
+          return actualHours < point ? 1 : 99;
+        }
+        const z = (Math.log(actualHours) - fit.mu) / fit.sigma;
+        return Math.max(0, Math.min(100, normalCdf(z) * 100));
+      }
+
+      function formatEstimatePercentileLabel(pct) {
+        if (pct == null || !Number.isFinite(pct)) return null;
+        if (pct <= 1) return "<P1";
+        if (pct >= 99) return "P99+";
+        return `P${Math.round(pct)}`;
+      }
+
+      function storyColorForPercentile(pct) {
+        if (pct == null || !Number.isFinite(pct)) return "rgb(100 116 139)";
+        if (pct < 40) return "rgb(5 150 105)";
+        if (pct <= 70) return "rgb(100 116 139)";
+        if (pct <= 85) return "rgb(217 119 6)";
+        return "rgb(185 28 28)";
+      }
+
+      // Primary: where actual duration sits in the estimate distribution.
+      // Secondary: signed days vs shifted Σ Best duration (not calendar finish).
+      function durationStoryCallout(task, actualDays, effortDeltaDays) {
+        const daysLabel = formatSignedDaysLabel(effortDeltaDays, "d");
+        const pct = actualDurationPercentile(task, actualDays);
+        const pctLabel = formatEstimatePercentileLabel(pct);
+        if (!pctLabel) {
+          return {
+            label: daysLabel,
+            color: storyColorForDays(effortDeltaDays),
+          };
+        }
+        return {
+          // Single-line: percentile primary, signed duration days secondary.
+          label: `${pctLabel} · ${daysLabel}`,
+          color: storyColorForPercentile(pct),
+        };
+      }
+
+      // Measure label text for tag-leader geometry (font matches annotation labels).
+      function measureAnnotationLabelWidth(text, padX = 6) {
+        const canvas =
+          measureAnnotationLabelWidth._c ||
+          (measureAnnotationLabelWidth._c = document.createElement("canvas"));
+        const ctx = canvas.getContext("2d");
+        ctx.font = "600 10px ui-sans-serif, system-ui, sans-serif";
+        return ctx.measureText(String(text ?? "")).width + padX * 2;
+      }
+
+      // True 45° tag leader: diagonal from the anchor to the label's near edge.
+      // Label sits to the side of the endpoint — no horizontal shelf/underline.
+      function drawDiagonalTagLeader(chart, cfg) {
+        if (!cfg || !Number.isFinite(cfg.anchorX)) return;
+        const xScale = chart.scales?.x;
+        if (!xScale) return;
+        const ax = xScale.getPixelForValue(cfg.anchorX);
+        let ay;
+        if (Number.isFinite(cfg.anchorYValue) && chart.scales?.y) {
+          ay = chart.scales.y.getPixelForValue(cfg.anchorYValue);
+        } else {
+          ay = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+        }
+        const lift = cfg.anchorLift || 3;
+        const leaderPx = Math.abs(cfg.leaderPx || 28);
+        const dir = (cfg.xAdjust || 0) >= 0 ? 1 : -1;
+        const startY = ay - lift;
+        const endX = ax + dir * leaderPx;
+        const endY = startY - leaderPx;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = cfg.color || "rgb(100 116 139)";
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ax, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pixel offsets so the label's near corner sits at the 45° leader tip
+      // (not the box center — that hung the pill down onto the bar / date pill).
+      function diagonalTagLabelAdjust(
+        leaderPx,
+        labelText,
+        dir = 1,
+        padX = 6,
+        anchorLift = 0,
+        padY = 1.5,
+      ) {
+        const boxW = measureAnnotationLabelWidth(labelText, padX);
+        const boxH = 10 + padY * 2;
+        const gap = 2;
+        return {
+          xAdjust: dir * (leaderPx + boxW / 2 + gap),
+          yAdjust: -(anchorLift + leaderPx + boxH / 2 + gap),
+          leaderPx,
+          boxW,
+          boxH,
+        };
+      }
+
+      // Keep 45° tag + pill on-canvas. Prefer a short leader when it still looks
+      // like a tag; otherwise add only the minimal top pad. clip:false cannot
+      // paint past the canvas edge (that is what made longer leaders vanish).
+      function fitDiagonalTagToBand({
+        preferredLeaderPx,
+        minLeaderPx = 6,
+        padY = 1.5,
+        anchorLift = 0,
+        availableAboveCenter,
+      }) {
+        const boxH = 10 + padY * 2;
+        const gap = 2;
+        const roomFor = (leader) => anchorLift + Math.max(0, leader) + gap + boxH;
+        const avail = Math.max(0, availableAboveCenter);
+        const preferred = Math.max(minLeaderPx, preferredLeaderPx);
+        if (roomFor(preferred) <= avail) {
+          return { leaderPx: preferred, extraTop: 0, boxH };
+        }
+        const maxLeader = Math.floor(avail - anchorLift - gap - boxH);
+        // Shorten only while the leader stays useful; else pad for preferred.
+        if (maxLeader >= Math.max(minLeaderPx, Math.floor(preferred * 0.75))) {
+          return { leaderPx: maxLeader, extraTop: 0, boxH };
+        }
+        return {
+          leaderPx: preferred,
+          extraTop: Math.max(0, Math.ceil(roomFor(preferred) - avail)),
+          boxH,
+        };
       }
 
       function commitTargetDays(stats, worstDays) {
@@ -4177,6 +5029,10 @@
           points = null,
           pointsOnly = false,
           endPointLabel = null,
+          startDate = null,
+          connector = null,
+          originalPlan = null,
+          comparison = null,
         } = {},
       ) {
         const scales = dayDateScales(0, xMax);
@@ -4191,6 +5047,19 @@
           Array.isArray(bufferSegments) &&
           bufferSegments.length > 0;
         const hasPoints = Array.isArray(points) && points.length > 0;
+        const hasConnector =
+          connector &&
+          Number.isFinite(connector.x) &&
+          typeof connector.label === "string" &&
+          connector.label.length > 0;
+        const hasOriginalPlan =
+          originalPlan &&
+          Number.isFinite(originalPlan.from) &&
+          Number.isFinite(originalPlan.to) &&
+          originalPlan.to > originalPlan.from + 0.02;
+        const hasComparison =
+          comparison &&
+          (comparison.startSlip || comparison.duration || comparison.planPoint);
         let labelEl;
         if (isBuffer) {
           labelEl = document.createElement("div");
@@ -4206,13 +5075,16 @@
           labelEl.classList.add("self-end", "h-8");
         }
         const wrap = document.createElement("div");
-        wrap.className = hasPoints ? "" : "h-8";
+        const baseRowH = 32;
+        wrap.className =
+          hasPoints || hasConnector || hasComparison ? "" : "h-8";
         const canvas = document.createElement("canvas");
         wrap.append(canvas);
         scheduleRowsEl.append(labelEl, wrap);
 
         let topPad = 0;
         let rowPlotWidthPx = 0;
+        const tagLeaders = [];
         const annotations = {};
         const dotXs = hasPoints ? points.map((pt) => pt.x) : [];
         if (hasPoints) {
@@ -4223,7 +5095,7 @@
           rowPlotWidthPx = Math.max(120, rawWrapWidth - CHART_EDGE_PAD * 2);
           const { placed, maxTier } = placePointLabels(points, rowPlotWidthPx, xMax);
           topPad = 28 + maxTier * 20;
-          wrap.style.height = `${32 + topPad}px`;
+          wrap.style.height = `${baseRowH + topPad}px`;
           for (const pt of placed) {
             annotations[`ptDot_${pt.key}`] = {
               type: "point",
@@ -4264,6 +5136,341 @@
           }
         }
 
+        if (hasConnector) {
+          const connColor = connector.color || "rgb(185 28 28)";
+          const connToX = Number.isFinite(connector.toX) ? connector.toX : connector.x;
+          const span = Math.abs(connToX - connector.x);
+          if (span > 0.02) {
+            annotations.bufferConnectorSpan = {
+              type: "line",
+              clip: false,
+              xMin: Math.min(connector.x, connToX),
+              xMax: Math.max(connector.x, connToX),
+              yMin: name,
+              yMax: name,
+              borderColor: connColor,
+              borderWidth: 2,
+              borderDash: connector.dashed ? [4, 3] : undefined,
+              z: 14,
+            };
+          }
+          annotations.bufferConnectorTick = {
+            type: "line",
+            clip: false,
+            xMin: connector.x,
+            xMax: connector.x,
+            borderColor: connColor,
+            borderWidth: 2,
+            z: 15,
+          };
+          annotations.bufferConnectorDot = {
+            type: "point",
+            clip: false,
+            xValue: connector.x,
+            yValue: 0,
+            radius: 4,
+            backgroundColor: connColor,
+            borderColor: "#ffffff",
+            borderWidth: 1.5,
+            z: 16,
+          };
+          // Conception/burn date floats over the tick — pill only, no leader.
+          const connLabelPad = hasPoints ? 0 : 22;
+          topPad = Math.max(topPad, connLabelPad + 28);
+          wrap.style.height = `${baseRowH + topPad}px`;
+          annotations.bufferConnectorLabel = {
+            type: "label",
+            clip: false,
+            xValue: connector.x,
+            yValue: 0,
+            yAdjust: -28 - (hasPoints ? 8 : 0),
+            content: connector.label,
+            color: connColor,
+            backgroundColor: "rgb(255 255 255 / 0.96)",
+            borderColor: connColor,
+            borderWidth: 1,
+            borderRadius: 4,
+            font: { size: 10, weight: "500" },
+            padding: { x: 4, y: 1.5 },
+            z: 17,
+            callout: { display: false },
+          };
+        }
+
+        if (hasOriginalPlan) {
+          const planColor = originalPlan.color || "rgb(100 116 139)";
+          annotations.originalPlanSpan = {
+            type: "line",
+            clip: false,
+            xMin: originalPlan.from,
+            xMax: originalPlan.to,
+            yMin: name,
+            yMax: name,
+            borderColor: planColor,
+            borderWidth: 1.75,
+            borderDash: [5, 4],
+            z: 8,
+          };
+          // Short vertical end brackets on the original planned span.
+          annotations.originalPlanTickStart = {
+            type: "line",
+            clip: false,
+            xMin: originalPlan.from,
+            xMax: originalPlan.from,
+            yMin: -0.08,
+            yMax: 0.08,
+            borderColor: planColor,
+            borderWidth: 1.5,
+            z: 9,
+          };
+          annotations.originalPlanTickEnd = {
+            type: "line",
+            clip: false,
+            xMin: originalPlan.to,
+            xMax: originalPlan.to,
+            yMin: -0.08,
+            yMax: 0.08,
+            borderColor: planColor,
+            borderWidth: 1.5,
+            z: 9,
+          };
+        }
+
+        if (hasComparison) {
+          let needsPad = false;
+          const startSlip = comparison.startSlip;
+          // Informational chrome (slate) — never warm/danger story colors.
+          const slipColor = "rgb(100 116 139)";
+          if (
+            startSlip &&
+            Number.isFinite(startSlip.planStartX) &&
+            Number.isFinite(startSlip.actualStartX) &&
+            startSlip.label
+          ) {
+            const slipSpan = Math.abs(
+              startSlip.actualStartX - startSlip.planStartX,
+            );
+            if (slipSpan > 0.05) {
+              annotations.planStartSlip = {
+                type: "line",
+                clip: false,
+                xMin: Math.min(startSlip.planStartX, startSlip.actualStartX),
+                xMax: Math.max(startSlip.planStartX, startSlip.actualStartX),
+                yMin: name,
+                yMax: name,
+                borderColor: slipColor,
+                borderWidth: 2,
+                borderDash: [3, 3],
+                z: 11,
+              };
+            }
+            annotations.planStartDot = {
+              type: "point",
+              clip: false,
+              xValue: startSlip.planStartX,
+              yValue: 0,
+              radius: 3.5,
+              backgroundColor: "rgb(255 255 255)",
+              borderColor: slipColor,
+              borderWidth: 2,
+              z: 16,
+            };
+            annotations.actualStartDot = {
+              type: "point",
+              clip: false,
+              xValue: startSlip.actualStartX,
+              yValue: 0,
+              radius: 4,
+              backgroundColor: slipColor,
+              borderColor: "#ffffff",
+              borderWidth: 1.5,
+              z: 17,
+            };
+            // Overlay in existing row band — do not set needsPad / grow row height.
+            const slipLabelX =
+              slipSpan > 0.05
+                ? (startSlip.planStartX + startSlip.actualStartX) / 2
+                : startSlip.actualStartX;
+            annotations.startSlipLabel = {
+              type: "label",
+              clip: false,
+              xValue: slipLabelX,
+              yValue: 0,
+              yAdjust: -7,
+              content: startSlip.label,
+              color: slipColor,
+              backgroundColor: "rgb(255 255 255 / 0.96)",
+              borderColor: slipColor,
+              borderWidth: 1,
+              borderRadius: 4,
+              font: { size: 10, weight: "600" },
+              padding: { x: 4, y: 1.5 },
+              z: 21,
+              callout: { display: false },
+            };
+          }
+
+          const duration = comparison.duration;
+          if (
+            duration &&
+            Number.isFinite(duration.planEnd) &&
+            Number.isFinite(duration.actualEnd) &&
+            duration.label
+          ) {
+            const durColor = duration.color || "rgb(100 116 139)";
+            const planEnd = duration.planEnd;
+            const actualEnd = duration.actualEnd;
+            const deltaSpan = Math.abs(actualEnd - planEnd);
+            if (deltaSpan > 0.05) {
+              annotations.planActualDelta = {
+                type: "line",
+                clip: false,
+                xMin: Math.min(planEnd, actualEnd),
+                xMax: Math.max(planEnd, actualEnd),
+                yMin: name,
+                yMax: name,
+                borderColor: durColor,
+                borderWidth: 1.5,
+                borderDash: [3, 3],
+                z: 12,
+              };
+            }
+            // Subtle end marks for the comparison gap the label refers to.
+            annotations.planEndDot = {
+              type: "point",
+              clip: false,
+              xValue: planEnd,
+              yValue: 0,
+              radius: 2.75,
+              backgroundColor: "rgb(255 255 255)",
+              borderColor: "rgb(100 116 139)",
+              borderWidth: 1.5,
+              z: 18,
+            };
+            annotations.actualEndDot = {
+              type: "point",
+              clip: false,
+              xValue: actualEnd,
+              yValue: 0,
+              radius: 3,
+              backgroundColor: durColor,
+              borderColor: "#ffffff",
+              borderWidth: 1.25,
+              z: 19,
+            };
+            // 45° tag above the comparison gap. Fit into the row canvas:
+            // shorten leader before adding a small top pad (visibility > spacing).
+            const labelX = deltaSpan > 0.05 ? (planEnd + actualEnd) / 2 : actualEnd;
+            const elbowDir = actualEnd >= planEnd ? 1 : -1;
+            const durationLift = 2;
+            const durPadX = 7;
+            const durPadY = 2.5;
+            const preferredLeaderPx = 12;
+            const fit = fitDiagonalTagToBand({
+              preferredLeaderPx,
+              minLeaderPx: 6,
+              padY: durPadY,
+              anchorLift: durationLift,
+              availableAboveCenter: topPad + baseRowH / 2,
+            });
+            if (fit.extraTop > 0) topPad += fit.extraTop;
+            const leaderPx = fit.leaderPx;
+            const tag = diagonalTagLabelAdjust(
+              leaderPx,
+              duration.label,
+              elbowDir,
+              durPadX,
+              durationLift,
+              durPadY,
+            );
+            annotations.durationDeltaLabel = {
+              type: "label",
+              clip: false,
+              xValue: labelX,
+              yValue: 0,
+              xAdjust: tag.xAdjust,
+              yAdjust: tag.yAdjust,
+              content: duration.label,
+              color: durColor,
+              backgroundColor: "rgb(255 255 255 / 0.94)",
+              borderColor: durColor,
+              borderWidth: 1,
+              borderRadius: 3,
+              font: { size: 10, weight: "600" },
+              // Keep Pxx · ±Nd on one line (no array content / plenty of width).
+              padding: { x: durPadX, y: durPadY },
+              maxWidth: 240,
+              textAlign: "center",
+              z: 20,
+              callout: { display: false },
+            };
+            tagLeaders.push({
+              anchorX: labelX,
+              anchorLift: durationLift,
+              xAdjust: tag.xAdjust,
+              yAdjust: tag.yAdjust,
+              leaderPx,
+              color: durColor,
+              label: duration.label,
+            });
+          }
+
+          const planPoint = comparison.planPoint;
+          if (
+            planPoint &&
+            Number.isFinite(planPoint.x) &&
+            planPoint.label
+          ) {
+            const ptColor = planPoint.color || "rgb(220 38 38)";
+            annotations.taskPlanPoint = {
+              type: "point",
+              clip: false,
+              xValue: planPoint.x,
+              yValue: 0,
+              radius: 4.5,
+              backgroundColor: ptColor,
+              borderColor: "#ffffff",
+              borderWidth: 1.5,
+              z: 22,
+            };
+            annotations.taskPlanPointTick = {
+              type: "line",
+              clip: false,
+              xMin: planPoint.x,
+              xMax: planPoint.x,
+              borderColor: ptColor,
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              z: 13,
+            };
+            annotations.taskPlanPointLabel = {
+              type: "label",
+              clip: false,
+              xValue: planPoint.x,
+              yValue: 0,
+              yAdjust: -16,
+              content: planPoint.label,
+              color: ptColor,
+              backgroundColor: "rgb(255 255 255 / 0.96)",
+              borderColor: ptColor,
+              borderWidth: 1,
+              borderRadius: 4,
+              font: { size: 10, weight: "500" },
+              padding: { x: 4, y: 1.5 },
+              z: 23,
+            };
+            needsPad = true;
+          }
+
+          if (needsPad) {
+            // Plan-point callouts only. Start slip + Pxx duration tags overlay
+            // in the existing row band and must not grow height.
+            topPad = Math.max(topPad, 20);
+          }
+          // Definite row height whenever comparison chrome is present.
+          wrap.style.height = `${baseRowH + topPad}px`;
+        }
+
         const taskLabelStyle = {
           color: "rgb(51 65 85)",
           backgroundColor: "rgb(255 255 255 / 0.92)",
@@ -4280,6 +5487,17 @@
               backgroundColor: "rgb(255 251 235 / 0.95)",
               borderColor: "rgb(252 211 77)",
             };
+        // Inline left-of-bar start pill (e.g. Orig Σ Best) — no leader.
+        if (!pointsOnly && startDate) {
+          const startW = scheduleLabelWidth(startDate);
+          annotations.taskStartDate = scheduleDateLabel(
+            startDate,
+            from,
+            name,
+            taskLabelStyle,
+            -(Math.ceil(startW / 2) + 6),
+          );
+        }
         if (hasStack) {
           const commitLabel = stack.commitDate;
           const commitW = commitLabel ? scheduleLabelWidth(commitLabel) : 0;
@@ -4367,20 +5585,21 @@
             ]
           : hasRainbowOverall
             ? rainbowSegmentDatasets(bufferSegments, false)
-            : [
-                {
-                  label: name,
-                  data: [[from, to]],
-                  backgroundColor: color,
-                  borderRadius: hasStack
-                    ? { topLeft: 3, bottomLeft: 3, topRight: 0, bottomRight: 0 }
-                    : 3,
-                  borderSkipped: false,
-                  barPercentage: 0.75,
-                  categoryPercentage: 1,
-                  grouped: false,
-                },
-              ];
+            : [];
+        if (!pointsOnly && !hasRainbowOverall) {
+          datasets.push({
+            label: name,
+            data: [[from, to]],
+            backgroundColor: color,
+            borderRadius: hasStack
+              ? { topLeft: 3, bottomLeft: 3, topRight: 0, bottomRight: 0 }
+              : 3,
+            borderSkipped: false,
+            barPercentage: 0.75,
+            categoryPercentage: 1,
+            grouped: false,
+          });
+        }
         if (!pointsOnly && !hasRainbowOverall && hasStack) {
           if (Array.isArray(stack.segments) && stack.segments.length > 0) {
             datasets.push(...rainbowSegmentDatasets(stack.segments, true));
@@ -4401,6 +5620,18 @@
         scheduleCharts.push(
           new Chart(canvas, {
             type: "bar",
+            plugins: tagLeaders.length
+              ? [
+                  {
+                    id: "diagonalTagLeaders",
+                    afterDatasetsDraw(chart) {
+                      for (const cfg of tagLeaders) {
+                        drawDiagonalTagLeader(chart, cfg);
+                      }
+                    },
+                  },
+                ]
+              : [],
             data: {
               labels: [name],
               datasets,
@@ -4445,7 +5676,7 @@
                         dateForElapsedDays(startDate, Math.max(start, end)),
                       );
                       const noun =
-                        isBuf || isBuffer ? "buffer days" : "business days";
+                        isBuf || isBuffer ? "buffer days" : "actual days";
                       return `${first} → ${last} · ${formatDayCount(dayCount)} ${noun}`;
                     },
                   },
@@ -4473,10 +5704,254 @@
         const hasBufferTarget = bufferTarget !== null;
         const showRainbow = rainbowBuffer && hasBufferTarget;
         const targetLabel = bufferTargetLabel();
+        const tracking = trackingScheduleState(readyTasks);
         addScheduleAxisRow(xMax, "date", scheduleAllLabel(readyTasks, selectedIndices.length));
 
         let chainDays = 0;
         const barColor = "rgb(15 23 42 / 0.8)";
+        const doneColor = "rgb(37 99 235 / 0.85)";
+
+        if (tracking) {
+          let dayCursor = 0;
+          let planCursor = 0;
+          for (let i = 0; i < tracking.finished; i++) {
+            const task = readyTasks[i];
+            const listIdx = taskIndex(task.id);
+            const plannedBest = estimateToBusinessDays(task.mode);
+            const effort =
+              listIdx >= 0
+                ? derivedActualEffortDays(listIdx)
+                : countWorkdaysInclusive(
+                    i === 0
+                      ? startDate
+                      : formatISODate(
+                          nextWorkdayOnOrAfter(
+                            addCalendarDays(
+                              parseISODate(readyTasks[i - 1].actualFinish),
+                              1,
+                            ),
+                          ),
+                        ),
+                    task.actualFinish,
+                  );
+            const days = Math.max(0, effort ?? 0);
+            const plannedStartDays = planCursor;
+            const actualStartDays = dayCursor;
+            const from = scheduleBoundary(dayCursor);
+            dayCursor += days;
+            const workTo = scheduleBoundary(dayCursor);
+            const planFrom = scheduleBoundary(planCursor);
+            planCursor += plannedBest;
+            const planTo = scheduleBoundary(planCursor);
+            const name = task.name.trim() || "Untitled task";
+            const endDate = formatAxisDate(parseISODate(task.actualFinish));
+            const startSlipDays = actualStartDays - plannedStartDays;
+            const effortDeltaDays = days - plannedBest;
+            const shiftedTo = scheduleBoundary(actualStartDays + plannedBest);
+            const durationStory = durationStoryCallout(
+              task,
+              days,
+              effortDeltaDays,
+            );
+            const comparison = {
+              // Default story: percentile of actual duration in estimate dist,
+              // with signed days vs shifted Σ Best as secondary.
+              duration: {
+                planEnd: shiftedTo,
+                actualEnd: workTo,
+                label: durationStory.label,
+                color: durationStory.color,
+              },
+            };
+            if (
+              showTrackingStartSlip &&
+              i > 0 &&
+              Math.abs(roundDayValue(startSlipDays)) >= 0.05
+            ) {
+              comparison.startSlip = {
+                planStartX: planFrom,
+                actualStartX: from,
+                label: `start ${formatSignedDaysLabel(startSlipDays, "d")}`,
+                color: "rgb(100 116 139)",
+              };
+            }
+            if (showTrackingPlanPoints && hasBufferTarget) {
+              const planToDays = taskPlanToBusinessDays(task);
+              if (planToDays != null && Number.isFinite(planToDays)) {
+                const planKey = activeBufferMilestoneKey();
+                const meta = SCHEDULE_MILESTONES.find((m) => m.key === planKey);
+                comparison.planPoint = {
+                  x: scheduleBoundary(actualStartDays + planToDays),
+                  label: meta?.label || targetLabel,
+                  color: meta?.color || "rgb(220 38 38)",
+                };
+              }
+            }
+            addScheduleBarRow(
+              name,
+              from,
+              workTo,
+              days,
+              doneColor,
+              xMax,
+              endDate,
+              task.id,
+              null,
+              {
+                taskColor: "rgb(37 99 235)",
+                originalPlan: showOriginal
+                  ? {
+                      from: planFrom,
+                      to: planTo,
+                      days: plannedBest,
+                    }
+                  : null,
+                comparison,
+              },
+            );
+          }
+          chainDays = tracking.actualChainDays;
+          for (let i = tracking.finished; i < readyTasks.length; i++) {
+            const task = readyTasks[i];
+            const best = estimateToBusinessDays(task.mode);
+            const liveStartDays = chainDays;
+            const plannedStartDays = planCursor;
+            const from = scheduleBoundary(liveStartDays);
+            const name = task.name.trim() || "Untitled task";
+            const workTo = scheduleBoundary((chainDays += best));
+            const planFrom = scheduleBoundary(planCursor);
+            planCursor += best;
+            const planTo = scheduleBoundary(planCursor);
+            const workEndDate = formatAxisDate(dateForWorkingDays(startDate, chainDays));
+            const taskColor = showRainbow ? taskRainbowColor(i) : null;
+            const startSlipDays = liveStartDays - plannedStartDays;
+            const comparison = {};
+            if (
+              showTrackingStartSlip &&
+              i > 0 &&
+              Math.abs(roundDayValue(startSlipDays)) >= 0.05
+            ) {
+              comparison.startSlip = {
+                planStartX: planFrom,
+                actualStartX: from,
+                label: `start ${formatSignedDaysLabel(startSlipDays, "d")}`,
+                color: "rgb(100 116 139)",
+              };
+            }
+            addScheduleBarRow(
+              name,
+              from,
+              workTo,
+              best,
+              barColor,
+              xMax,
+              workEndDate,
+              task.id,
+              null,
+              {
+                taskColor,
+                originalPlan: showOriginal
+                  ? {
+                      from: planFrom,
+                      to: planTo,
+                      days: best,
+                    }
+                  : null,
+                comparison:
+                  Object.keys(comparison).length > 0 ? comparison : null,
+              },
+            );
+          }
+
+          const commit0 = tracking.commit0;
+          const chainEnd0 = tracking.chainEnd0;
+          const chainEndNow = tracking.chainEndNow;
+          const commitX = scheduleBoundary(commit0);
+          const chain0X = scheduleBoundary(chainEnd0);
+          const chainNowX = scheduleBoundary(chainEndNow);
+          const chainNowDate = formatAxisDate(dateForWorkingDays(startDate, chainEndNow));
+          const connectorLabel = `${tracking.bufferConsumedPct}% buffer · ${chainNowDate}`;
+          let connectorToX = chainNowX;
+          let connectorColor = "rgb(180 83 9)";
+          let connectorDashed = false;
+          if (chainEndNow < chainEnd0) {
+            // Ahead: relate live chain end leftward into the fixed buffer start.
+            connectorToX = chain0X;
+            connectorColor = "rgb(5 150 105)";
+            connectorDashed = true;
+          } else if (chainEndNow > commit0) {
+            // Overrun: connect past the original commit edge.
+            connectorToX = commitX;
+            connectorColor = "rgb(185 28 28)";
+          } else if (chainEndNow > chainEnd0) {
+            // Inside the pinned buffer: tick at chainEnd_now, span back to Orig Σ Best.
+            connectorToX = chain0X;
+            connectorColor = "rgb(185 28 28)";
+          }
+          const bufferConnector = {
+            x: chainNowX,
+            toX: connectorToX,
+            label: connectorLabel,
+            color: connectorColor,
+            dashed: connectorDashed,
+          };
+
+          // Original Plan-to buffer stays pinned at lock geometry (chainEnd₀ → commit₀).
+          if (commit0 > chainEnd0 && tracking.buffer0 > 0) {
+            const origBestLabel = formatSchedulePointLabel(
+              `Orig ${LABEL_SUM_BEST}`,
+              chainEnd0,
+            );
+            const origCommitLabel = formatSchedulePointLabel(
+              `Orig ${lockedBaseline.targetLabel}`,
+              commit0,
+            );
+            addScheduleBarRow(
+              `Buffer · ${lockedBaseline.targetLabel}`,
+              chain0X,
+              commitX,
+              tracking.buffer0,
+              "rgb(245 158 11 / 0.85)",
+              xMax,
+              origCommitLabel,
+              null,
+              null,
+              {
+                // Inline pills: Best left of bar, Orig plan-to right; burn date
+                // floats over the connector tick (no leaders on any of the three).
+                startDate: origBestLabel,
+                connector: bufferConnector,
+              },
+            );
+          } else {
+            // No pinned buffer geometry — still show the chain-end burn marker.
+            addScheduleBarRow(
+              "Buffer burn",
+              chainNowX,
+              chainNowX,
+              0,
+              "transparent",
+              xMax,
+              null,
+              null,
+              null,
+              { pointsOnly: true, connector: bufferConnector },
+            );
+          }
+
+          addScheduleAxisRow(xMax, "days");
+          scheduleLeadEl.textContent =
+            "Toggle Original for dashed planned start→finish spans with end marks. Completed actuals are blue bars; remaining work stays on the live chain. End callouts show where actual duration sits in that task’s estimate distribution (Pxx), with signed days vs shifted Σ Best as secondary. Use Start slip / Plan points for more detail. The original project buffer stays pinned at the bottom.";
+          scheduleNoteEl.textContent =
+            `${tracking.workCompletePct}% work complete · ${tracking.bufferConsumedPct}% buffer consumed` +
+            ` · chain now ${formatDayCount(chainEndNow)}d vs Orig ${LABEL_SUM_BEST} ${formatDayCount(chainEnd0)}d` +
+            ` (plan to ${formatAxisDate(dateForWorkingDays(startDate, commit0))}).`;
+          renderTrackingDetailToggles(true);
+          return;
+        }
+
+        renderTrackingDetailToggles(false);
+
         for (let i = 0; i < readyTasks.length; i++) {
           const task = readyTasks[i];
           const best = estimateToBusinessDays(task.mode);
@@ -4696,6 +6171,7 @@
               : `${formatDayCount(chainDays)} business days of work plus ${formatDayCount(bufferDays)} days of buffer (${targetLabel}), so you plan to ${commitDate}. ` +
                 `Padding every task to its own worst case would cost ${formatDayCount(sumWorst)} days.`;
         }
+        renderOriginalToggle();
       }
 
       function applySimulationResult(sim, ready, { reSimulated = false, fromCache = false } = {}) {
@@ -4711,17 +6187,23 @@
           overall,
           xMax: sim.xMax,
           byTask,
+          taskHours: sim.taskHours || null,
+          revisedByTask: null,
           runs: sim.runs,
         };
         setForecastStatus("");
-        drawSchedule(ready, overall, sim.xMax, byTask);
-        drawWaterfall(byTask, ready, sim.xMax, sim.runs);
+        revisePredictionsFromActuals();
+        if (!lastResult.revisedByTask) {
+          drawSchedule(ready, overall, sim.xMax, byTask);
+          drawWaterfall(byTask, ready, sim.xMax, sim.runs);
+        }
         renderLockPlanSection();
         simulating = false;
         setSimProgress(false);
         setOutputBusy(false);
         resultsFresh = true;
         updateSimControls();
+        renderWorkflowRail();
         if (!fromCache && lastResult.runs === runs) {
           clearConfirmStatusTimeout();
           const label = reSimulated
@@ -4732,6 +6214,9 @@
             confirmStatusTimeout = null;
             if (resultsFresh && !simulating) updateSimControls();
           }, 1400);
+        }
+        if (fromCache && !lastResult.taskHours && finishedTaskCount() > 0) {
+          void ensureTaskHoursForRevision();
         }
         return true;
       }
@@ -4796,6 +6281,7 @@
             runs: result.totals.length,
             xMax,
             byTask,
+            taskHours: result.taskHours,
           };
           saveCachedSimulation(simulationCacheKey(ready, sim.runs), sim);
           if (hadOutput) {
@@ -4867,6 +6353,7 @@
       }
 
       function boundInput(task, which) {
+        const locked = lockedBaseline != null;
         const input = document.createElement("input");
         input.type = "text";
         input.inputMode = "decimal";
@@ -4875,12 +6362,20 @@
         input.setAttribute("aria-label", which === "low" ? "Low bound" : "High bound");
         input.placeholder = which === "low" ? "Low" : "High";
         input.value = formatEstimateInput(which === "low" ? task.mode : task.p90);
+        input.readOnly = locked;
+        if (locked) input.tabIndex = -1;
         const dimmed = which === "high" && isHighDimmed(task);
         input.className = [
-          "h-8 w-12 shrink-0 rounded-md border border-slate-200 bg-white px-1 text-center text-sm tabular-nums outline-none focus:border-slate-400",
-          focusRing,
-          dimmed ? "text-slate-400 placeholder:text-slate-300" : "text-slate-900",
-        ].join(" ");
+          "h-8 w-12 shrink-0 rounded-md border border-slate-200 px-1 text-center text-sm tabular-nums outline-none",
+          locked
+            ? "cursor-default border-slate-100 bg-slate-50 text-slate-500"
+            : `bg-white focus:border-slate-400 ${focusRing}`,
+          !locked && dimmed ? "text-slate-400 placeholder:text-slate-300" : "",
+          !locked && !dimmed ? "text-slate-900" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        if (locked) return input;
         input.addEventListener("focus", () => {
           task.editBound = which;
           const group = input.closest("[role='group']");
@@ -4909,6 +6404,7 @@
       }
 
       function estimateGroup(task) {
+        const locked = lockedBaseline != null;
         const series = estimateDays();
         const low = task.mode;
         const high = task.p90;
@@ -4918,7 +6414,7 @@
         row.setAttribute("role", "group");
         row.setAttribute(
           "aria-label",
-          `Estimate for ${task.name.trim() || "untitled task"}`,
+          `Estimate for ${task.name.trim() || "untitled task"}${locked ? " (locked baseline)" : ""}`,
         );
 
         const track = document.createElement("div");
@@ -4937,16 +6433,27 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.tabIndex = -1;
+          btn.disabled = locked;
           btn.textContent = formatChipLabel(day);
           btn.setAttribute("aria-pressed", String(isEnd));
-          btn.className = isEnd
-            ? `${chipBase} bg-slate-900 text-white ${focusRingOnDark}`
-            : inBetween
-              ? `${chipBase} bg-slate-200 text-slate-600 hover:bg-slate-300 ${focusRing}`
-              : isSet
-                ? `${chipBase} bg-transparent text-slate-300 hover:bg-slate-100 hover:text-slate-700 ${focusRing}`
-                : `${chipBase} bg-slate-100 text-slate-600 hover:bg-slate-200 ${focusRing}`;
-          btn.addEventListener("click", () => setBounds(task.id, day));
+          if (locked) {
+            btn.className = isEnd
+              ? `${chipBase} cursor-default bg-slate-700 text-white`
+              : inBetween
+                ? `${chipBase} cursor-default bg-slate-200 text-slate-500`
+                : isSet
+                  ? `${chipBase} cursor-default bg-transparent text-slate-300`
+                  : `${chipBase} cursor-default bg-slate-100 text-slate-400`;
+          } else {
+            btn.className = isEnd
+              ? `${chipBase} bg-slate-900 text-white ${focusRingOnDark}`
+              : inBetween
+                ? `${chipBase} bg-slate-200 text-slate-600 hover:bg-slate-300 ${focusRing}`
+                : isSet
+                  ? `${chipBase} bg-transparent text-slate-300 hover:bg-slate-100 hover:text-slate-700 ${focusRing}`
+                  : `${chipBase} bg-slate-100 text-slate-600 hover:bg-slate-200 ${focusRing}`;
+            btn.addEventListener("click", () => setBounds(task.id, day));
+          }
           chips.append(btn);
         }
 
@@ -5055,19 +6562,83 @@
         }
       }
 
+      function renderTaskColumnHeaders(tracking) {
+        columnHeadersEl.classList.remove("hidden");
+        columnHeadersEl.className = tracking
+          ? "grid items-start gap-x-4 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(8rem,1.1fr)_auto_minmax(11rem,auto)_auto]"
+          : "grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]";
+
+        const tasksLabel = columnHeadersEl.children[0];
+        const estimatesHeader = columnHeadersEl.children[1];
+        const actionsHeader = columnHeadersEl.children[columnHeadersEl.children.length - 1];
+        let actualHeader = columnHeadersEl.querySelector("[data-actual-header]");
+        if (estimatesLockedBadgeEl) {
+          estimatesLockedBadgeEl.classList.toggle("hidden", !tracking);
+        }
+        estimateSettingsBtnEl.disabled = tracking;
+        estimateSettingsBtnEl.classList.toggle("pointer-events-none", tracking);
+        estimateSettingsBtnEl.classList.toggle("opacity-60", tracking);
+        estimateSettingsBtnEl.classList.toggle("cursor-default", tracking);
+        if (tracking) setEstimateSettingsOpen(false);
+        if (tracking) {
+          if (!actualHeader) {
+            actualHeader = document.createElement("span");
+            actualHeader.dataset.actualHeader = "1";
+            actualHeader.className =
+              "border-l border-slate-100 pl-4 text-sm font-medium leading-5 text-slate-700";
+            columnHeadersEl.insertBefore(actualHeader, actionsHeader);
+          }
+          actualHeader.classList.remove("hidden");
+          actualHeader.innerHTML =
+            '<span class="flex h-5 items-baseline gap-3"><span>Actual finish</span><span class="font-normal text-slate-400">Effort</span></span>';
+          estimatesHeader.querySelector("[data-estimates-hint]")?.replaceChildren(
+            document.createTextNode("Frozen baseline — not editable while locked."),
+          );
+        } else if (actualHeader) {
+          actualHeader.remove();
+          estimatesHeader.querySelector("[data-estimates-hint]")?.replaceChildren(
+            document.createTextNode("Enter a range (recommended) or a single estimate."),
+          );
+        }
+        if (tasksLabel) {
+          tasksLabel.className = tracking
+            ? "border-r border-slate-100 pr-4 text-sm font-medium leading-5 text-slate-700"
+            : "border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700";
+        }
+      }
+
       function render(options = {}) {
         const {
           focusTaskId = null,
           focusKnownId = null,
           focusKnownField = null,
           focusEstimate = null,
+          focusActualId = null,
           focusAdd: shouldFocusAdd = false,
           preserveOutput = false,
         } = options;
         taskListEl.replaceChildren();
         ensureStarterTask();
-        columnHeadersEl.classList.remove("hidden");
-        addTaskBottomBtn.classList.remove("hidden");
+        const tracking = lockedBaseline != null;
+        if (planLockedBannerEl) {
+          planLockedBannerEl.classList.toggle("hidden", !tracking);
+        }
+        startDateEl.disabled = tracking;
+        startDateEl.classList.toggle("cursor-not-allowed", tracking);
+        startDateEl.classList.toggle("bg-slate-50", tracking);
+        startDateEl.classList.toggle("text-slate-500", tracking);
+        calendarMenuBtnEl.disabled = tracking;
+        calendarMenuBtnEl.classList.toggle("pointer-events-none", tracking);
+        calendarMenuBtnEl.classList.toggle("opacity-50", tracking);
+        if (tracking) setCalendarMenuOpen(false);
+        weekendsToggleEl.disabled = tracking;
+        federalHolidaysToggleEl.disabled = tracking;
+        winterBreakToggleEl.disabled = tracking;
+        renderTaskColumnHeaders(tracking);
+        const addTaskFooterEl = document.getElementById("add-task-footer");
+        if (addTaskFooterEl) addTaskFooterEl.classList.toggle("hidden", tracking);
+        addTaskBottomBtn.classList.toggle("hidden", tracking);
+        addTaskBottomBtn.disabled = tracking;
         renderMethodChips();
         renderUnitChips();
         renderLowChips();
@@ -5076,14 +6647,21 @@
         renderRainbowToggle();
         renderSchedulePointsToggle();
 
-        for (const task of tasks) {
+        for (let taskIdx = 0; taskIdx < tasks.length; taskIdx++) {
+          const task = tasks[taskIdx];
           const li = document.createElement("li");
           li.dataset.taskId = String(task.id);
-          li.className =
-            "grid items-center gap-x-6 px-4 py-3 [grid-template-columns:minmax(10rem,1fr)_auto_auto]";
+          li.className = tracking
+            ? "grid items-center gap-x-4 px-4 py-3 [grid-template-columns:minmax(8rem,1.1fr)_auto_minmax(11rem,auto)_auto]"
+            : "grid items-center gap-x-6 px-4 py-3 [grid-template-columns:minmax(10rem,1fr)_auto_auto]";
+          if (tracking && task.actualFinish) {
+            li.classList.add("bg-slate-50/80");
+          }
 
           const nameWrap = document.createElement("div");
-          nameWrap.className = "min-w-0 border-r border-slate-100 pr-6";
+          nameWrap.className = tracking
+            ? "min-w-0 border-r border-slate-100 pr-4"
+            : "min-w-0 border-r border-slate-100 pr-6";
 
           const input = document.createElement("input");
           input.type = "text";
@@ -5102,15 +6680,17 @@
               if (!task.name.trim() && isLast) return;
               if (!task.name.trim()) {
                 const next = taskListEl.querySelector(
-                  `[data-task-id="${tasks[index + 1].id}"] input`,
+                  `[data-task-id="${tasks[index + 1].id}"] input:not([data-bound]):not([data-actual-finish])`,
                 );
                 if (next) next.focus();
                 return;
               }
+              if (tracking) return;
               addTask(task.id);
               return;
             }
             if (event.key === "Backspace" && task.name === "") {
+              if (tracking) return;
               event.preventDefault();
               deleteTask(task.id);
             }
@@ -5119,21 +6699,59 @@
           nameWrap.append(input);
 
           const estimates = document.createElement("div");
+          if (tracking) estimates.className = "rounded-md bg-slate-50/80 px-1 py-0.5";
           estimates.append(estimateGroup(task));
 
-          const label = task.name.trim() ? `Delete ${task.name}` : "Delete untitled task";
-          const actions = document.createElement("div");
-          actions.className = "flex w-10 items-center justify-center border-l border-slate-100 pl-3";
-          const remove = document.createElement("button");
-          remove.type = "button";
-          remove.tabIndex = -1;
-          remove.setAttribute("aria-label", label);
-          remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
-          remove.append(trashIcon());
-          remove.addEventListener("click", () => deleteTask(task.id));
-          actions.append(remove);
+          const nodes = [nameWrap, estimates];
 
-          li.append(nameWrap, estimates, actions);
+          if (tracking) {
+            const actual = document.createElement("div");
+            actual.className =
+              "flex min-w-[11rem] items-center gap-3 border-l border-slate-100 pl-4";
+            const finish = document.createElement("input");
+            finish.type = "date";
+            finish.dataset.actualFinish = "1";
+            finish.value = task.actualFinish || "";
+            finish.setAttribute(
+              "aria-label",
+              task.name.trim()
+                ? `Actual finish date for ${task.name.trim()}`
+                : "Actual finish date",
+            );
+            finish.className = `w-[9.5rem] rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 ${focusRing}`;
+            finish.addEventListener("input", (event) => {
+              setActualFinish(task.id, event.target.value);
+            });
+            finish.addEventListener("change", (event) => {
+              setActualFinish(task.id, event.target.value);
+            });
+            const effort = document.createElement("span");
+            effort.dataset.actualEffort = "1";
+            effort.className =
+              "min-w-[2.75rem] text-sm tabular-nums text-slate-600";
+            effort.textContent = formatEffortDisplay(derivedActualEffortDays(taskIdx));
+            effort.title = "Derived from start / previous finish and the work calendar";
+            actual.append(finish, effort);
+            nodes.push(actual);
+          }
+
+          const actions = document.createElement("div");
+          actions.className =
+            "flex w-10 items-center justify-center border-l border-slate-100 pl-3";
+          if (!tracking) {
+            const label = task.name.trim() ? `Delete ${task.name}` : "Delete untitled task";
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.tabIndex = -1;
+            remove.setAttribute("aria-label", label);
+            remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
+            remove.append(trashIcon());
+            remove.addEventListener("click", () => deleteTask(task.id));
+            actions.append(remove);
+          }
+          nodes.push(actions);
+
+          li.append(...nodes);
           taskListEl.append(li);
         }
 
@@ -5146,6 +6764,11 @@
             ? row?.querySelector(`[data-known-field="${focusKnownField}"]`)
             : row?.querySelector("input");
           if (input) input.focus();
+        } else if (focusActualId != null) {
+          const input = taskListEl.querySelector(
+            `[data-task-id="${focusActualId}"] [data-actual-finish]`,
+          );
+          if (input) input.focus();
         } else if (focusEstimate != null) {
           const input = taskListEl.querySelector(
             `[data-task-id="${focusEstimate.id}"] [data-bound="${focusEstimate.which}"]`,
@@ -5156,7 +6779,7 @@
           }
         } else if (focusTaskId != null) {
           const input = taskListEl.querySelector(
-            `[data-task-id="${focusTaskId}"] input:not([data-bound])`,
+            `[data-task-id="${focusTaskId}"] input:not([data-bound]):not([data-actual-finish])`,
           );
           if (input) input.focus();
         } else if (shouldFocusAdd) {
@@ -5168,6 +6791,10 @@
       }
 
       function setStartDate(value) {
+        if (lockedBaseline != null) {
+          startDateEl.value = startDate;
+          return;
+        }
         startDate = clampStartDate(value);
         startDateEl.value = startDate;
         writeHash();
@@ -5175,6 +6802,10 @@
       }
 
       function setWeekends(next) {
+        if (lockedBaseline != null) {
+          weekendsToggleEl.checked = weekends;
+          return;
+        }
         weekends = Boolean(next);
         renderCalendarToggles();
         writeHash();
@@ -5182,6 +6813,10 @@
       }
 
       function setFederalHolidays(next) {
+        if (lockedBaseline != null) {
+          federalHolidaysToggleEl.checked = federalHolidays;
+          return;
+        }
         federalHolidays = Boolean(next);
         renderCalendarToggles();
         writeHash();
@@ -5189,6 +6824,10 @@
       }
 
       function setWinterBreak(next) {
+        if (lockedBaseline != null) {
+          winterBreakToggleEl.checked = winterBreak;
+          return;
+        }
         winterBreak = Boolean(next);
         renderCalendarToggles();
         writeHash();
@@ -5201,11 +6840,13 @@
       startDateEl.addEventListener("change", () => setStartDate(startDateEl.value));
       calendarMenuBtnEl.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (lockedBaseline != null) return;
         toggleCalendarMenu();
       });
       calendarMenuEl.addEventListener("click", (event) => event.stopPropagation());
       estimateSettingsBtnEl.addEventListener("click", (event) => {
         event.stopPropagation();
+        if (lockedBaseline != null) return;
         setEstimateSettingsOpen(estimateSettingsMenuEl.hidden);
       });
       estimateSettingsMenuEl.addEventListener("click", (event) => event.stopPropagation());
@@ -5242,6 +6883,28 @@
       wireBufferTargetChipGroups();
       wireRainbowBufferToggles();
       wireSchedulePointsToggles();
+      function toggleShowOriginal() {
+        showOriginal = !showOriginal;
+        renderOriginalToggle();
+        writeHash();
+        if (!lastResult) return;
+        refreshSchedule();
+        refreshWaterfall();
+      }
+      graphBaselineToggleEl?.addEventListener("click", toggleShowOriginal);
+      trackingOriginalToggleEl?.addEventListener("click", toggleShowOriginal);
+      trackingStartSlipToggleEl?.addEventListener("click", () => {
+        showTrackingStartSlip = !showTrackingStartSlip;
+        renderTrackingDetailToggles(true);
+        writeHash();
+        if (lastResult) refreshSchedule();
+      });
+      trackingPlanPointsToggleEl?.addEventListener("click", () => {
+        showTrackingPlanPoints = !showTrackingPlanPoints;
+        renderTrackingDetailToggles(true);
+        writeHash();
+        if (lastResult) refreshSchedule();
+      });
       window.addEventListener("scroll", scheduleWorkflowScrollSpy, { passive: true });
       window.addEventListener("resize", () => {
         if (!resultsFresh || !lastResult) return;
@@ -5249,13 +6912,7 @@
         outputResizeTimer = setTimeout(() => {
           outputResizeTimer = null;
           if (!resultsFresh || !lastResult) return;
-          if (showSchedulePoints) refreshSchedule();
-          drawWaterfall(
-            lastResult.byTask,
-            lastResult.ready,
-            lastResult.xMax,
-            lastResult.runs,
-          );
+          refreshForecastCharts();
         }, 150);
       });
       resimulateBtn.addEventListener("click", () => runSimulation());
