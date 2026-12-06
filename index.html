@@ -4336,33 +4336,25 @@
         };
       }
 
-      // Keep 45° tag + pill on-canvas. Prefer a short leader when it still looks
-      // like a tag; otherwise add only the minimal top pad. clip:false cannot
-      // paint past the canvas edge (that is what made longer leaders vanish).
+      // Keep a fixed 45° tag on-canvas: never shorten the leader (that made
+      // finished rows look inconsistent). Request only the minimal top pad so
+      // the pill stays inside the canvas — clip:false cannot paint past it.
       function fitDiagonalTagToBand({
         preferredLeaderPx,
-        minLeaderPx = 6,
         padY = 1.5,
         anchorLift = 0,
+        tipGap = 2,
         availableAboveCenter,
       }) {
         const boxH = 10 + padY * 2;
-        const gap = 2;
-        const roomFor = (leader) => anchorLift + Math.max(0, leader) + gap + boxH;
+        const leaderPx = Math.max(0, preferredLeaderPx);
+        const room = anchorLift + leaderPx + tipGap + boxH;
         const avail = Math.max(0, availableAboveCenter);
-        const preferred = Math.max(minLeaderPx, preferredLeaderPx);
-        if (roomFor(preferred) <= avail) {
-          return { leaderPx: preferred, extraTop: 0, boxH };
-        }
-        const maxLeader = Math.floor(avail - anchorLift - gap - boxH);
-        // Shorten only while the leader stays useful; else pad for preferred.
-        if (maxLeader >= Math.max(minLeaderPx, Math.floor(preferred * 0.75))) {
-          return { leaderPx: maxLeader, extraTop: 0, boxH };
-        }
         return {
-          leaderPx: preferred,
-          extraTop: Math.max(0, Math.ceil(roomFor(preferred) - avail)),
+          leaderPx,
+          extraTop: Math.max(0, Math.ceil(room - avail)),
           boxH,
+          tipGap,
         };
       }
 
@@ -5084,6 +5076,7 @@
 
         let topPad = 0;
         let rowPlotWidthPx = 0;
+        let durationDateNudge = 0;
         const tagLeaders = [];
         const annotations = {};
         const dotXs = hasPoints ? points.map((pt) => pt.x) : [];
@@ -5358,31 +5351,37 @@
               borderWidth: 1.25,
               z: 19,
             };
-            // 45° tag above the comparison gap. Fit into the row canvas:
-            // shorten leader before adding a small top pad (visibility > spacing).
-            const labelX = deltaSpan > 0.05 ? (planEnd + actualEnd) / 2 : actualEnd;
-            const elbowDir = actualEnd >= planEnd ? 1 : -1;
+            // Always up-right 45° tag at the actual finish — same leader on every
+            // row. Nudge the finish-date pill right so it doesn't collide; add
+            // minimal top pad so the pill isn't clipped by the canvas edge.
+            const labelX = actualEnd;
             const durationLift = 2;
             const durPadX = 7;
             const durPadY = 2.5;
-            const preferredLeaderPx = 12;
+            const durTipGap = 4;
+            const preferredLeaderPx = 14;
             const fit = fitDiagonalTagToBand({
               preferredLeaderPx,
-              minLeaderPx: 6,
               padY: durPadY,
               anchorLift: durationLift,
+              tipGap: durTipGap,
               availableAboveCenter: topPad + baseRowH / 2,
             });
-            if (fit.extraTop > 0) topPad += fit.extraTop;
+            // +2px safety for border/antialias so top-row pills don't clip.
+            if (fit.extraTop > 0) topPad += fit.extraTop + 2;
+            else topPad = Math.max(topPad, 2);
             const leaderPx = fit.leaderPx;
-            const tag = diagonalTagLabelAdjust(
+            const boxW = measureAnnotationLabelWidth(duration.label, durPadX);
+            const elbowDir = 1;
+            const tag = {
+              xAdjust: elbowDir * (leaderPx + boxW / 2 + durTipGap),
+              yAdjust: -(durationLift + leaderPx + fit.boxH / 2 + durTipGap),
               leaderPx,
-              duration.label,
-              elbowDir,
-              durPadX,
-              durationLift,
-              durPadY,
-            );
+              boxW,
+              boxH: fit.boxH,
+            };
+            // Finish-date pill: clear the up-right Pxx corner.
+            durationDateNudge = Math.max(16, Math.round(boxW * 0.2) + 12);
             annotations.durationDeltaLabel = {
               type: "label",
               clip: false,
@@ -5566,12 +5565,14 @@
             }
           }
           const endW = scheduleLabelWidth(resolvedEndDate);
+          const dateNudge = durationDateNudge;
           annotations.taskEndDate = scheduleDateLabel(
             resolvedEndDate,
             to,
             name,
             isBuffer ? bufferLabelStyle : taskLabelStyle,
-            (ctx) => singleLabelOffset(ctx.chart?.scales?.x, to, endW, dotXs),
+            (ctx) =>
+              singleLabelOffset(ctx.chart?.scales?.x, to, endW, dotXs) + dateNudge,
           );
         }
         const datasets = pointsOnly
