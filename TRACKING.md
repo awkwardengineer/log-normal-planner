@@ -18,8 +18,8 @@ A persistent, floating checklist on the left-hand side of the page showing the f
 ### Behavior and interaction
 
 - **Smooth scroll navigation.** Clicking any unlocked step smooth-scrolls (`scrollIntoView({ behavior: "smooth", block: "start" })` with clean `scroll-margin-top`) directly to its target section:
-  - **Define tasks** → Tasks & Known dates card at the top.
-  - **Simulate** → Forecast bar / Waterfall / Graph output area.
+  - **Define tasks** → Tasks & Fixed Calendar Dates card at the top.
+  - **Simulate** → Forecast bar / Planning method / Critical Chain / Graph output area.
   - **Lock plan** → Baseline lock bar / action (highlights the Lock plan CTA when unlocked).
   - **Track** → Actuals & Fever Chart / tracking area.
 - **Disabled / gated steps.** Steps whose prerequisites aren't met render muted and `disabled` (`aria-disabled="true"`), with a short tooltip explaining what's needed next:
@@ -71,18 +71,20 @@ Ship this floating progress rail **first** before building baseline persistence 
 
 Once the plan is **locked**, the task table switches into tracking mode:
 
-- **Make locked state obvious in the task list.** Visual cue that planning estimates are now the baseline you're tracking against (e.g. muted/locked styling on estimate chips, a small “Locked” / baseline hint in the tasks header, or a distinct tracking column group) so locking isn't only visible down at the Lock card.
-- **Add an Actual finish column on the right.** Each task row gets a date input (`YYYY-MM-DD`) for when that task finished. Keep planning columns (name + estimate bounds) as they are; don't bury finish dates behind a toggle.
+- **Make locked state obvious in the task list.** Visual cue that planning estimates are now the baseline you're tracking against (compact Low/High values, Locked badge, schedule date columns) so locking isn't only visible down at the Lock card.
+- **Compact estimates.** Hide fib/bound chips; show read-only Low and High side by side.
+- **Schedule date columns.** Best start / Best finish (Σ Best). In Monte Carlo (`pm=mc`), also the locked Plan-to finish (P70 / P90 / Σ Worst). When remaining-chain dates revise after actuals, show revised as primary with original in small muted print underneath.
+- **Add an Actual finish column on the right.** Each task row gets a date input (`YYYY-MM-DD`) for when that task finished.
 - **Finish dates are optional and unordered.** Users may enter finish dates in any order, leave gaps, or skip tasks entirely. Do not require serial completion or block out-of-order entry.
 - **Show Actual effort when it can be derived.** Effort is **calculated**, not typed in (v1):
   - **Task 1:** if it has a finish date, effort = working days from the plan **start date** to that finish date (using the same work calendar as the forecast).
-  - **Later tasks:** if this task has a finish date **and** the previous task also has a finish date, effort = working days from the previous finish date to this finish date.
-  - Otherwise leave the effort cell blank / `—` (no previous anchor → don't invent a number).
+  - **Later tasks with a previous actual finish:** effort = working days from the previous finish date to this finish date.
+  - **Later tasks with a gap before them:** if the previous task has no actual finish, effort starts after that previous task’s **planned** Σ Best end (unfinished earlier tasks keep planned placement — don’t invent finishes for the gap).
   - Display effort in the active estimate unit alongside the finish date (compact read-only cell in the same right-hand tracking columns).
 
 Derived effort is a convenience for the table and for later charts; the finish date remains the source of truth for schedule anchoring. Calendar span and "true productive effort" can still diverge (waiting on a vendor, weekend work) — that's fine; v1 prefers a clear, calendar-derived number over a second manual field.
 
-- **Downstream schedule math (when charts catch up).** For Waterfall / Graph / fever updates, treat the tracking frontier as the latest contiguous prefix of finished tasks when possible; skipped / out-of-order finish dates still display in the table and can light individual Actual markers, but may not advance the remaining-chain start until earlier gaps are filled. Exact chart rules stay in §§4–7.
+- **Downstream schedule math (when charts catch up).** Any task with an actual finish is treated as complete (blue actual bar / Done marker), even if earlier tasks are still unfinished. The remaining-work frontier is the latest finished-by-index task: subsequent tasks slide to start the next workday after that finish. Unfinished gaps before a finished task keep planned placement and do not block completion or the slide. Exact chart rules stay in §§4–7.
 
 ---
 
@@ -90,7 +92,7 @@ Derived effort is a convenience for the table and for later charts; the finish d
 
 Can remaining task predictions just be shifted over from the baseline distributions already in memory?
 
-- **Why a pure shift is wrong.** The baseline distribution for Task `k` is the sum `X₁ + X₂ + … + Xₖ`, which **still contains the uncertainty (variance) of Tasks 1..m**. Once Task 1 finishes at actual date `A₁`, `X₁` has zero remaining variance — shifting the old histogram over would carry dead uncertainty forward and exaggerate the spread of remaining tasks. In addition, shifting across weekends, holidays, or Known Dates is non-linear in calendar days.
+- **Why a pure shift is wrong.** The baseline distribution for Task `k` is the sum `X₁ + X₂ + … + Xₖ`, which **still contains the uncertainty (variance) of Tasks 1..m**. Once Task 1 finishes at actual date `A₁`, `X₁` has zero remaining variance — shifting the old histogram over would carry dead uncertainty forward and exaggerate the spread of remaining tasks. In addition, shifting across weekends, holidays, or Fixed Calendar Dates is non-linear in calendar days.
 - **Preferred approach: reuse per-task samples in memory (and seed in the URL).**
   - Keep per-task sampled durations `Xᵢ[r]` in memory (and derive them from a small deterministic PRNG seed stored in the URL hash).
   - When tasks `1..m` have actual completion dates (ending at calendar date `D_done`), compute each remaining task `k > m` directly from the **already-sampled draws** without re-drawing random numbers:
