@@ -301,16 +301,23 @@
       <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div
           id="plan-locked-banner"
-          class="hidden border-b border-emerald-100 bg-emerald-50/70 px-4 py-2"
+          class="hidden items-center justify-between gap-3 border-b border-emerald-100 bg-emerald-50/70 px-4 py-2"
           role="status"
         >
-          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800">
+          <span class="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-emerald-800">
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <rect x="4.5" y="9" width="11" height="8" rx="2" />
               <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
             </svg>
-            Plan locked — estimates are the frozen baseline. Enter actual finish dates to track progress.
+            <span class="min-w-0">Plan locked — estimates are the frozen baseline. Enter actual finish dates to track progress.</span>
           </span>
+          <button
+            id="banner-unlock-btn"
+            type="button"
+            class="shrink-0 rounded-md border border-emerald-200/80 bg-white px-2.5 py-1 text-xs font-medium text-emerald-900 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+          >
+            Unlock
+          </button>
         </div>
 
         <div id="task-table-scroll" class="overflow-x-auto">
@@ -763,6 +770,44 @@
       </main>
     </div>
 
+    <div
+      id="unlock-confirm-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      hidden
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="unlock-confirm-title"
+        aria-describedby="unlock-confirm-copy"
+        class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
+      >
+        <h2 id="unlock-confirm-title" class="text-base font-semibold text-slate-900">
+          Unlock this plan?
+        </h2>
+        <p id="unlock-confirm-copy" class="mt-2 text-sm text-slate-600">
+          Unlocking discards the frozen baseline and actual finish dates stay, but tracking against the locked plan stops until you lock again.
+        </p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            id="unlock-confirm-cancel"
+            type="button"
+            class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Cancel
+          </button>
+          <button
+            id="unlock-confirm-ok"
+            type="button"
+            class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Unlock plan
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
       const taskListEl = document.getElementById("task-list");
       const startDateEl = document.getElementById("start-date");
@@ -773,6 +818,10 @@
       const winterBreakToggleEl = document.getElementById("winter-break-toggle");
       const columnHeadersEl = document.getElementById("column-headers");
       const planLockedBannerEl = document.getElementById("plan-locked-banner");
+      const bannerUnlockBtn = document.getElementById("banner-unlock-btn");
+      const unlockConfirmModalEl = document.getElementById("unlock-confirm-modal");
+      const unlockConfirmCancelBtn = document.getElementById("unlock-confirm-cancel");
+      const unlockConfirmOkBtn = document.getElementById("unlock-confirm-ok");
       const estimatesLockedBadgeEl = document.getElementById("estimates-locked-badge");
       const estimateSettingsBtnEl = document.getElementById("estimate-settings-btn");
       const estimateSettingsMenuEl = document.getElementById("estimate-settings-menu");
@@ -4349,7 +4398,35 @@
         });
       }
 
+      let unlockConfirmOpen = false;
+      let unlockConfirmPrevFocus = null;
+
+      function setUnlockConfirmOpen(open) {
+        if (!unlockConfirmModalEl) return;
+        unlockConfirmOpen = Boolean(open) && lockedBaseline != null;
+        unlockConfirmModalEl.classList.toggle("hidden", !unlockConfirmOpen);
+        unlockConfirmModalEl.classList.toggle("flex", unlockConfirmOpen);
+        unlockConfirmModalEl.hidden = !unlockConfirmOpen;
+        if (unlockConfirmOpen) {
+          unlockConfirmPrevFocus =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+          unlockConfirmOkBtn?.focus();
+        } else if (unlockConfirmPrevFocus?.isConnected) {
+          unlockConfirmPrevFocus.focus();
+          unlockConfirmPrevFocus = null;
+        }
+      }
+
+      function requestUnlockPlan() {
+        if (lockedBaseline == null) return;
+        setUnlockConfirmOpen(true);
+      }
+
       function unlockPlan() {
+        setUnlockConfirmOpen(false);
+        if (lockedBaseline == null) return;
         lockedBaseline = null;
         if (lastResult) lastResult.revisedByTask = null;
         writeHash();
@@ -8109,6 +8186,7 @@
         const tracking = lockedBaseline != null;
         if (planLockedBannerEl) {
           planLockedBannerEl.classList.toggle("hidden", !tracking);
+          planLockedBannerEl.classList.toggle("flex", tracking);
         }
         startDateEl.disabled = tracking;
         startDateEl.classList.toggle("cursor-not-allowed", tracking);
@@ -8484,9 +8562,23 @@
       resimulateBtn.addEventListener("click", () => runSimulation());
       runsSliderEl.addEventListener("input", () => setRuns(runsSliderEl.value));
       lockPlanBtn.addEventListener("click", () => lockPlan());
-      unlockPlanBtn.addEventListener("click", () => unlockPlan());
+      unlockPlanBtn.addEventListener("click", () => requestUnlockPlan());
+      bannerUnlockBtn?.addEventListener("click", () => requestUnlockPlan());
+      unlockConfirmCancelBtn?.addEventListener("click", () =>
+        setUnlockConfirmOpen(false),
+      );
+      unlockConfirmOkBtn?.addEventListener("click", () => unlockPlan());
+      unlockConfirmModalEl?.addEventListener("click", (event) => {
+        if (event.target === unlockConfirmModalEl) setUnlockConfirmOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !unlockConfirmOpen) return;
+        event.preventDefault();
+        setUnlockConfirmOpen(false);
+      });
       document.querySelector("main").addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
+        if (unlockConfirmOpen) return;
         if (event.target === event.currentTarget) return;
         event.preventDefault();
         const taskRow = event.target.closest?.("[data-task-id]");
