@@ -45,42 +45,99 @@
       summary::-webkit-details-marker {
         display: none;
       }
-      /* Get started → planner intro (calm exit → enter) */
-      #get-started-section.gs-exit {
+      /* Intro focus: center with margins so transform stays vertical-only */
+      #app-shell.intro-stage {
+        min-height: 100dvh;
+        box-sizing: border-box;
+      }
+      #app-shell.intro-stage > main {
+        position: relative;
+        min-height: calc(100dvh - 5rem);
+      }
+      #app-shell.intro-stage #get-started-section,
+      #app-shell.intro-stage #planner-main {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        width: min(36rem, calc(100% - 0.5rem));
+        margin-left: auto;
+        margin-right: auto;
+        transform: translateY(-50%);
+      }
+      #app-shell.intro-stage #planner-main {
+        width: min(56rem, calc(100% - 0.5rem));
+      }
+      /* Get started → planner intro (slide straight up into center) */
+      #app-shell.intro-stage #get-started-section.gs-exit {
         opacity: 0;
-        transform: scale(0.98);
+        transform: translateY(calc(-50% - 1.25rem)) scale(0.985);
         pointer-events: none;
         transition:
-          opacity 180ms ease-out,
-          transform 180ms ease-out;
+          opacity 220ms ease-out,
+          transform 220ms ease-out;
       }
+      .intro-slide,
       .planner-chrome-enter {
         transition:
-          opacity 300ms ease-out,
-          transform 300ms ease-out;
+          opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       #workflow-rail.planner-chrome-enter,
       #workflow-bar.planner-chrome-enter {
-        transition-duration: 280ms;
+        transition-duration: 320ms;
       }
       #planner-main.planner-chrome-enter {
         transition-delay: 40ms;
-        transition-duration: 320ms;
+        transition-duration: 460ms;
       }
       #known-dates-section.planner-chrome-enter,
       #forecast-bar.planner-chrome-enter {
-        transition-duration: 300ms;
+        transition-duration: 360ms;
       }
+      .intro-slide.starting,
       .planner-chrome-enter.starting {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(2.75rem);
+      }
+      /* Keep X fixed; only the Y offset changes while centered */
+      #app-shell.intro-stage #get-started-section.intro-slide.starting,
+      #app-shell.intro-stage #get-started-section.planner-chrome-enter.starting,
+      #app-shell.intro-stage #planner-main.planner-chrome-enter.starting {
+        transform: translateY(calc(-50% + 2.75rem));
+      }
+      #get-started-section .planner-chrome-enter.starting {
+        transform: translateY(1.25rem);
+      }
+      .intro-fade-out {
+        opacity: 0 !important;
+        transform: translateY(-0.35rem);
+        transition:
+          opacity 220ms ease-out,
+          transform 220ms ease-out;
+        pointer-events: none;
+      }
+      #tasks-section.intro-flip,
+      #planner-main.intro-flip {
+        will-change: transform;
       }
       @media (prefers-reduced-motion: reduce) {
         #get-started-section.gs-exit,
+        .intro-slide,
+        .intro-slide.starting,
         .planner-chrome-enter,
         .planner-chrome-enter.starting {
           transition: none !important;
           opacity: 1 !important;
+        }
+        #app-shell.intro-stage #get-started-section,
+        #app-shell.intro-stage #planner-main,
+        #app-shell.intro-stage #get-started-section.gs-exit,
+        #app-shell.intro-stage #get-started-section.intro-slide.starting,
+        #app-shell.intro-stage #planner-main.planner-chrome-enter.starting {
+          transform: translateY(-50%) !important;
+        }
+        .planner-chrome-enter.starting {
           transform: none !important;
         }
       }
@@ -110,7 +167,6 @@
       <main class="mx-auto w-full min-w-0 max-w-7xl lg:mx-0">
       <header class="mb-6 lg:mb-8">
         <h1 class="text-2xl font-semibold tracking-tight">Log-Normal Planner</h1>
-        <p class="mt-1 text-sm text-slate-500">Add tasks, then pick a low and high bound.</p>
         <p id="usage" class="mt-1 text-xs tabular-nums text-slate-400">0 bytes</p>
       </header>
 
@@ -122,54 +178,6 @@
         <ol id="workflow-bar-list" class="grid grid-cols-5 gap-1"></ol>
       </nav>
 
-      <details class="group mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-        <summary
-          class="flex cursor-pointer select-none list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 group-open:rounded-b-none [&::-webkit-details-marker]:hidden"
-        >
-          <span>About this planner &amp; how to use it</span>
-          <svg
-            class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-open:rotate-180"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            aria-hidden="true"
-          >
-            <path d="M5.5 7.5L10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </summary>
-        <div class="border-t border-slate-100 px-4 py-4 text-sm leading-relaxed text-slate-600">
-          <div class="max-w-3xl space-y-3">
-            <p>
-              Low-bound / high-bound Monte Carlo simulations of log-normal distributions make better predictions of actual schedules than single-point estimates.
-            </p>
-            <p>
-              The trick is that the schedule is a lie — for two, maybe three reasons. First, you can always cut scope. Second, you can just work harder and put in extra hours. Third, sometimes you can get extra resources.
-            </p>
-            <p>
-              So the schedule is a lie. Still, in lieu of working backwards from a marketing date — which is best (see my post for informal on
-              <a
-                href="https://www.informal.com/insights/three-ways-to-build-a-hardware-schedule"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-600 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-              >picking dates</a>)
-              — this is the best technique I know for finding out whether a date is feasible, or for picking a good line to draw.
-            </p>
-            <div class="pt-1">
-              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">How to use it</h2>
-              <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-slate-600 marker:text-slate-400">
-                <li>Play a round of planning poker to pick the low bound for each task. Repeat for the high bound. Enter the estimates below.</li>
-                <li>Enter any vacations or holidays under Fixed Calendar Dates.</li>
-                <li>Run the simulation. You'll see the sum of best-case and sum of worst-case estimates, but P70 or P90 is usually more reasonable — it comes down to your risk appetite.</li>
-                <li>Plan day-to-day work against the best-case dates. Missing them gives you an early warning that things aren't going well.</li>
-                <li>Track how much buffer you've consumed relative to where you are in the project, then update the estimates and repeat.</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-      </details>
-
       <section
         id="get-started-section"
         class="mx-auto w-full max-w-xl rounded-xl border border-slate-200 bg-white shadow-sm"
@@ -178,17 +186,27 @@
           <h2 class="text-sm font-medium text-slate-700">Get started</h2>
         </div>
         <div class="space-y-5 border-t border-slate-100 px-6 pb-8 pt-6">
-          <div class="flex flex-col gap-1.5">
+          <div id="starter-date-step" class="flex flex-col gap-1.5">
             <label for="starter-start-date" class="text-sm font-medium text-slate-700">
               Pick your start date
             </label>
-            <input
-              id="starter-start-date"
-              type="date"
-              class="w-full max-w-xs rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            />
+            <p id="starter-later-hint" class="text-xs text-slate-500">You can change this later.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                id="starter-start-date"
+                type="date"
+                class="max-w-xs rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              />
+              <button
+                id="starter-today-btn"
+                type="button"
+                class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Set start
+              </button>
+            </div>
           </div>
-          <div class="flex flex-col gap-1.5">
+          <div id="starter-unit-step" class="hidden flex flex-col gap-1.5">
             <span id="starter-unit-label" class="text-sm font-medium text-slate-700">
               Pick your estimation units
             </span>
@@ -203,7 +221,7 @@
               <button type="button" data-unit="w" class="rounded-md px-2.5 py-1 text-xs font-medium">Weeks</button>
             </span>
           </div>
-          <div class="flex flex-col gap-1.5">
+          <div id="starter-method-step" class="hidden flex flex-col gap-1.5">
             <span id="starter-method-label" class="text-sm font-medium text-slate-700">
               Pick your estimation scale
             </span>
@@ -217,20 +235,29 @@
               <button type="button" data-method="lin" class="rounded-md px-2.5 py-1 text-xs font-medium">Linear</button>
             </span>
           </div>
-          <p class="text-xs text-slate-500">You can change these later.</p>
-          <button
-            id="get-started-btn"
-            type="button"
-            class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
-            Get started
-          </button>
+          <div id="starter-ready-step" class="hidden">
+            <button
+              id="get-started-btn"
+              type="button"
+              class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              Enter your first task
+            </button>
+          </div>
         </div>
       </section>
 
       <div id="planner-main" class="hidden">
+      <section
+        id="first-task-guide"
+        class="mb-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
+      >
+        <h2 class="text-sm font-medium text-slate-800">
+          Enter your task and make a likely case (low bound) and worst case (high bound) estimate.
+        </h2>
+      </section>
       <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
-        <div class="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
+        <div id="task-setup-bar" class="hidden flex items-start gap-3 border-b border-slate-100 px-4 py-3">
           <div class="relative flex flex-col gap-0.5">
             <label for="start-date" class="text-sm font-medium leading-5 text-slate-700">Start date</label>
             <div class="flex items-center gap-1">
@@ -365,7 +392,7 @@
                   </div>
                 </span>
               </span>
-              <span data-estimates-hint class="font-normal text-slate-400">Enter a range (recommended) or a single estimate.</span>
+              <span data-estimates-hint class="hidden font-normal text-slate-400"></span>
             </span>
             <span data-actions-header class="w-10 border-l border-slate-100 pl-3">
               <span class="sr-only">Actions</span>
@@ -375,7 +402,18 @@
           <ul id="task-list" class="divide-y divide-slate-100"></ul>
         </div>
 
-        <div id="add-task-footer" class="border-t border-slate-100 px-4 py-3">
+        <div id="guide-skip-row" class="flex justify-end border-t border-slate-100 px-4 py-3">
+          <button
+            id="skip-estimation-btn"
+            type="button"
+            disabled
+            class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
+          >
+            Skip estimation
+          </button>
+        </div>
+
+        <div id="add-task-footer" class="hidden border-t border-slate-100 px-4 py-3">
           <button
             id="add-task-bottom"
             type="button"
@@ -535,7 +573,7 @@
         </div>
         <div
           id="planning-method-options"
-          class="grid items-start gap-3 border-t border-slate-100 px-6 pb-6 pt-4 sm:grid-cols-2"
+          class="grid items-stretch gap-3 border-t border-slate-100 px-6 pb-6 pt-4 sm:grid-cols-2"
           role="radiogroup"
           aria-label="Planning method"
         >
@@ -545,7 +583,7 @@
             data-planning-method="cc"
             aria-checked="true"
             tabindex="0"
-            class="flex flex-col items-start self-start rounded-lg border border-slate-900 bg-slate-50 px-4 py-3 text-left shadow-sm ring-1 ring-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            class="flex h-full flex-col items-start rounded-lg border border-slate-900 bg-slate-50 px-4 py-3 text-left shadow-sm ring-1 ring-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             <span class="block text-sm font-medium text-slate-900">Critical Chain</span>
             <span class="mt-1 block text-xs leading-relaxed text-slate-500">
@@ -558,7 +596,7 @@
             data-planning-method="mc"
             aria-checked="false"
             tabindex="-1"
-            class="flex flex-col items-start self-start rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            class="flex h-full flex-col items-start rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             <span class="block text-sm font-medium text-slate-900">Monte Carlo</span>
             <span class="mt-1 block text-xs leading-relaxed text-slate-500">
@@ -825,6 +863,12 @@
       const getStartedSectionEl = document.getElementById("get-started-section");
       const plannerMainEl = document.getElementById("planner-main");
       const starterStartDateEl = document.getElementById("starter-start-date");
+      const starterTodayBtn = document.getElementById("starter-today-btn");
+      const starterDateStepEl = document.getElementById("starter-date-step");
+      const starterUnitStepEl = document.getElementById("starter-unit-step");
+      const starterMethodStepEl = document.getElementById("starter-method-step");
+      const starterReadyStepEl = document.getElementById("starter-ready-step");
+      const starterLaterHintEl = document.getElementById("starter-later-hint");
       const starterUnitChipsEl = document.getElementById("starter-unit-chips");
       const starterMethodChipsEl = document.getElementById("starter-method-chips");
       const getStartedBtn = document.getElementById("get-started-btn");
@@ -931,8 +975,10 @@
       let workflowScrollLockUntil = 0;
       let workflowScrollRaf = null;
       let hasStarted = false;
-      let starterUnit = DEFAULT_UNIT;
-      let starterMethod = DEFAULT_METHOD;
+      let starterUnit = null;
+      let starterMethod = null;
+      // date → unit → scale → ready (Enter your first task)
+      let starterStep = "date";
       let lockedBaseline = null;
       let simSeed = null;
       let rngNext = null;
@@ -1298,8 +1344,8 @@
 
       function planningMethodSelectedClass(selected) {
         return selected
-          ? "flex flex-col items-start self-start rounded-lg border border-slate-900 bg-slate-50 px-4 py-3 text-left shadow-sm ring-1 ring-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          : "flex flex-col items-start self-start rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+          ? "flex h-full flex-col items-start rounded-lg border border-slate-900 bg-slate-50 px-4 py-3 text-left shadow-sm ring-1 ring-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          : "flex h-full flex-col items-start rounded-lg border border-slate-200 bg-white px-4 py-3 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
       }
 
       function renderPlanningMethodCards() {
@@ -1317,9 +1363,7 @@
 
       function syncPlanningMethodVisibility() {
         const hasOutput = lastResult != null;
-        if (planningMethodSectionEl) {
-          planningMethodSectionEl.classList.toggle("hidden", !hasOutput);
-        }
+        revealSection(planningMethodSectionEl, hasOutput);
         if (!hasOutput) {
           scheduleSectionEl.classList.add("hidden");
           waterfallSectionEl.classList.add("hidden");
@@ -1673,6 +1717,7 @@
           o: showOriginal ? 1 : 0,
           ss: showTrackingStartSlip ? 1 : 0,
           pp: showTrackingPlanPoints ? 1 : 0,
+          sk: guideSkipped ? 1 : 0,
           t: tasks.map((task) => {
             const row = [task.name, task.mode, task.p90];
             if (task.actualFinish) row.push(task.actualFinish);
@@ -1710,6 +1755,7 @@
             lockedBaselineRaw: null,
             simSeed: null,
             hasStarted: false,
+            guideSkipped: false,
           };
         }
         try {
@@ -1780,6 +1826,7 @@
               : null,
             // Any valid encoded hash means the user already left the empty-state starter.
             hasStarted: true,
+            guideSkipped: parseFlag(data.sk, false),
           };
         } catch {
           return null;
@@ -1877,6 +1924,7 @@
 
       function loadFromHash() {
         applyingHash = true;
+        resetGuideFlow();
         const doc = decodeDocument(location.hash);
         if (doc === null) {
           applyTasks([]);
@@ -1899,6 +1947,7 @@
           simSeed = null;
           rngNext = null;
           hasStarted = false;
+          guideSkipped = false;
         } else {
           applyTasks(doc.records);
           applyKnown(doc.known || []);
@@ -1920,9 +1969,17 @@
           simSeed = lockedBaseline?.seed ?? doc.simSeed;
           rngNext = null;
           hasStarted = Boolean(doc.hasStarted);
+          guideSkipped = Boolean(doc.guideSkipped);
         }
-        starterUnit = estimateUnit;
-        starterMethod = estimateMethod;
+        if (!hasStarted) {
+          starterUnit = null;
+          starterMethod = null;
+          starterStep = "date";
+        } else {
+          starterUnit = estimateUnit;
+          starterMethod = estimateMethod;
+          starterStep = "ready";
+        }
         let seeded = false;
         if (hasStarted) {
           seeded = ensureStarterTask();
@@ -1948,10 +2005,18 @@
           : `rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
       }
 
+      function starterStepRank(step) {
+        if (step === "ready") return 3;
+        if (step === "scale") return 2;
+        if (step === "unit") return 1;
+        return 0;
+      }
+
       function renderStarterUnitChips() {
         if (!starterUnitChipsEl) return;
         for (const btn of starterUnitChipsEl.querySelectorAll("[data-unit]")) {
-          const selected = btn.getAttribute("data-unit") === starterUnit;
+          const selected =
+            starterUnit != null && btn.getAttribute("data-unit") === starterUnit;
           btn.setAttribute("aria-pressed", String(selected));
           btn.className = starterChipClass(selected);
         }
@@ -1960,39 +2025,243 @@
       function renderStarterMethodChips() {
         if (!starterMethodChipsEl) return;
         for (const btn of starterMethodChipsEl.querySelectorAll("[data-method]")) {
-          const selected = btn.getAttribute("data-method") === starterMethod;
+          const selected =
+            starterMethod != null &&
+            btn.getAttribute("data-method") === starterMethod;
           btn.setAttribute("aria-pressed", String(selected));
           btn.className = starterChipClass(selected);
         }
       }
 
-      function renderStarterPanel() {
+      function pulseStarterStep(el) {
+        if (!el) return;
+        if (prefersReducedMotion()) {
+          el.classList.remove("hidden", "planner-chrome-enter", "starting");
+          return;
+        }
+        el.classList.add("planner-chrome-enter", "starting");
+        el.classList.remove("hidden");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.classList.remove("starting");
+            setTimeout(() => el.classList.remove("planner-chrome-enter"), 450);
+          });
+        });
+      }
+
+      let starterEnterDone = false;
+      function maybeAnimateStarterEnter() {
+        if (starterEnterDone || hasStarted || !getStartedSectionEl) return;
+        starterEnterDone = true;
+        if (prefersReducedMotion()) return;
+        syncIntroStageLayout();
+        getStartedSectionEl.classList.add("intro-slide", "starting");
+        // Commit the "from" transform before releasing so the path stays vertical.
+        void getStartedSectionEl.offsetWidth;
+        requestAnimationFrame(() => {
+          getStartedSectionEl.classList.remove("starting");
+          setTimeout(() => getStartedSectionEl.classList.remove("intro-slide"), 450);
+        });
+      }
+
+      function syncIntroStageLayout() {
+        if (!appShellEl) return;
+        if (introLeaveActive) return;
+        const stage = !hasStarted
+          ? "first"
+          : guideBooted
+            ? revealedStage
+            : guideStage();
+        const inIntro =
+          !hasStarted || (lockedBaseline == null && stage === "first");
+        appShellEl.classList.toggle("intro-stage", inIntro);
+      }
+
+      let introLeaveActive = false;
+      let introLeaveTimer = null;
+
+      function cancelIntroLeave() {
+        if (introLeaveTimer != null) {
+          clearTimeout(introLeaveTimer);
+          introLeaveTimer = null;
+        }
+        introLeaveActive = false;
+        const subject = document.getElementById("tasks-section") || plannerMainEl;
+        if (subject) {
+          subject.classList.remove("intro-flip");
+          subject.style.transition = "";
+          subject.style.transform = "";
+        }
+        document.getElementById("first-task-guide")?.classList.remove("intro-fade-out");
+        document.getElementById("guide-skip-row")?.classList.remove("intro-fade-out");
+      }
+
+      // Fade the first-step chrome, then FLIP the surviving tasks card into
+      // the full layout so the entered task never blinks away.
+      function leaveIntroStageAnimated({ onBeforeFlip, onDone } = {}) {
+        if (!appShellEl?.classList.contains("intro-stage")) {
+          onBeforeFlip?.();
+          onDone?.();
+          return;
+        }
+        if (prefersReducedMotion()) {
+          appShellEl.classList.remove("intro-stage");
+          onBeforeFlip?.();
+          onDone?.();
+          return;
+        }
+
+        introLeaveActive = true;
+        const guide = document.getElementById("first-task-guide");
+        const skip = document.getElementById("guide-skip-row");
+        const subject = document.getElementById("tasks-section") || plannerMainEl;
+
+        for (const el of [guide, skip]) {
+          if (el && !el.classList.contains("hidden")) el.classList.add("intro-fade-out");
+        }
+
+        introLeaveTimer = setTimeout(() => {
+          introLeaveTimer = null;
+          const first = subject?.getBoundingClientRect();
+
+          if (guide) {
+            guide.classList.add("hidden");
+            guide.classList.remove("intro-fade-out", "planner-chrome-enter", "starting");
+          }
+          if (skip) {
+            skip.classList.add("hidden");
+            skip.classList.remove("intro-fade-out", "planner-chrome-enter", "starting");
+          }
+
+          appShellEl.classList.remove("intro-stage");
+          onBeforeFlip?.();
+
+          if (!subject || !first) {
+            introLeaveActive = false;
+            onDone?.();
+            return;
+          }
+
+          const last = subject.getBoundingClientRect();
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          subject.classList.add("intro-flip");
+          subject.style.transition = "none";
+          subject.style.transform = `translate(${dx}px, ${dy}px)`;
+          void subject.offsetWidth;
+          subject.style.transition =
+            "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
+          subject.style.transform = "translate(0px, 0px)";
+
+          const finish = () => {
+            subject.classList.remove("intro-flip");
+            subject.style.transition = "";
+            subject.style.transform = "";
+            introLeaveActive = false;
+            onDone?.();
+          };
+          const onEnd = (event) => {
+            if (event.target !== subject || event.propertyName !== "transform") return;
+            subject.removeEventListener("transitionend", onEnd);
+            finish();
+          };
+          subject.addEventListener("transitionend", onEnd);
+          introLeaveTimer = setTimeout(() => {
+            subject.removeEventListener("transitionend", onEnd);
+            finish();
+          }, 580);
+        }, 200);
+      }
+
+      function showStarterStep(el, show, animate) {
+        if (!el) return;
+        if (!show) {
+          el.classList.add("hidden");
+          el.classList.remove("planner-chrome-enter", "starting");
+          return;
+        }
+        if (animate && el.classList.contains("hidden")) pulseStarterStep(el);
+        else el.classList.remove("hidden");
+      }
+
+      function renderStarterPanel({ animateStep = null } = {}) {
         if (!starterStartDateEl) return;
-        // Empty-state start date always defaults to today when unset/invalid.
         const today = todayISO();
         startDate = clampStartDate(startDate || today);
         starterStartDateEl.value = startDate;
-        starterUnit = parseUnit(starterUnit || estimateUnit);
-        starterMethod = parseMethod(starterMethod || estimateMethod);
         renderStarterUnitChips();
         renderStarterMethodChips();
+
+        const rank = starterStepRank(starterStep);
+        showStarterStep(starterDateStepEl, true, false);
+        if (starterTodayBtn) {
+          starterTodayBtn.classList.toggle("hidden", rank >= 1);
+        }
+        showStarterStep(
+          starterUnitStepEl,
+          rank >= 1,
+          animateStep === "unit",
+        );
+        showStarterStep(
+          starterMethodStepEl,
+          rank >= 2,
+          animateStep === "scale",
+        );
+        showStarterStep(
+          starterReadyStepEl,
+          rank >= 3,
+          animateStep === "ready",
+        );
+
+        // One hint that sits under the active question, above its controls.
+        if (starterLaterHintEl) {
+          const afterEl =
+            starterStep === "date"
+              ? starterDateStepEl?.querySelector("label")
+              : starterStep === "unit"
+                ? document.getElementById("starter-unit-label")
+                : starterStep === "scale"
+                  ? document.getElementById("starter-method-label")
+                  : null;
+          if (afterEl) {
+            starterLaterHintEl.classList.remove("hidden");
+            if (starterLaterHintEl.previousElementSibling !== afterEl) {
+              afterEl.after(starterLaterHintEl);
+            }
+          } else {
+            starterLaterHintEl.classList.add("hidden");
+          }
+        }
+      }
+
+      function advanceStarterTo(step) {
+        if (starterStepRank(step) <= starterStepRank(starterStep)) return;
+        starterStep = step;
+        renderStarterPanel({ animateStep: step });
+      }
+
+      function confirmStarterDate(nextISO) {
+        startDate = clampStartDate(nextISO || todayISO());
+        if (starterStartDateEl) starterStartDateEl.value = startDate;
+        advanceStarterTo("unit");
       }
 
       let plannerIntroTimer = null;
-      let postTaskEnterTimer = null;
-      let postTaskRevealDelayTimer = null;
       let hasCommittedTaskLine = false;
-      let hadEnteredTask = false;
-      let postTaskChromeBooted = false;
-      // Pause after commit before Fixed Calendar Dates + Simulate ease-up.
-      const POST_TASK_REVEAL_DELAY_MS = 320;
+      // Shown guide stage lags the target so the next step can ease in.
+      let revealedStage = "first";
+      let guideSkipped = false;
+      let guideBooted = false;
+      let guideRevealTimer = null;
+      let pendingGuideFocusId = null;
+      const GUIDE_REVEAL_DELAY_MS = 320;
 
       function prefersReducedMotion() {
         return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       }
 
       function clearPlannerIntroClasses() {
-        getStartedSectionEl?.classList.remove("gs-exit");
+        getStartedSectionEl?.classList.remove("gs-exit", "intro-slide", "starting");
         for (const el of [plannerMainEl, workflowBarEl, workflowRailEl]) {
           el?.classList.remove("planner-chrome-enter", "starting");
         }
@@ -2003,103 +2272,293 @@
           clearTimeout(plannerIntroTimer);
           plannerIntroTimer = null;
         }
+        cancelIntroLeave();
         clearPlannerIntroClasses();
       }
 
-      function postTaskChromeEls() {
-        return [knownDatesSectionEl, forecastBarEl];
+      function taskHasBothBounds(task) {
+        return task.mode != null && task.p90 != null;
       }
 
-      function clearPostTaskEnterClasses() {
-        for (const el of postTaskChromeEls()) {
-          el?.classList.remove("planner-chrome-enter", "starting");
+      function taskHasRange(task) {
+        return (
+          taskHasBothBounds(task) && Math.abs(task.mode - task.p90) >= 1e-9
+        );
+      }
+
+      function stageRank(stage) {
+        if (stage === "full") return 2;
+        if (stage === "tasks") return 1;
+        return 0;
+      }
+
+      // First screen is task name + estimate together. Skip or a finished
+      // estimate opens the rest of task entry; a finished estimate also opens
+      // dates and simulate.
+      function guideStage() {
+        if (!hasStarted) return "first";
+        if (lockedBaseline != null || tasks.some(taskHasRange)) return "full";
+        const entered = tasks.filter(
+          (task) => task.name.trim() || task.mode != null || task.p90 != null,
+        );
+        if (guideSkipped || entered.length > 1) {
+          return tasks.some(taskHasBothBounds) ? "full" : "tasks";
+        }
+        return "first";
+      }
+
+      function resetGuideFlow() {
+        revealedStage = "first";
+        guideSkipped = false;
+        guideBooted = false;
+        hasCommittedTaskLine = false;
+        pendingGuideFocusId = null;
+        cancelIntroLeave();
+        if (guideRevealTimer != null) {
+          clearTimeout(guideRevealTimer);
+          guideRevealTimer = null;
         }
       }
 
-      function cancelPostTaskEnter() {
-        if (postTaskRevealDelayTimer != null) {
-          clearTimeout(postTaskRevealDelayTimer);
-          postTaskRevealDelayTimer = null;
-        }
-        if (postTaskEnterTimer != null) {
-          clearTimeout(postTaskEnterTimer);
-          postTaskEnterTimer = null;
-        }
-        clearPostTaskEnterClasses();
+      function hasNamedTask() {
+        return tasks.some((task) => task.name.trim());
       }
 
-      function finishPostTaskEnter() {
-        for (const el of postTaskChromeEls()) {
-          el?.classList.remove("starting");
-        }
-        postTaskEnterTimer = setTimeout(() => {
-          postTaskEnterTimer = null;
-          for (const el of postTaskChromeEls()) {
-            el?.classList.remove("planner-chrome-enter");
+      function syncSkipEstimationBtn() {
+        const btn = document.getElementById("skip-estimation-btn");
+        if (!btn) return;
+        const canSkip =
+          hasStarted && !guideSkipped && guideStage() === "first" && hasNamedTask();
+        btn.disabled = !canSkip;
+      }
+
+      function skipEstimation() {
+        if (guideSkipped || guideStage() !== "first" || !hasNamedTask()) return;
+        guideSkipped = true;
+        writeHash();
+        syncGuideChrome();
+      }
+
+      function pulseReveal(els) {
+        const list = els.filter(Boolean);
+        if (!list.length) return;
+        if (prefersReducedMotion()) {
+          for (const el of list) {
+            el.classList.remove("hidden", "planner-chrome-enter", "starting");
           }
-        }, 360);
-      }
-
-      function beginPostTaskEnter() {
-        // Starting state first (opacity 0), then unhide in the same frame so
-        // the later rAF release can transition into the calm ease-up.
-        for (const el of postTaskChromeEls()) {
-          el?.classList.add("planner-chrome-enter", "starting");
-          el?.classList.remove("hidden");
+          return;
+        }
+        for (const el of list) {
+          el.classList.add("planner-chrome-enter", "starting");
+          el.classList.remove("hidden");
         }
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            finishPostTaskEnter();
+            for (const el of list) el.classList.remove("starting");
+            setTimeout(() => {
+              for (const el of list) el.classList.remove("planner-chrome-enter");
+            }, 360);
           });
         });
       }
 
-      // Reveal Fixed Calendar Dates + Forecast/Simulate only after a task line
-      // is committed (Enter on a non-empty name). Typing alone does not reveal.
-      // Hash restore with existing content is treated as already committed.
-      function syncPostTaskChrome() {
-        if (!hasTaskContent()) {
-          hasCommittedTaskLine = false;
-        } else if (!postTaskChromeBooted) {
+      function revealSection(el, show) {
+        if (!el) return;
+        const wasHidden = el.classList.contains("hidden");
+        if (!show) {
+          el.classList.add("hidden");
+          el.classList.remove("planner-chrome-enter", "starting");
+          return;
+        }
+        if (wasHidden && guideBooted && !prefersReducedMotion()) pulseReveal([el]);
+        else el.classList.remove("hidden");
+      }
+
+      function focusPendingEstimate() {
+        if (pendingGuideFocusId == null) return;
+        const id = pendingGuideFocusId;
+        pendingGuideFocusId = null;
+        const input = taskListEl?.querySelector(
+          `[data-task-id="${id}"] [data-bound="low"]`,
+        );
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+
+      function applyGuideVisibility(stage, animate) {
+        const tracking = lockedBaseline != null;
+        const showEntry = tracking || stage === "tasks" || stage === "full";
+        const showDownstream = tracking || stage === "full";
+        const showFirst = !tracking && stage === "first";
+        const showWorkflow = tracking || stage !== "first";
+        const appear = [];
+        const consider = (el, show) => {
+          if (!el) return;
+          if (!show) {
+            el.classList.add("hidden");
+            el.classList.remove("planner-chrome-enter", "starting", "intro-fade-out");
+            return;
+          }
+          if (animate && el.classList.contains("hidden")) appear.push(el);
+          else el.classList.remove("hidden");
+        };
+
+        const leavingIntro =
+          animate &&
+          !showFirst &&
+          Boolean(appShellEl?.classList.contains("intro-stage"));
+
+        const applyChrome = () => {
+          syncSkipEstimationBtn();
+          consider(document.getElementById("task-setup-bar"), showEntry);
+          consider(columnHeadersEl, true);
+          consider(
+            columnHeadersEl?.querySelector("[data-estimate-settings]"),
+            showEntry && !tracking,
+          );
+          consider(
+            columnHeadersEl?.querySelector("[data-actions-header]"),
+            showEntry && !tracking,
+          );
+          consider(
+            columnHeadersEl?.querySelector("[data-estimates-hint]"),
+            false,
+          );
+          consider(document.getElementById("add-task-footer"), showEntry && !tracking);
+          consider(addTaskBottomBtn, showEntry && !tracking);
+
+          if (workflowBarEl) {
+            if (!showWorkflow) {
+              workflowBarEl.classList.add("hidden");
+              workflowBarEl.classList.remove("planner-chrome-enter", "starting");
+            } else if (hasStarted) {
+              if (animate && workflowBarEl.classList.contains("hidden")) {
+                appear.push(workflowBarEl);
+              } else {
+                workflowBarEl.classList.remove("hidden");
+              }
+            }
+          }
+          if (workflowRailEl) {
+            if (!showWorkflow) {
+              workflowRailEl.classList.remove("lg:block");
+              workflowRailEl.classList.add("hidden");
+              workflowRailEl.classList.remove("planner-chrome-enter", "starting");
+              appShellEl?.classList.remove(
+                "lg:grid",
+                "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
+                "lg:items-start",
+                "lg:gap-6",
+              );
+            } else if (hasStarted) {
+              workflowRailEl.classList.remove("hidden");
+              workflowRailEl.classList.add("lg:block");
+              appShellEl?.classList.add(
+                "lg:grid",
+                "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
+                "lg:items-start",
+                "lg:gap-6",
+              );
+            }
+          }
+          for (const el of taskListEl?.querySelectorAll("[data-guide-estimate]") || []) {
+            consider(el, true);
+          }
+          for (const el of taskListEl?.querySelectorAll("[data-guide-actions]") || []) {
+            consider(el, showEntry && !tracking);
+          }
+          consider(knownDatesSectionEl, showDownstream);
+          consider(forecastBarEl, showDownstream);
+
+          if (!tracking && taskListEl) {
+            const cols = showEntry
+              ? "minmax(10rem,1fr) auto auto"
+              : "minmax(10rem,1fr) auto";
+            for (const li of taskListEl.querySelectorAll(":scope > li")) {
+              li.style.gridTemplateColumns = cols;
+            }
+            if (columnHeadersEl) columnHeadersEl.style.gridTemplateColumns = cols;
+          }
+        };
+
+        if (leavingIntro) {
+          leaveIntroStageAnimated({
+            onBeforeFlip: () => {
+              applyChrome();
+            },
+            onDone: () => {
+              if (appear.length) pulseReveal(appear);
+              if (showEntry) focusPendingEstimate();
+            },
+          });
+          return;
+        }
+
+        consider(
+          document.getElementById("first-task-guide"),
+          showFirst,
+        );
+        consider(document.getElementById("guide-skip-row"), showFirst);
+        applyChrome();
+        if (appear.length) pulseReveal(appear);
+        syncIntroStageLayout();
+        if (showEntry) focusPendingEstimate();
+      }
+
+      // Progressive discovery. Hash restore jumps to the right stage with no
+      // animation; a live step forward waits, then eases the next chrome in.
+      function syncGuideChrome() {
+        if (!hasStarted) {
+          revealedStage = "first";
+          syncIntroStageLayout();
+          return;
+        }
+        if (!hasTaskContent()) hasCommittedTaskLine = false;
+        else if (
+          !guideBooted &&
+          tasks.some((task) => task.name.trim() || taskHasBothBounds(task))
+        ) {
           hasCommittedTaskLine = true;
         }
 
-        const show = hasStarted && hasCommittedTaskLine;
-        const flippedOn = show && !hadEnteredTask;
-        const shouldAnimate =
-          postTaskChromeBooted && flippedOn && !prefersReducedMotion();
-
-        // Only tear down enter classes / pending delay when hiding. Enter →
-        // commitTaskLine() then addTask() → render() re-enters here; cancelling
-        // on that second pass was stripping .starting before the double-rAF
-        // release ran.
-        if (!show) cancelPostTaskEnter();
-
-        if (shouldAnimate) {
-          // Keep hidden during the post-commit pause; start ease-up after delay.
-          // Re-renders while pending must not unhide early or re-arm the timer.
-          if (postTaskRevealDelayTimer == null) {
-            postTaskRevealDelayTimer = setTimeout(() => {
-              postTaskRevealDelayTimer = null;
-              beginPostTaskEnter();
-            }, POST_TASK_REVEAL_DELAY_MS);
-          }
-        } else if (postTaskRevealDelayTimer == null) {
-          for (const el of postTaskChromeEls()) {
-            el?.classList.toggle("hidden", !show);
-          }
+        const target = guideStage();
+        if (!guideBooted) {
+          revealedStage = target;
+          guideBooted = true;
+          applyGuideVisibility(target, false);
+          renderWorkflowRail();
+          return;
         }
 
-        const visibilityChanged = show !== hadEnteredTask;
-        hadEnteredTask = show;
-        postTaskChromeBooted = true;
-        if (visibilityChanged) renderWorkflowRail();
+        if (stageRank(target) > stageRank(revealedStage)) {
+          applyGuideVisibility(revealedStage, false);
+          if (guideRevealTimer == null) {
+            const next = target;
+            guideRevealTimer = setTimeout(() => {
+              guideRevealTimer = null;
+              const now = guideStage();
+              revealedStage = stageRank(now) >= stageRank(next) ? next : now;
+              applyGuideVisibility(revealedStage, true);
+              renderWorkflowRail();
+            }, GUIDE_REVEAL_DELAY_MS);
+          }
+          return;
+        }
+
+        if (guideRevealTimer != null) {
+          clearTimeout(guideRevealTimer);
+          guideRevealTimer = null;
+        }
+        revealedStage = target;
+        applyGuideVisibility(target, false);
+        renderWorkflowRail();
       }
 
       function commitTaskLine() {
         if (!hasTaskContent()) return;
         hasCommittedTaskLine = true;
-        syncPostTaskChrome();
       }
 
       function syncGetStartedVisibility({ animateEnter = false } = {}) {
@@ -2113,43 +2572,47 @@
         if (plannerMainEl) {
           plannerMainEl.classList.toggle("hidden", showStarter);
         }
+        // Workflow stays off through the centered first-task step.
+        const showWorkflowChrome =
+          !showStarter && lockedBaseline == null
+            ? guideBooted
+              ? revealedStage !== "first"
+              : guideStage() !== "first"
+            : !showStarter;
         if (workflowBarEl) {
-          workflowBarEl.classList.toggle("hidden", showStarter);
+          workflowBarEl.classList.toggle("hidden", !showWorkflowChrome);
         }
         if (workflowRailEl) {
-          workflowRailEl.classList.toggle("lg:block", !showStarter);
+          workflowRailEl.classList.toggle("lg:block", showWorkflowChrome);
+          workflowRailEl.classList.toggle("hidden", !showWorkflowChrome);
         }
         if (appShellEl) {
-          appShellEl.classList.toggle("lg:grid", !showStarter);
+          appShellEl.classList.toggle("lg:grid", showWorkflowChrome);
           appShellEl.classList.toggle(
             "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
-            !showStarter,
+            showWorkflowChrome,
           );
-          appShellEl.classList.toggle("lg:items-start", !showStarter);
-          appShellEl.classList.toggle("lg:gap-6", !showStarter);
+          appShellEl.classList.toggle("lg:items-start", showWorkflowChrome);
+          appShellEl.classList.toggle("lg:gap-6", showWorkflowChrome);
         }
+        syncIntroStageLayout();
 
         if (!showStarter && animateEnter) {
-          for (const el of [plannerMainEl, workflowBarEl, workflowRailEl]) {
-            el?.classList.add("planner-chrome-enter", "starting");
-          }
+          plannerMainEl?.classList.add("planner-chrome-enter", "starting");
         }
       }
 
       function finishPlannerEnter() {
-        for (const el of [plannerMainEl, workflowBarEl, workflowRailEl]) {
-          el?.classList.remove("starting");
-        }
+        plannerMainEl?.classList.remove("starting");
         plannerIntroTimer = setTimeout(() => {
           plannerIntroTimer = null;
-          for (const el of [plannerMainEl, workflowBarEl, workflowRailEl]) {
-            el?.classList.remove("planner-chrome-enter");
-          }
-        }, 360);
+          plannerMainEl?.classList.remove("planner-chrome-enter");
+        }, 480);
       }
 
       function startPlanner() {
         if (hasStarted) return;
+        if (starterUnit == null || starterMethod == null) return;
         startDate = clampStartDate(starterStartDateEl?.value || todayISO());
         estimateUnit = parseUnit(starterUnit);
         estimateMethod = parseMethod(starterMethod);
@@ -2181,7 +2644,7 @@
               finishPlannerEnter();
             });
           });
-        }, 180);
+        }, 240);
       }
 
       function createTask(name = "") {
@@ -2675,6 +3138,7 @@
         const task = tasks.find((t) => t.id === id);
         if (task) task.name = name;
         writeHash();
+        syncSkipEstimationBtn();
       }
 
       function knownIndex(id) {
@@ -3436,6 +3900,8 @@
 
         let defineStatus = "current";
         let defineSub = "Add tasks & bounds";
+        const stage = guideStage();
+        if (!tasksReady && stage === "first") defineSub = "First task & estimate";
         if (tasksReady) {
           defineStatus = "done";
           defineSub = `${ready.length} ${ready.length === 1 ? "task" : "tasks"} ready`;
@@ -3618,9 +4084,25 @@
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
+      function shownWorkflowSteps(steps) {
+        const stage = revealedStage;
+        const hasSim = resultsFresh && lastResult != null;
+        const isLocked = lockedBaseline != null;
+        return steps.filter((step) => {
+          if (step.id === "define") return true;
+          if (step.id === "known" || step.id === "simulate") return stage === "full";
+          if (step.id === "lock") return Boolean(hasSim || isLocked);
+          if (step.id === "track") return isLocked;
+          return false;
+        });
+      }
+
       function renderWorkflowRail() {
         if (!workflowRailListEl && !workflowBarListEl) return;
-        const steps = computeWorkflowSteps();
+        const steps = shownWorkflowSteps(computeWorkflowSteps());
+        if (workflowBarListEl) {
+          workflowBarListEl.style.gridTemplateColumns = `repeat(${Math.max(steps.length, 1)}, minmax(0, 1fr))`;
+        }
         const activeStep = steps.find((s) => s.id === workflowViewedStep);
         if (!activeStep || activeStep.disabled) {
           workflowViewedStep = "define";
@@ -3813,6 +4295,7 @@
           window.innerHeight + window.scrollY >=
           document.documentElement.scrollHeight - 24;
         if (
+          byId.lock &&
           !byId.lock.disabled &&
           lockPlanSectionEl &&
           !lockPlanSectionEl.classList.contains("hidden") &&
@@ -3988,7 +4471,7 @@
         const hasSim = resultsFresh && lastResult != null;
         const isLocked = lockedBaseline != null;
         const canShow = hasSim || isLocked;
-        lockPlanSectionEl.classList.toggle("hidden", !canShow);
+        revealSection(lockPlanSectionEl, canShow);
         if (!canShow) {
           lockPlanBadgeEl.classList.add("hidden");
           unlockPlanBtn.classList.add("hidden");
@@ -7655,7 +8138,6 @@
       function renderTaskColumnHeaders(tracking) {
         const planKey = tracking ? lockedPlanMilestoneKey() : null;
         const planFinishLabel = planKey ? lockedPlanFinishHeaderLabel() : null;
-        columnHeadersEl.classList.remove("hidden");
         if (tracking) {
           columnHeadersEl.className =
             "grid items-end gap-x-3 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500";
@@ -7750,10 +8232,8 @@
             estimatesTitle.textContent = "Estimates";
           }
           if (estimatesHint) {
-            estimatesHint.classList.remove("hidden");
-            estimatesHint.replaceChildren(
-              document.createTextNode("Enter a range (recommended) or a single estimate."),
-            );
+            estimatesHint.classList.add("hidden");
+            estimatesHint.replaceChildren();
           }
           // Restore Locked badge next to Estimates title when unlocking.
           if (
@@ -7786,7 +8266,7 @@
         syncGetStartedVisibility({ animateEnter });
         if (!hasStarted) {
           renderStarterPanel();
-          syncPostTaskChrome();
+          syncGuideChrome();
           return;
         }
         taskListEl.replaceChildren();
@@ -7807,9 +8287,6 @@
         federalHolidaysToggleEl.disabled = tracking;
         winterBreakToggleEl.disabled = tracking;
         renderTaskColumnHeaders(tracking);
-        const addTaskFooterEl = document.getElementById("add-task-footer");
-        if (addTaskFooterEl) addTaskFooterEl.classList.toggle("hidden", tracking);
-        addTaskBottomBtn.classList.toggle("hidden", tracking);
         addTaskBottomBtn.disabled = tracking;
         renderMethodChips();
         renderUnitChips();
@@ -7865,9 +8342,19 @@
                 if (next) next.focus();
                 return;
               }
-              // Non-empty name + Enter commits the line → reveal Fixed/Simulate.
-              commitTaskLine();
+              // Stay on the first task until they estimate or skip. After that,
+              // Enter adds the next task.
               if (tracking) return;
+              if (guideStage() === "first") {
+                const low = taskListEl.querySelector(
+                  `[data-task-id="${task.id}"] [data-bound="low"]`,
+                );
+                if (low) {
+                  low.focus();
+                  low.select();
+                }
+                return;
+              }
               addTask(task.id);
               return;
             }
@@ -7881,6 +8368,7 @@
           nameWrap.append(input);
 
           const estimates = document.createElement("div");
+          estimates.dataset.guideEstimate = "1";
           if (tracking) estimates.className = "rounded-md bg-slate-50/80 px-1 py-0.5";
           estimates.append(estimateGroup(task));
 
@@ -7940,6 +8428,7 @@
 
           if (!tracking) {
             const actions = document.createElement("div");
+            actions.dataset.guideActions = "1";
             actions.className =
               "flex w-10 items-center justify-center border-l border-slate-100 pl-3";
             const label = task.name.trim() ? `Delete ${task.name}` : "Delete untitled task";
@@ -7991,7 +8480,7 @@
 
         writeHash();
         if (!preserveOutput) invalidateOutput();
-        syncPostTaskChrome();
+        syncGuideChrome();
       }
 
       function setStartDate(value) {
@@ -8042,21 +8531,28 @@
       addKnownBtn.addEventListener("click", () => addKnown());
       undoDeleteBtn.addEventListener("click", undoDelete);
       getStartedBtn?.addEventListener("click", () => startPlanner());
+      document.getElementById("skip-estimation-btn")?.addEventListener("click", () => {
+        skipEstimation();
+      });
+      starterTodayBtn?.addEventListener("click", () => {
+        confirmStarterDate(todayISO());
+      });
       starterStartDateEl?.addEventListener("change", () => {
-        startDate = clampStartDate(starterStartDateEl.value);
-        starterStartDateEl.value = startDate;
+        confirmStarterDate(starterStartDateEl.value);
       });
       starterUnitChipsEl?.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-unit]");
         if (!btn) return;
         starterUnit = parseUnit(btn.getAttribute("data-unit"));
         renderStarterUnitChips();
+        advanceStarterTo("scale");
       });
       starterMethodChipsEl?.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-method]");
         if (!btn) return;
         starterMethod = parseMethod(btn.getAttribute("data-method"));
         renderStarterMethodChips();
+        advanceStarterTo("ready");
       });
       startDateEl.addEventListener("change", () => setStartDate(startDateEl.value));
       calendarMenuBtnEl.addEventListener("click", (event) => {
@@ -8189,6 +8685,7 @@
         const seeded = loadFromHash();
         render(seeded ? { focusTaskId: tasks[0]?.id } : {});
         restoreCachedSimulation();
+        maybeAnimateStarterEnter();
       }
     </script>
   </body>
