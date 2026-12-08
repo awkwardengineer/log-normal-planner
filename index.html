@@ -884,7 +884,7 @@
       const HIGH_TARGETS = [90, 95];
       const DEFAULT_HIGH_TARGET = 95;
       const BUFFER_TARGETS = [70, 90, "worst"];
-      const DEFAULT_BUFFER_TARGET = 90;
+      const DEFAULT_BUFFER_TARGET = 70;
       const LABEL_SUM_BEST = "Σ Best";
       const LABEL_SUM_WORST = "Σ Worst";
       const DEFAULT_RUNS = 10000;
@@ -7970,6 +7970,7 @@
           actionsHeader.dataset.actionsHeader = "1";
         }
         const estimatesTitle = estimatesHeader.querySelector("[data-estimates-title]");
+        const estimatesTitleWrap = estimatesTitle?.parentElement?.parentElement;
         const estimatesLowHeader = estimatesHeader.querySelector(
           "[data-estimates-low-header]",
         );
@@ -7994,18 +7995,20 @@
         if (estimateSettingsWrap) estimateSettingsWrap.classList.toggle("hidden", tracking);
         if (tracking) setEstimateSettingsOpen(false);
         if (tracking) {
-          // Compact locked headers: Likely / Worst over the frozen values.
+          // Collapse the wide estimate-row so Likely/Worst sit in the 4.5rem
+          // track and don't spill over Best case / Actual headers.
+          estimatesHeader.className = "flex items-end gap-3";
+          estimatesHeader.style.width = "auto";
+          if (estimatesTitleWrap) estimatesTitleWrap.classList.add("hidden");
           if (estimatesLowHeader) {
             estimatesLowHeader.textContent = "Likely";
-            estimatesLowHeader.classList.remove("hidden");
+            estimatesLowHeader.className =
+              "min-w-[1.75rem] text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesHighHeader) {
             estimatesHighHeader.textContent = "Worst";
-            estimatesHighHeader.classList.remove("hidden");
-          }
-          if (estimatesTitle) {
-            estimatesTitle.className = "text-sm font-medium leading-5 text-slate-700";
-            estimatesTitle.textContent = "Estimates";
+            estimatesHighHeader.className =
+              "min-w-[1.75rem] text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesHint) {
             estimatesHint.replaceChildren();
@@ -8047,13 +8050,18 @@
           effortHeader.textContent = "Effort";
           columnHeadersEl.insertBefore(effortHeader, actionsHeader);
         } else {
+          estimatesHeader.className = "estimate-row flex items-end gap-4";
+          estimatesHeader.style.width = "";
+          if (estimatesTitleWrap) estimatesTitleWrap.classList.remove("hidden");
           if (estimatesLowHeader) {
             estimatesLowHeader.textContent = "Likely";
-            estimatesLowHeader.classList.remove("hidden");
+            estimatesLowHeader.className =
+              "w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesHighHeader) {
             estimatesHighHeader.textContent = "Worst";
-            estimatesHighHeader.classList.remove("hidden");
+            estimatesHighHeader.className =
+              "w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesTitle) {
             estimatesTitle.className = "text-sm font-medium leading-5 text-slate-700";
