@@ -45,7 +45,7 @@
       summary::-webkit-details-marker {
         display: none;
       }
-      /* Intro focus: center with margins so transform stays vertical-only */
+      /* Get started only: centered stack. After that, the full shell stays put. */
       #app-shell.intro-stage {
         min-height: 100dvh;
         box-sizing: border-box;
@@ -54,91 +54,69 @@
         position: relative;
         min-height: calc(100dvh - 5rem);
       }
-      #app-shell.intro-stage #get-started-section,
-      #app-shell.intro-stage #planner-main {
+      /* Sit a bit above true center so growth still feels balanced. */
+      #app-shell.intro-stage #get-started-stack {
         position: absolute;
         left: 0;
         right: 0;
-        top: 50%;
+        top: 38%;
         width: min(36rem, calc(100% - 0.5rem));
         margin-left: auto;
         margin-right: auto;
         transform: translateY(-50%);
       }
-      #app-shell.intro-stage #planner-main {
-        width: min(56rem, calc(100% - 0.5rem));
+      #app-shell.intro-stage #get-started-stack.gs-pinned {
+        transform: none;
+        transition: top 280ms ease-out;
       }
-      /* Get started → planner intro (slide straight up into center) */
-      #app-shell.intro-stage #get-started-section.gs-exit {
+      #app-shell.intro-stage #get-started-stack.gs-exit {
         opacity: 0;
-        transform: translateY(calc(-50% - 1.25rem)) scale(0.985);
+        transform: translateY(-1.25rem);
         pointer-events: none;
         transition:
-          opacity 220ms ease-out,
-          transform 220ms ease-out;
+          opacity 200ms ease-out,
+          transform 200ms ease-out;
+      }
+      #app-shell.intro-stage #get-started-stack.gs-pinned.gs-exit {
+        transform: translateY(-1.25rem);
+        transition:
+          opacity 200ms ease-out,
+          transform 200ms ease-out;
       }
       .intro-slide,
       .planner-chrome-enter {
         transition:
-          opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      #workflow-rail.planner-chrome-enter,
-      #workflow-bar.planner-chrome-enter {
-        transition-duration: 320ms;
-      }
-      #planner-main.planner-chrome-enter {
-        transition-delay: 40ms;
-        transition-duration: 460ms;
-      }
-      #known-dates-section.planner-chrome-enter,
-      #forecast-bar.planner-chrome-enter {
-        transition-duration: 360ms;
+          opacity 280ms ease-out,
+          transform 280ms ease-out;
       }
       .intro-slide.starting,
       .planner-chrome-enter.starting {
         opacity: 0;
-        transform: translateY(2.75rem);
+        transform: translateY(0.75rem);
       }
-      /* Keep X fixed; only the Y offset changes while centered */
-      #app-shell.intro-stage #get-started-section.intro-slide.starting,
-      #app-shell.intro-stage #get-started-section.planner-chrome-enter.starting,
-      #app-shell.intro-stage #planner-main.planner-chrome-enter.starting {
-        transform: translateY(calc(-50% + 2.75rem));
+      #app-shell.intro-stage #get-started-stack.intro-slide.starting {
+        transform: translateY(calc(-50% + 1.25rem));
       }
-      #get-started-section .planner-chrome-enter.starting {
-        transform: translateY(1.25rem);
-      }
-      .intro-fade-out {
-        opacity: 0 !important;
-        transform: translateY(-0.35rem);
-        transition:
-          opacity 220ms ease-out,
-          transform 220ms ease-out;
-        pointer-events: none;
-      }
-      #tasks-section.intro-flip,
-      #planner-main.intro-flip {
-        will-change: transform;
+      #get-started-stack .planner-chrome-enter.starting {
+        transform: translateY(0.75rem);
       }
       @media (prefers-reduced-motion: reduce) {
-        #get-started-section.gs-exit,
+        #get-started-stack.gs-exit,
         .intro-slide,
         .intro-slide.starting,
         .planner-chrome-enter,
         .planner-chrome-enter.starting {
           transition: none !important;
           opacity: 1 !important;
+          transform: none !important;
         }
-        #app-shell.intro-stage #get-started-section,
-        #app-shell.intro-stage #planner-main,
-        #app-shell.intro-stage #get-started-section.gs-exit,
-        #app-shell.intro-stage #get-started-section.intro-slide.starting,
-        #app-shell.intro-stage #planner-main.planner-chrome-enter.starting {
+        #app-shell.intro-stage #get-started-stack,
+        #app-shell.intro-stage #get-started-stack.gs-exit,
+        #app-shell.intro-stage #get-started-stack.intro-slide.starting {
           transform: translateY(-50%) !important;
         }
-        .planner-chrome-enter.starting {
-          transform: none !important;
+        #app-shell.intro-stage #get-started-stack.gs-pinned {
+          transition: none !important;
         }
       }
     </style>
@@ -178,93 +156,97 @@
         <ol id="workflow-bar-list" class="grid grid-cols-5 gap-1"></ol>
       </nav>
 
-      <section
-        id="get-started-section"
-        class="mx-auto w-full max-w-xl rounded-xl border border-slate-200 bg-white shadow-sm"
-      >
-        <div class="px-6 pt-5 pb-3">
-          <h2 class="text-sm font-medium text-slate-700">Get started</h2>
-        </div>
-        <div class="space-y-5 border-t border-slate-100 px-6 pb-8 pt-6">
-          <div id="starter-date-step" class="flex flex-col gap-1.5">
-            <label for="starter-start-date" class="text-sm font-medium text-slate-700">
-              Pick your start date
-            </label>
-            <p id="starter-later-hint" class="text-xs text-slate-500">You can change this later.</p>
-            <div class="flex flex-wrap items-center gap-2">
-              <input
-                id="starter-start-date"
-                type="date"
-                class="max-w-xs rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-              />
-              <button
-                id="starter-today-btn"
-                type="button"
-                class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      <div id="get-started-stack" class="mx-auto hidden w-full max-w-xl" hidden>
+        <section
+          id="get-started-guide"
+          class="mb-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
+        >
+          <h2 class="text-sm font-medium text-slate-800">
+            Set the start date for your project and pick your estimation units. You can always change all of these later.
+          </h2>
+        </section>
+        <section
+          id="get-started-section"
+          class="rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
+          <div class="px-6 pt-5 pb-3">
+            <h2 class="text-sm font-medium text-slate-700">Get started</h2>
+          </div>
+          <div class="space-y-5 border-t border-slate-100 px-6 pb-8 pt-6">
+            <div id="starter-date-step" class="flex flex-col gap-1.5">
+              <label for="starter-start-date" class="text-sm font-medium text-slate-700">
+                Pick your start date
+              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="starter-start-date"
+                  type="date"
+                  class="max-w-xs rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                />
+                <button
+                  id="starter-today-btn"
+                  type="button"
+                  class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                >
+                  Set start
+                </button>
+              </div>
+            </div>
+            <div id="starter-unit-step" class="hidden flex flex-col gap-1.5">
+              <span id="starter-unit-label" class="text-sm font-medium text-slate-700">
+                Pick your estimation units
+              </span>
+              <span
+                id="starter-unit-chips"
+                class="flex flex-wrap gap-1"
+                role="group"
+                aria-labelledby="starter-unit-label"
               >
-                Set start
+                <button type="button" data-unit="h" class="rounded-md px-2.5 py-1 text-xs font-medium">Hours</button>
+                <button type="button" data-unit="d" class="rounded-md px-2.5 py-1 text-xs font-medium">Days</button>
+                <button type="button" data-unit="w" class="rounded-md px-2.5 py-1 text-xs font-medium">Weeks</button>
+              </span>
+            </div>
+            <div id="starter-method-step" class="hidden flex flex-col gap-1.5">
+              <span id="starter-method-label" class="text-sm font-medium text-slate-700">
+                Pick your estimation scale
+              </span>
+              <span
+                id="starter-method-chips"
+                class="flex flex-wrap gap-1"
+                role="group"
+                aria-labelledby="starter-method-label"
+              >
+                <button type="button" data-method="fib" class="rounded-md px-2.5 py-1 text-xs font-medium">Fibonacci</button>
+                <button type="button" data-method="lin" class="rounded-md px-2.5 py-1 text-xs font-medium">Linear</button>
+              </span>
+            </div>
+            <div id="starter-ready-step" class="hidden">
+              <button
+                id="get-started-btn"
+                type="button"
+                class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Enter your first task
               </button>
             </div>
           </div>
-          <div id="starter-unit-step" class="hidden flex flex-col gap-1.5">
-            <span id="starter-unit-label" class="text-sm font-medium text-slate-700">
-              Pick your estimation units
-            </span>
-            <span
-              id="starter-unit-chips"
-              class="flex flex-wrap gap-1"
-              role="group"
-              aria-labelledby="starter-unit-label"
-            >
-              <button type="button" data-unit="h" class="rounded-md px-2.5 py-1 text-xs font-medium">Hours</button>
-              <button type="button" data-unit="d" class="rounded-md px-2.5 py-1 text-xs font-medium">Days</button>
-              <button type="button" data-unit="w" class="rounded-md px-2.5 py-1 text-xs font-medium">Weeks</button>
-            </span>
-          </div>
-          <div id="starter-method-step" class="hidden flex flex-col gap-1.5">
-            <span id="starter-method-label" class="text-sm font-medium text-slate-700">
-              Pick your estimation scale
-            </span>
-            <span
-              id="starter-method-chips"
-              class="flex flex-wrap gap-1"
-              role="group"
-              aria-labelledby="starter-method-label"
-            >
-              <button type="button" data-method="fib" class="rounded-md px-2.5 py-1 text-xs font-medium">Fibonacci</button>
-              <button type="button" data-method="lin" class="rounded-md px-2.5 py-1 text-xs font-medium">Linear</button>
-            </span>
-          </div>
-          <div id="starter-ready-step" class="hidden">
-            <button
-              id="get-started-btn"
-              type="button"
-              class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            >
-              Enter your first task
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <div id="planner-main" class="hidden">
+      <div id="planner-main">
       <section
-        id="first-task-guide"
-        class="mb-4 rounded-xl border border-slate-200 bg-white px-6 py-5 shadow-sm"
+        id="project-start-section"
+        class="mb-4 scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8"
       >
-        <h2 class="text-sm font-medium text-slate-800">
-          Enter your task and make a likely case (low bound) and worst case (high bound) estimate.
-        </h2>
-      </section>
-      <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
-        <div id="task-setup-bar" class="hidden flex items-start gap-3 border-b border-slate-100 px-4 py-3">
+        <div class="flex flex-wrap items-end gap-3 px-4 py-3">
           <div class="relative flex flex-col gap-0.5">
             <label for="start-date" class="text-sm font-medium leading-5 text-slate-700">Start date</label>
             <div class="flex items-center gap-1">
               <input
                 id="start-date"
                 type="date"
-                class="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                class="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               />
               <button
                 id="calendar-menu-btn"
@@ -314,7 +296,9 @@
             </div>
           </div>
         </div>
+      </section>
 
+      <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div
           id="plan-locked-banner"
           class="hidden border-b border-emerald-100 bg-emerald-50/70 px-4 py-2"
@@ -335,64 +319,78 @@
             class="hidden grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
           >
             <span class="border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700">Tasks</span>
-            <span class="estimate-row flex flex-col gap-0.5">
-              <span class="flex h-5 items-baseline gap-2">
-                <span data-estimates-title class="text-sm font-medium leading-5 text-slate-700">Estimates</span>
-                <span
-                  id="estimates-locked-badge"
-                  class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
-                >Locked</span>
-                <span data-estimate-settings class="relative">
-                  <button
-                    id="estimate-settings-btn"
-                    type="button"
-                    class="rounded-md px-1 py-0 text-xs font-medium leading-5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                    aria-controls="estimate-settings-menu"
-                  >
-                    <span id="estimate-settings-label">Fibonacci · Days · Mode · P95</span>
-                  </button>
-                  <div
-                    id="estimate-settings-menu"
-                    class="absolute left-0 top-full z-20 mt-1 hidden min-w-[14rem] rounded-md border border-slate-200 bg-white p-3 shadow-sm"
-                    hidden
-                  >
-                    <div class="flex flex-col gap-2">
-                      <div class="flex flex-col gap-1">
-                        <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Scale</span>
-                        <span id="method-chips" class="flex gap-1" role="group" aria-label="Estimate scale">
-                          <button type="button" data-method="fib" class="rounded-md px-2 py-0.5 text-xs font-medium">Fibonacci</button>
-                          <button type="button" data-method="lin" class="rounded-md px-2 py-0.5 text-xs font-medium">Linear</button>
-                        </span>
-                      </div>
-                      <div class="flex flex-col gap-1">
-                        <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Unit</span>
-                        <span id="unit-chips" class="flex gap-1" role="group" aria-label="Estimate unit">
-                          <button type="button" data-unit="h" class="rounded-md px-2 py-0.5 text-xs font-medium">Hours</button>
-                          <button type="button" data-unit="d" class="rounded-md px-2 py-0.5 text-xs font-medium">Days</button>
-                          <button type="button" data-unit="w" class="rounded-md px-2 py-0.5 text-xs font-medium">Weeks</button>
-                        </span>
-                      </div>
-                      <div class="flex flex-col gap-1">
-                        <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Low</span>
-                        <span id="low-chips" class="flex gap-1" role="group" aria-label="Low bound statistic">
-                          <button type="button" data-low="mode" class="rounded-md px-2 py-0.5 text-xs font-medium">Mode</button>
-                          <button type="button" data-low="avg" class="rounded-md px-2 py-0.5 text-xs font-medium">Average</button>
-                        </span>
-                      </div>
-                      <div class="flex flex-col gap-1">
-                        <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">High</span>
-                        <span id="high-chips" class="flex gap-1" role="group" aria-label="High bound percentile">
-                          <button type="button" data-high="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
-                          <button type="button" data-high="95" class="rounded-md px-2 py-0.5 text-xs font-medium">P95</button>
-                        </span>
+            <span class="estimate-row flex items-end gap-4">
+              <span
+                data-estimates-low-header
+                class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
+              >
+                Likely
+              </span>
+              <span class="relative min-w-0 flex-1">
+                <span class="flex h-5 items-baseline gap-2">
+                  <span data-estimates-title class="text-sm font-medium leading-5 text-slate-700">Scale</span>
+                  <span
+                    id="estimates-locked-badge"
+                    class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                  >Locked</span>
+                  <span data-estimate-settings class="relative">
+                    <button
+                      id="estimate-settings-btn"
+                      type="button"
+                      class="rounded-md px-1 py-0 text-xs font-medium leading-5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-controls="estimate-settings-menu"
+                    >
+                      <span id="estimate-settings-label">Fibonacci · Days · Mode · P95</span>
+                    </button>
+                    <div
+                      id="estimate-settings-menu"
+                      class="absolute left-0 top-full z-20 mt-1 hidden min-w-[14rem] rounded-md border border-slate-200 bg-white p-3 shadow-sm"
+                      hidden
+                    >
+                      <div class="flex flex-col gap-2">
+                        <div class="flex flex-col gap-1">
+                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Scale</span>
+                          <span id="method-chips" class="flex gap-1" role="group" aria-label="Estimate scale">
+                            <button type="button" data-method="fib" class="rounded-md px-2 py-0.5 text-xs font-medium">Fibonacci</button>
+                            <button type="button" data-method="lin" class="rounded-md px-2 py-0.5 text-xs font-medium">Linear</button>
+                          </span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Unit</span>
+                          <span id="unit-chips" class="flex gap-1" role="group" aria-label="Estimate unit">
+                            <button type="button" data-unit="h" class="rounded-md px-2 py-0.5 text-xs font-medium">Hours</button>
+                            <button type="button" data-unit="d" class="rounded-md px-2 py-0.5 text-xs font-medium">Days</button>
+                            <button type="button" data-unit="w" class="rounded-md px-2 py-0.5 text-xs font-medium">Weeks</button>
+                          </span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Likely</span>
+                          <span id="low-chips" class="flex gap-1" role="group" aria-label="Likely-case statistic">
+                            <button type="button" data-low="mode" class="rounded-md px-2 py-0.5 text-xs font-medium">Mode</button>
+                            <button type="button" data-low="avg" class="rounded-md px-2 py-0.5 text-xs font-medium">Average</button>
+                          </span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Worst</span>
+                          <span id="high-chips" class="flex gap-1" role="group" aria-label="Worst-case percentile">
+                            <button type="button" data-high="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
+                            <button type="button" data-high="95" class="rounded-md px-2 py-0.5 text-xs font-medium">P95</button>
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </span>
                 </span>
+                <span data-estimates-hint class="hidden font-normal text-slate-400"></span>
               </span>
-              <span data-estimates-hint class="hidden font-normal text-slate-400"></span>
+              <span
+                data-estimates-high-header
+                class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
+              >
+                Worst
+              </span>
             </span>
             <span data-actions-header class="w-10 border-l border-slate-100 pl-3">
               <span class="sr-only">Actions</span>
@@ -402,22 +400,11 @@
           <ul id="task-list" class="divide-y divide-slate-100"></ul>
         </div>
 
-        <div id="guide-skip-row" class="flex justify-end border-t border-slate-100 px-4 py-3">
-          <button
-            id="skip-estimation-btn"
-            type="button"
-            disabled
-            class="inline-flex items-center rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
-          >
-            Skip estimation
-          </button>
-        </div>
-
-        <div id="add-task-footer" class="hidden border-t border-slate-100 px-4 py-3">
+        <div id="add-task-footer" class="border-t border-slate-100 px-4 py-3">
           <button
             id="add-task-bottom"
             type="button"
-            class="hidden rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             + Add task
           </button>
@@ -425,7 +412,7 @@
 
       </section>
 
-      <section id="known-dates-section" class="mt-4 hidden scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
+      <section id="known-dates-section" class="mt-4 scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="border-b border-slate-100 px-4 py-3">
           <div class="flex h-5 items-baseline gap-2">
             <h2 class="text-sm font-medium text-slate-700">Fixed Calendar Dates</h2>
@@ -476,7 +463,7 @@
       </div>
 
       <div class="mt-8 space-y-4">
-      <section id="forecast-bar" class="mx-auto hidden w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
+      <section id="forecast-bar" class="mx-auto w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div id="forecast-header" class="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
           <h2 class="text-sm font-medium text-slate-700">Forecast</h2>
         </div>
@@ -860,6 +847,7 @@
       const workflowBarEl = document.getElementById("workflow-bar");
       const workflowRailListEl = document.getElementById("workflow-rail-list");
       const workflowBarListEl = document.getElementById("workflow-bar-list");
+      const getStartedStackEl = document.getElementById("get-started-stack");
       const getStartedSectionEl = document.getElementById("get-started-section");
       const plannerMainEl = document.getElementById("planner-main");
       const starterStartDateEl = document.getElementById("starter-start-date");
@@ -868,7 +856,6 @@
       const starterUnitStepEl = document.getElementById("starter-unit-step");
       const starterMethodStepEl = document.getElementById("starter-method-step");
       const starterReadyStepEl = document.getElementById("starter-ready-step");
-      const starterLaterHintEl = document.getElementById("starter-later-hint");
       const starterUnitChipsEl = document.getElementById("starter-unit-chips");
       const starterMethodChipsEl = document.getElementById("starter-method-chips");
       const getStartedBtn = document.getElementById("get-started-btn");
@@ -974,7 +961,7 @@
       let workflowViewedStep = "define";
       let workflowScrollLockUntil = 0;
       let workflowScrollRaf = null;
-      let hasStarted = false;
+      let hasStarted = true;
       let starterUnit = null;
       let starterMethod = null;
       // date → unit → scale → ready (Enter your first task)
@@ -1754,7 +1741,7 @@
             showTrackingPlanPoints: false,
             lockedBaselineRaw: null,
             simSeed: null,
-            hasStarted: false,
+            hasStarted: true,
             guideSkipped: false,
           };
         }
@@ -1946,7 +1933,7 @@
           lockedBaseline = null;
           simSeed = null;
           rngNext = null;
-          hasStarted = false;
+          hasStarted = true;
           guideSkipped = false;
         } else {
           applyTasks(doc.records);
@@ -1968,28 +1955,14 @@
           lockedBaseline = parseLockedBaseline(doc.lockedBaselineRaw);
           simSeed = lockedBaseline?.seed ?? doc.simSeed;
           rngNext = null;
-          hasStarted = Boolean(doc.hasStarted);
+          hasStarted = true;
           guideSkipped = Boolean(doc.guideSkipped);
         }
-        if (!hasStarted) {
-          starterUnit = null;
-          starterMethod = null;
-          starterStep = "date";
-        } else {
-          starterUnit = estimateUnit;
-          starterMethod = estimateMethod;
-          starterStep = "ready";
-        }
-        let seeded = false;
-        if (hasStarted) {
-          seeded = ensureStarterTask();
-          ensureStarterKnown();
-        } else {
-          applyTasks([]);
-          applyKnown([]);
-          nextId = 1;
-          knownNextId = 1;
-        }
+        starterUnit = estimateUnit;
+        starterMethod = estimateMethod;
+        starterStep = "ready";
+        const seeded = ensureStarterTask();
+        ensureStarterKnown();
         runsSliderEl.value = String(runs);
         runsLabelEl.textContent = runs.toLocaleString("en-US");
         startDateEl.value = startDate;
@@ -2033,10 +2006,43 @@
         }
       }
 
+      // Keep the intro stack optically high-centered as steps grow.
+      const GET_STARTED_OPTICAL_Y = 0.4;
+
+      function balanceGetStartedCard({ animate = true } = {}) {
+        if (!getStartedStackEl || hasStarted) return;
+        if (!appShellEl?.classList.contains("intro-stage")) return;
+        const parent = getStartedStackEl.offsetParent;
+        if (!parent) return;
+        const parentRect = parent.getBoundingClientRect();
+        const cardRect = getStartedStackEl.getBoundingClientRect();
+        const targetMid = window.innerHeight * GET_STARTED_OPTICAL_Y;
+        const currentMid = (cardRect.top + cardRect.bottom) / 2;
+        const nextTop = Math.max(
+          16,
+          cardRect.top - parentRect.top + (targetMid - currentMid),
+        );
+        const reduce = prefersReducedMotion() || !animate;
+        if (reduce) getStartedStackEl.style.transition = "none";
+        else getStartedStackEl.style.transition = "";
+        getStartedStackEl.classList.add("gs-pinned");
+        getStartedStackEl.style.top = `${nextTop}px`;
+        getStartedStackEl.style.transform = "none";
+      }
+
+      function unpinGetStartedCard() {
+        if (!getStartedStackEl) return;
+        getStartedStackEl.classList.remove("gs-pinned");
+        getStartedStackEl.style.top = "";
+        getStartedStackEl.style.transition = "";
+        getStartedStackEl.style.transform = "";
+      }
+
       function pulseStarterStep(el) {
         if (!el) return;
         if (prefersReducedMotion()) {
           el.classList.remove("hidden", "planner-chrome-enter", "starting");
+          balanceGetStartedCard({ animate: false });
           return;
         }
         el.classList.add("planner-chrome-enter", "starting");
@@ -2044,133 +2050,37 @@
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             el.classList.remove("starting");
-            setTimeout(() => el.classList.remove("planner-chrome-enter"), 450);
+            balanceGetStartedCard({ animate: true });
+            setTimeout(() => el.classList.remove("planner-chrome-enter"), 320);
           });
         });
       }
 
       let starterEnterDone = false;
       function maybeAnimateStarterEnter() {
-        if (starterEnterDone || hasStarted || !getStartedSectionEl) return;
+        if (starterEnterDone || hasStarted || !getStartedStackEl) return;
         starterEnterDone = true;
-        if (prefersReducedMotion()) return;
+        unpinGetStartedCard();
+        if (prefersReducedMotion()) {
+          balanceGetStartedCard({ animate: false });
+          return;
+        }
         syncIntroStageLayout();
-        getStartedSectionEl.classList.add("intro-slide", "starting");
-        // Commit the "from" transform before releasing so the path stays vertical.
-        void getStartedSectionEl.offsetWidth;
+        getStartedStackEl.classList.add("intro-slide", "starting");
+        void getStartedStackEl.offsetWidth;
         requestAnimationFrame(() => {
-          getStartedSectionEl.classList.remove("starting");
-          setTimeout(() => getStartedSectionEl.classList.remove("intro-slide"), 450);
+          getStartedStackEl.classList.remove("starting");
+          setTimeout(() => {
+            getStartedStackEl.classList.remove("intro-slide");
+            balanceGetStartedCard({ animate: false });
+          }, 300);
         });
       }
 
       function syncIntroStageLayout() {
         if (!appShellEl) return;
-        if (introLeaveActive) return;
-        const stage = !hasStarted
-          ? "first"
-          : guideBooted
-            ? revealedStage
-            : guideStage();
-        const inIntro =
-          !hasStarted || (lockedBaseline == null && stage === "first");
-        appShellEl.classList.toggle("intro-stage", inIntro);
-      }
-
-      let introLeaveActive = false;
-      let introLeaveTimer = null;
-
-      function cancelIntroLeave() {
-        if (introLeaveTimer != null) {
-          clearTimeout(introLeaveTimer);
-          introLeaveTimer = null;
-        }
-        introLeaveActive = false;
-        const subject = document.getElementById("tasks-section") || plannerMainEl;
-        if (subject) {
-          subject.classList.remove("intro-flip");
-          subject.style.transition = "";
-          subject.style.transform = "";
-        }
-        document.getElementById("first-task-guide")?.classList.remove("intro-fade-out");
-        document.getElementById("guide-skip-row")?.classList.remove("intro-fade-out");
-      }
-
-      // Fade the first-step chrome, then FLIP the surviving tasks card into
-      // the full layout so the entered task never blinks away.
-      function leaveIntroStageAnimated({ onBeforeFlip, onDone } = {}) {
-        if (!appShellEl?.classList.contains("intro-stage")) {
-          onBeforeFlip?.();
-          onDone?.();
-          return;
-        }
-        if (prefersReducedMotion()) {
-          appShellEl.classList.remove("intro-stage");
-          onBeforeFlip?.();
-          onDone?.();
-          return;
-        }
-
-        introLeaveActive = true;
-        const guide = document.getElementById("first-task-guide");
-        const skip = document.getElementById("guide-skip-row");
-        const subject = document.getElementById("tasks-section") || plannerMainEl;
-
-        for (const el of [guide, skip]) {
-          if (el && !el.classList.contains("hidden")) el.classList.add("intro-fade-out");
-        }
-
-        introLeaveTimer = setTimeout(() => {
-          introLeaveTimer = null;
-          const first = subject?.getBoundingClientRect();
-
-          if (guide) {
-            guide.classList.add("hidden");
-            guide.classList.remove("intro-fade-out", "planner-chrome-enter", "starting");
-          }
-          if (skip) {
-            skip.classList.add("hidden");
-            skip.classList.remove("intro-fade-out", "planner-chrome-enter", "starting");
-          }
-
-          appShellEl.classList.remove("intro-stage");
-          onBeforeFlip?.();
-
-          if (!subject || !first) {
-            introLeaveActive = false;
-            onDone?.();
-            return;
-          }
-
-          const last = subject.getBoundingClientRect();
-          const dx = first.left - last.left;
-          const dy = first.top - last.top;
-          subject.classList.add("intro-flip");
-          subject.style.transition = "none";
-          subject.style.transform = `translate(${dx}px, ${dy}px)`;
-          void subject.offsetWidth;
-          subject.style.transition =
-            "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
-          subject.style.transform = "translate(0px, 0px)";
-
-          const finish = () => {
-            subject.classList.remove("intro-flip");
-            subject.style.transition = "";
-            subject.style.transform = "";
-            introLeaveActive = false;
-            onDone?.();
-          };
-          const onEnd = (event) => {
-            if (event.target !== subject || event.propertyName !== "transform") return;
-            subject.removeEventListener("transitionend", onEnd);
-            finish();
-          };
-          subject.addEventListener("transitionend", onEnd);
-          introLeaveTimer = setTimeout(() => {
-            subject.removeEventListener("transitionend", onEnd);
-            finish();
-          }, 580);
-        }, 200);
+        // Only the get-started stack is centered; the planner uses the full shell.
+        appShellEl.classList.toggle("intro-stage", !hasStarted);
       }
 
       function showStarterStep(el, show, animate) {
@@ -2212,26 +2122,6 @@
           rank >= 3,
           animateStep === "ready",
         );
-
-        // One hint that sits under the active question, above its controls.
-        if (starterLaterHintEl) {
-          const afterEl =
-            starterStep === "date"
-              ? starterDateStepEl?.querySelector("label")
-              : starterStep === "unit"
-                ? document.getElementById("starter-unit-label")
-                : starterStep === "scale"
-                  ? document.getElementById("starter-method-label")
-                  : null;
-          if (afterEl) {
-            starterLaterHintEl.classList.remove("hidden");
-            if (starterLaterHintEl.previousElementSibling !== afterEl) {
-              afterEl.after(starterLaterHintEl);
-            }
-          } else {
-            starterLaterHintEl.classList.add("hidden");
-          }
-        }
       }
 
       function advanceStarterTo(step) {
@@ -2261,8 +2151,17 @@
       }
 
       function clearPlannerIntroClasses() {
-        getStartedSectionEl?.classList.remove("gs-exit", "intro-slide", "starting");
-        for (const el of [plannerMainEl, workflowBarEl, workflowRailEl]) {
+        getStartedStackEl?.classList.remove("gs-exit", "intro-slide", "starting");
+        unpinGetStartedCard();
+        for (const el of [
+          plannerMainEl,
+          workflowBarEl,
+          workflowRailEl,
+          document.getElementById("project-start-section"),
+          document.getElementById("tasks-section"),
+          knownDatesSectionEl,
+          forecastBarEl,
+        ]) {
           el?.classList.remove("planner-chrome-enter", "starting");
         }
       }
@@ -2272,7 +2171,6 @@
           clearTimeout(plannerIntroTimer);
           plannerIntroTimer = null;
         }
-        cancelIntroLeave();
         clearPlannerIntroClasses();
       }
 
@@ -2292,19 +2190,16 @@
         return 0;
       }
 
-      // First screen is task name + estimate together. Skip or a finished
-      // estimate opens the rest of task entry; a finished estimate also opens
-      // dates and simulate.
+      // After get-started: tasks + calendar are always available.
+      // "full" means forecast/simulate is ready to show.
       function guideStage() {
         if (!hasStarted) return "first";
         if (lockedBaseline != null || tasks.some(taskHasRange)) return "full";
         const entered = tasks.filter(
           (task) => task.name.trim() || task.mode != null || task.p90 != null,
         );
-        if (guideSkipped || entered.length > 1) {
-          return tasks.some(taskHasBothBounds) ? "full" : "tasks";
-        }
-        return "first";
+        if (entered.length === 0) return "tasks";
+        return tasks.some(taskHasBothBounds) ? "full" : "tasks";
       }
 
       function resetGuideFlow() {
@@ -2313,30 +2208,10 @@
         guideBooted = false;
         hasCommittedTaskLine = false;
         pendingGuideFocusId = null;
-        cancelIntroLeave();
         if (guideRevealTimer != null) {
           clearTimeout(guideRevealTimer);
           guideRevealTimer = null;
         }
-      }
-
-      function hasNamedTask() {
-        return tasks.some((task) => task.name.trim());
-      }
-
-      function syncSkipEstimationBtn() {
-        const btn = document.getElementById("skip-estimation-btn");
-        if (!btn) return;
-        const canSkip =
-          hasStarted && !guideSkipped && guideStage() === "first" && hasNamedTask();
-        btn.disabled = !canSkip;
-      }
-
-      function skipEstimation() {
-        if (guideSkipped || guideStage() !== "first" || !hasNamedTask()) return;
-        guideSkipped = true;
-        writeHash();
-        syncGuideChrome();
       }
 
       function pulseReveal(els) {
@@ -2357,7 +2232,7 @@
             for (const el of list) el.classList.remove("starting");
             setTimeout(() => {
               for (const el of list) el.classList.remove("planner-chrome-enter");
-            }, 360);
+            }, 300);
           });
         });
       }
@@ -2389,119 +2264,54 @@
 
       function applyGuideVisibility(stage, animate) {
         const tracking = lockedBaseline != null;
-        const showEntry = tracking || stage === "tasks" || stage === "full";
-        const showDownstream = tracking || stage === "full";
-        const showFirst = !tracking && stage === "first";
-        const showWorkflow = tracking || stage !== "first";
+        const showPlanner = hasStarted;
+        const showEntry = showPlanner && !tracking;
         const appear = [];
-        const consider = (el, show) => {
+        const consider = (el, show, { forceAnimate = false } = {}) => {
           if (!el) return;
           if (!show) {
             el.classList.add("hidden");
-            el.classList.remove("planner-chrome-enter", "starting", "intro-fade-out");
+            el.classList.remove("planner-chrome-enter", "starting");
             return;
           }
-          if (animate && el.classList.contains("hidden")) appear.push(el);
-          else el.classList.remove("hidden");
-        };
-
-        const leavingIntro =
-          animate &&
-          !showFirst &&
-          Boolean(appShellEl?.classList.contains("intro-stage"));
-
-        const applyChrome = () => {
-          syncSkipEstimationBtn();
-          consider(document.getElementById("task-setup-bar"), showEntry);
-          consider(columnHeadersEl, true);
-          consider(
-            columnHeadersEl?.querySelector("[data-estimate-settings]"),
-            showEntry && !tracking,
-          );
-          consider(
-            columnHeadersEl?.querySelector("[data-actions-header]"),
-            showEntry && !tracking,
-          );
-          consider(
-            columnHeadersEl?.querySelector("[data-estimates-hint]"),
-            false,
-          );
-          consider(document.getElementById("add-task-footer"), showEntry && !tracking);
-          consider(addTaskBottomBtn, showEntry && !tracking);
-
-          if (workflowBarEl) {
-            if (!showWorkflow) {
-              workflowBarEl.classList.add("hidden");
-              workflowBarEl.classList.remove("planner-chrome-enter", "starting");
-            } else if (hasStarted) {
-              if (animate && workflowBarEl.classList.contains("hidden")) {
-                appear.push(workflowBarEl);
-              } else {
-                workflowBarEl.classList.remove("hidden");
-              }
-            }
-          }
-          if (workflowRailEl) {
-            if (!showWorkflow) {
-              workflowRailEl.classList.remove("lg:block");
-              workflowRailEl.classList.add("hidden");
-              workflowRailEl.classList.remove("planner-chrome-enter", "starting");
-              appShellEl?.classList.remove(
-                "lg:grid",
-                "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
-                "lg:items-start",
-                "lg:gap-6",
-              );
-            } else if (hasStarted) {
-              workflowRailEl.classList.remove("hidden");
-              workflowRailEl.classList.add("lg:block");
-              appShellEl?.classList.add(
-                "lg:grid",
-                "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
-                "lg:items-start",
-                "lg:gap-6",
-              );
-            }
-          }
-          for (const el of taskListEl?.querySelectorAll("[data-guide-estimate]") || []) {
-            consider(el, true);
-          }
-          for (const el of taskListEl?.querySelectorAll("[data-guide-actions]") || []) {
-            consider(el, showEntry && !tracking);
-          }
-          consider(knownDatesSectionEl, showDownstream);
-          consider(forecastBarEl, showDownstream);
-
-          if (!tracking && taskListEl) {
-            const cols = showEntry
-              ? "minmax(10rem,1fr) auto auto"
-              : "minmax(10rem,1fr) auto";
-            for (const li of taskListEl.querySelectorAll(":scope > li")) {
-              li.style.gridTemplateColumns = cols;
-            }
-            if (columnHeadersEl) columnHeadersEl.style.gridTemplateColumns = cols;
+          if ((animate || forceAnimate) && el.classList.contains("hidden")) {
+            appear.push(el);
+          } else {
+            el.classList.remove("hidden");
           }
         };
 
-        if (leavingIntro) {
-          leaveIntroStageAnimated({
-            onBeforeFlip: () => {
-              applyChrome();
-            },
-            onDone: () => {
-              if (appear.length) pulseReveal(appear);
-              if (showEntry) focusPendingEstimate();
-            },
-          });
-          return;
+        consider(document.getElementById("project-start-section"), showPlanner);
+        consider(columnHeadersEl, showPlanner);
+        consider(
+          columnHeadersEl?.querySelector("[data-estimate-settings]"),
+          showEntry,
+        );
+        consider(
+          columnHeadersEl?.querySelector("[data-actions-header]"),
+          showEntry,
+        );
+        consider(columnHeadersEl?.querySelector("[data-estimates-hint]"), false);
+        consider(document.getElementById("add-task-footer"), showEntry);
+        consider(addTaskBottomBtn, showEntry);
+
+        for (const el of taskListEl?.querySelectorAll("[data-guide-estimate]") || []) {
+          consider(el, true);
+        }
+        for (const el of taskListEl?.querySelectorAll("[data-guide-actions]") || []) {
+          consider(el, showEntry);
+        }
+        consider(knownDatesSectionEl, showPlanner);
+        consider(forecastBarEl, showPlanner);
+
+        if (!tracking && taskListEl) {
+          const cols = "minmax(10rem,1fr) auto auto";
+          for (const li of taskListEl.querySelectorAll(":scope > li")) {
+            li.style.gridTemplateColumns = cols;
+          }
+          if (columnHeadersEl) columnHeadersEl.style.gridTemplateColumns = cols;
         }
 
-        consider(
-          document.getElementById("first-task-guide"),
-          showFirst,
-        );
-        consider(document.getElementById("guide-skip-row"), showFirst);
-        applyChrome();
         if (appear.length) pulseReveal(appear);
         syncIntroStageLayout();
         if (showEntry) focusPendingEstimate();
@@ -2562,52 +2372,55 @@
       }
 
       function syncGetStartedVisibility({ animateEnter = false } = {}) {
-        const showStarter = !hasStarted;
+        // Get-started is retired; the planner shell is always the landing view.
+        hasStarted = true;
         if (!animateEnter) cancelPlannerIntro();
 
-        if (getStartedSectionEl) {
-          getStartedSectionEl.classList.toggle("hidden", !showStarter);
-          if (!showStarter) getStartedSectionEl.classList.remove("gs-exit");
-        }
-        if (plannerMainEl) {
-          plannerMainEl.classList.toggle("hidden", showStarter);
-        }
-        // Workflow stays off through the centered first-task step.
-        const showWorkflowChrome =
-          !showStarter && lockedBaseline == null
-            ? guideBooted
-              ? revealedStage !== "first"
-              : guideStage() !== "first"
-            : !showStarter;
-        if (workflowBarEl) {
-          workflowBarEl.classList.toggle("hidden", !showWorkflowChrome);
-        }
-        if (workflowRailEl) {
-          workflowRailEl.classList.toggle("lg:block", showWorkflowChrome);
-          workflowRailEl.classList.toggle("hidden", !showWorkflowChrome);
-        }
+        getStartedStackEl?.classList.add("hidden");
+        getStartedStackEl?.setAttribute("hidden", "");
+        plannerMainEl?.classList.remove("hidden");
+        workflowBarEl?.classList.remove("hidden");
+        workflowRailEl?.classList.remove("hidden");
+        workflowRailEl?.classList.add("lg:block");
         if (appShellEl) {
-          appShellEl.classList.toggle("lg:grid", showWorkflowChrome);
-          appShellEl.classList.toggle(
+          appShellEl.classList.remove("intro-stage");
+          appShellEl.classList.add(
+            "lg:grid",
             "lg:grid-cols-[12.5rem_minmax(0,1fr)]",
-            showWorkflowChrome,
+            "lg:items-start",
+            "lg:gap-6",
           );
-          appShellEl.classList.toggle("lg:items-start", showWorkflowChrome);
-          appShellEl.classList.toggle("lg:gap-6", showWorkflowChrome);
         }
-        syncIntroStageLayout();
 
-        if (!showStarter && animateEnter) {
-          plannerMainEl?.classList.add("planner-chrome-enter", "starting");
+        if (animateEnter) {
+          const enterEls = [
+            document.getElementById("project-start-section"),
+            document.getElementById("tasks-section"),
+            knownDatesSectionEl,
+            forecastBarEl,
+            workflowBarEl,
+            workflowRailEl,
+          ].filter(Boolean);
+          for (const el of enterEls) {
+            el.classList.add("planner-chrome-enter", "starting");
+          }
         }
       }
 
       function finishPlannerEnter() {
-        plannerMainEl?.classList.remove("starting");
+        const enterEls = [
+          document.getElementById("project-start-section"),
+          document.getElementById("tasks-section"),
+          knownDatesSectionEl,
+          forecastBarEl,
+          workflowBarEl,
+          workflowRailEl,
+        ].filter(Boolean);
+        for (const el of enterEls) el.classList.remove("starting");
         plannerIntroTimer = setTimeout(() => {
           plannerIntroTimer = null;
-          plannerMainEl?.classList.remove("planner-chrome-enter");
-        }, 480);
+          for (const el of enterEls) el.classList.remove("planner-chrome-enter");
+        }, 320);
       }
 
       function startPlanner() {
@@ -2625,8 +2438,8 @@
         const focusTaskId = tasks[0]?.id;
         const canAnimate =
           !prefersReducedMotion() &&
-          getStartedSectionEl &&
-          !getStartedSectionEl.classList.contains("hidden");
+          getStartedStackEl &&
+          !getStartedStackEl.classList.contains("hidden");
 
         if (!canAnimate) {
           render({ focusTaskId });
@@ -2634,17 +2447,16 @@
         }
 
         cancelPlannerIntro();
-        getStartedSectionEl.classList.add("gs-exit");
+        getStartedStackEl.classList.add("gs-exit");
         plannerIntroTimer = setTimeout(() => {
           plannerIntroTimer = null;
           render({ focusTaskId, animateEnter: true });
-          // Keep starting styles for a frame, then release so the enter transition runs.
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               finishPlannerEnter();
             });
           });
-        }, 240);
+        }, 200);
       }
 
       function createTask(name = "") {
@@ -3138,7 +2950,6 @@
         const task = tasks.find((t) => t.id === id);
         if (task) task.name = name;
         writeHash();
-        syncSkipEstimationBtn();
       }
 
       function knownIndex(id) {
@@ -3901,7 +3712,6 @@
         let defineStatus = "current";
         let defineSub = "Add tasks & bounds";
         const stage = guideStage();
-        if (!tasksReady && stage === "first") defineSub = "First task & estimate";
         if (tasksReady) {
           defineStatus = "done";
           defineSub = `${ready.length} ${ready.length === 1 ? "task" : "tasks"} ready`;
@@ -4090,7 +3900,8 @@
         const isLocked = lockedBaseline != null;
         return steps.filter((step) => {
           if (step.id === "define") return true;
-          if (step.id === "known" || step.id === "simulate") return stage === "full";
+          if (step.id === "known") return hasStarted || isLocked;
+          if (step.id === "simulate") return hasStarted || isLocked;
           if (step.id === "lock") return Boolean(hasSim || isLocked);
           if (step.id === "track") return isLocked;
           return false;
@@ -4357,7 +4168,7 @@
           return;
         }
         if (tasks.length === 0 || (ready.length === 0 && incomplete.length === 0)) {
-          setForecastStatus("Add a task and set a low and high bound to see a forecast.");
+          setForecastStatus("Enter a task with a likely case and worst case to enable Simulate.");
           return;
         }
         if (incomplete.length > 0) {
@@ -7848,7 +7659,10 @@
         input.inputMode = "decimal";
         input.autocomplete = "off";
         input.dataset.bound = which;
-        input.setAttribute("aria-label", which === "low" ? "Low bound" : "High bound");
+        input.setAttribute(
+          "aria-label",
+          which === "low" ? "Likely case (low bound)" : "Worst case (high bound)",
+        );
         input.placeholder = which === "low" ? "Low" : "High";
         input.value = formatEstimateInput(which === "low" ? task.mode : task.p90);
         input.readOnly = locked;
@@ -8156,6 +7970,12 @@
           actionsHeader.dataset.actionsHeader = "1";
         }
         const estimatesTitle = estimatesHeader.querySelector("[data-estimates-title]");
+        const estimatesLowHeader = estimatesHeader.querySelector(
+          "[data-estimates-low-header]",
+        );
+        const estimatesHighHeader = estimatesHeader.querySelector(
+          "[data-estimates-high-header]",
+        );
         const estimateSettingsWrap = estimatesHeader.querySelector("[data-estimate-settings]");
         const estimatesHint = estimatesHeader.querySelector("[data-estimates-hint]");
         for (const el of columnHeadersEl.querySelectorAll(
@@ -8174,23 +7994,23 @@
         if (estimateSettingsWrap) estimateSettingsWrap.classList.toggle("hidden", tracking);
         if (tracking) setEstimateSettingsOpen(false);
         if (tracking) {
-          if (estimatesTitle) {
-            estimatesTitle.replaceChildren();
-            const lowLabel = document.createElement("span");
-            lowLabel.textContent = "Low";
-            const highLabel = document.createElement("span");
-            highLabel.className = "font-normal text-slate-400";
-            highLabel.textContent = "High";
-            estimatesTitle.className =
-              "flex h-5 items-baseline gap-3 text-sm font-medium leading-5 text-slate-700";
-            estimatesTitle.append(lowLabel, highLabel);
+          // Compact locked headers: Likely / Worst over the frozen values.
+          if (estimatesLowHeader) {
+            estimatesLowHeader.textContent = "Likely";
+            estimatesLowHeader.classList.remove("hidden");
           }
-          // Banner already says locked; keep this cell as compact Low/High labels only.
+          if (estimatesHighHeader) {
+            estimatesHighHeader.textContent = "Worst";
+            estimatesHighHeader.classList.remove("hidden");
+          }
+          if (estimatesTitle) {
+            estimatesTitle.className = "text-sm font-medium leading-5 text-slate-700";
+            estimatesTitle.textContent = "Estimates";
+          }
           if (estimatesHint) {
             estimatesHint.replaceChildren();
             estimatesHint.classList.add("hidden");
           }
-          // Keep the Locked badge visible but out of the narrow Low/High track.
           if (estimatesLockedBadgeEl && tasksLabel && !tasksLabel.contains(estimatesLockedBadgeEl)) {
             tasksLabel.classList.add("flex", "items-center", "gap-2");
             tasksLabel.append(estimatesLockedBadgeEl);
@@ -8227,15 +8047,22 @@
           effortHeader.textContent = "Effort";
           columnHeadersEl.insertBefore(effortHeader, actionsHeader);
         } else {
+          if (estimatesLowHeader) {
+            estimatesLowHeader.textContent = "Likely";
+            estimatesLowHeader.classList.remove("hidden");
+          }
+          if (estimatesHighHeader) {
+            estimatesHighHeader.textContent = "Worst";
+            estimatesHighHeader.classList.remove("hidden");
+          }
           if (estimatesTitle) {
             estimatesTitle.className = "text-sm font-medium leading-5 text-slate-700";
-            estimatesTitle.textContent = "Estimates";
+            estimatesTitle.textContent = "Scale";
           }
           if (estimatesHint) {
             estimatesHint.classList.add("hidden");
             estimatesHint.replaceChildren();
           }
-          // Restore Locked badge next to Estimates title when unlocking.
           if (
             estimatesLockedBadgeEl &&
             estimatesTitle &&
@@ -8342,19 +8169,7 @@
                 if (next) next.focus();
                 return;
               }
-              // Stay on the first task until they estimate or skip. After that,
-              // Enter adds the next task.
               if (tracking) return;
-              if (guideStage() === "first") {
-                const low = taskListEl.querySelector(
-                  `[data-task-id="${task.id}"] [data-bound="low"]`,
-                );
-                if (low) {
-                  low.focus();
-                  low.select();
-                }
-                return;
-              }
               addTask(task.id);
               return;
             }
@@ -8531,9 +8346,6 @@
       addKnownBtn.addEventListener("click", () => addKnown());
       undoDeleteBtn.addEventListener("click", undoDelete);
       getStartedBtn?.addEventListener("click", () => startPlanner());
-      document.getElementById("skip-estimation-btn")?.addEventListener("click", () => {
-        skipEstimation();
-      });
       starterTodayBtn?.addEventListener("click", () => {
         confirmStarterDate(todayISO());
       });
@@ -8683,9 +8495,8 @@
       });
       {
         const seeded = loadFromHash();
-        render(seeded ? { focusTaskId: tasks[0]?.id } : {});
+        render({ focusTaskId: tasks[0]?.id });
         restoreCachedSimulation();
-        maybeAnimateStarterEnter();
       }
     </script>
   </body>
