@@ -33,6 +33,16 @@
         transform: translateX(-50%);
         pointer-events: none;
       }
+      .estimate-range-bar {
+        position: absolute;
+        top: 50%;
+        height: 4px;
+        margin-top: -2px;
+        border-radius: 9999px;
+        background: rgb(203 213 225);
+        pointer-events: none;
+        z-index: 0;
+      }
       @keyframes spin {
         to {
           transform: rotate(360deg);
@@ -145,7 +155,7 @@
       <main class="mx-auto w-full min-w-0 max-w-7xl lg:mx-0">
       <header class="mb-6 lg:mb-8">
         <h1 class="text-2xl font-semibold tracking-tight">Log-Normal Planner</h1>
-        <p id="usage" class="mt-1 text-xs tabular-nums text-slate-400">0 bytes</p>
+        <p id="usage" class="hidden" hidden aria-hidden="true">0 bytes</p>
       </header>
 
       <nav
@@ -153,7 +163,7 @@
         aria-label="Planning workflow"
         class="sticky top-3 z-20 mb-4 rounded-xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur lg:hidden"
       >
-        <ol id="workflow-bar-list" class="grid grid-cols-5 gap-1"></ol>
+        <ol id="workflow-bar-list" class="grid grid-cols-5 gap-0.5"></ol>
       </nav>
 
       <div id="get-started-stack" class="mx-auto hidden w-full max-w-xl" hidden>
@@ -242,57 +252,75 @@
         <div class="flex flex-wrap items-end gap-3 px-4 py-3">
           <div class="relative flex flex-col gap-0.5">
             <label for="start-date" class="text-sm font-medium leading-5 text-slate-700">Start date</label>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-2">
               <input
                 id="start-date"
                 type="date"
                 class="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               />
-              <button
-                id="calendar-menu-btn"
-                type="button"
-                class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                aria-label="Work calendar options"
-                aria-haspopup="true"
-                aria-expanded="false"
-                aria-controls="calendar-menu"
-              >
-                <span aria-hidden="true" class="text-lg leading-none">⋯</span>
-              </button>
-            </div>
-            <div
-              id="calendar-menu"
-              class="absolute left-0 top-full z-20 mt-1 hidden min-w-[12rem] rounded-md border border-slate-200 bg-white p-2 shadow-sm"
-              role="menu"
-              hidden
-            >
-              <label for="weekends-toggle" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
-                <input
-                  id="weekends-toggle"
-                  type="checkbox"
-                  checked
-                  class="h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                />
-                Skip weekends
-              </label>
-              <label for="federal-holidays-toggle" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
-                <input
-                  id="federal-holidays-toggle"
-                  type="checkbox"
-                  checked
-                  class="h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                />
-                Federal holidays
-              </label>
-              <label for="winter-break-toggle" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
-                <input
-                  id="winter-break-toggle"
-                  type="checkbox"
-                  checked
-                  class="h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                />
-                Winter break
-              </label>
+              <span class="relative inline-flex items-center">
+                <button
+                  id="calendar-menu-btn"
+                  type="button"
+                  class="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="calendar-menu"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  Calendar settings
+                </button>
+                <div
+                  id="calendar-menu"
+                  class="absolute left-0 top-full z-20 mt-1 hidden w-72 rounded-md border border-slate-200 bg-white p-3 shadow-sm"
+                  role="menu"
+                  hidden
+                >
+                  <p class="text-sm font-medium text-slate-800">Working days</p>
+                  <p id="calendar-included" class="mt-1 text-xs leading-relaxed text-slate-500"></p>
+                  <p class="mt-3 text-[11px] font-medium uppercase tracking-wide text-slate-400">Not counted</p>
+                  <label for="weekends-toggle" class="mt-1 flex cursor-pointer items-start gap-2 rounded-md px-1 py-1.5 hover:bg-slate-50">
+                    <input
+                      id="weekends-toggle"
+                      type="checkbox"
+                      checked
+                      class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    />
+                    <span>
+                      <span class="block text-sm text-slate-700">Weekends</span>
+                      <span class="block text-xs text-slate-500">Saturday and Sunday</span>
+                    </span>
+                  </label>
+                  <label for="federal-holidays-toggle" class="flex cursor-pointer items-start gap-2 rounded-md px-1 py-1.5 hover:bg-slate-50">
+                    <input
+                      id="federal-holidays-toggle"
+                      type="checkbox"
+                      checked
+                      class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    />
+                    <span>
+                      <span class="block text-sm text-slate-700">US federal holidays</span>
+                      <span class="block text-xs text-slate-500">Plus the Friday after Thanksgiving</span>
+                    </span>
+                  </label>
+                  <label for="winter-break-toggle" class="flex cursor-pointer items-start gap-2 rounded-md px-1 py-1.5 hover:bg-slate-50">
+                    <input
+                      id="winter-break-toggle"
+                      type="checkbox"
+                      checked
+                      class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    />
+                    <span>
+                      <span class="block text-sm text-slate-700">Winter break</span>
+                      <span class="block text-xs text-slate-500">December 24 through January 1</span>
+                    </span>
+                  </label>
+                  <p class="mt-2 px-1 text-xs leading-relaxed text-slate-400">Fixed calendar dates are also skipped.</p>
+                </div>
+              </span>
             </div>
           </div>
         </div>
@@ -320,12 +348,77 @@
           </button>
         </div>
 
+        <div
+          id="estimate-toolbar"
+          class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-100 px-4 py-2.5"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500">Scale</span>
+            <span id="method-chips" class="flex gap-1.5" role="group" aria-label="Estimate scale">
+              <button type="button" data-method="fib" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Fibonacci</button>
+              <button type="button" data-method="lin" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Linear</button>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500">Unit</span>
+            <span id="unit-chips" class="flex gap-1.5" role="group" aria-label="Estimate unit">
+              <button type="button" data-unit="h" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Hours</button>
+              <button type="button" data-unit="d" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Days</button>
+              <button type="button" data-unit="w" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Weeks</button>
+            </span>
+          </div>
+          <span data-estimate-settings class="relative ml-auto">
+            <button
+              id="estimate-settings-btn"
+              type="button"
+              class="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="estimate-settings-menu"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              Estimate settings
+            </button>
+            <div
+              id="estimate-settings-menu"
+              class="absolute right-0 top-full z-20 mt-1 hidden min-w-[14rem] rounded-md border border-slate-200 bg-white p-3 shadow-sm"
+              hidden
+            >
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Likely means</span>
+                  <span id="low-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Likely-case statistic">
+                    <button type="button" data-low="mode" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Mode</button>
+                    <button type="button" data-low="avg" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Median</button>
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Worst means</span>
+                  <span id="high-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Worst-case percentile">
+                    <button type="button" data-high="90" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">P90</button>
+                    <button type="button" data-high="95" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">P95</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </span>
+        </div>
+
         <div id="task-table-scroll" class="overflow-x-auto">
           <div
             id="column-headers"
             class="hidden grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
           >
-            <span class="border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700">Tasks</span>
+            <span class="flex items-center gap-2 border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700">
+              Tasks
+              <span
+                id="estimates-locked-badge"
+                class="hidden inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+              >Locked</span>
+            </span>
             <span class="estimate-row flex items-end gap-4">
               <span
                 data-estimates-low-header
@@ -334,63 +427,10 @@
                 Likely
               </span>
               <span class="relative min-w-0 flex-1">
-                <span class="flex h-5 items-baseline gap-2">
-                  <span data-estimates-title class="text-sm font-medium leading-5 text-slate-700">Scale</span>
-                  <span
-                    id="estimates-locked-badge"
-                    class="hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
-                  >Locked</span>
-                  <span data-estimate-settings class="relative">
-                    <button
-                      id="estimate-settings-btn"
-                      type="button"
-                      class="rounded-md px-1 py-0 text-xs font-medium leading-5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                      aria-haspopup="true"
-                      aria-expanded="false"
-                      aria-controls="estimate-settings-menu"
-                    >
-                      <span id="estimate-settings-label">Fibonacci · Days · Mode · P95</span>
-                    </button>
-                    <div
-                      id="estimate-settings-menu"
-                      class="absolute left-0 top-full z-20 mt-1 hidden min-w-[14rem] rounded-md border border-slate-200 bg-white p-3 shadow-sm"
-                      hidden
-                    >
-                      <div class="flex flex-col gap-2">
-                        <div class="flex flex-col gap-1">
-                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Scale</span>
-                          <span id="method-chips" class="flex gap-1" role="group" aria-label="Estimate scale">
-                            <button type="button" data-method="fib" class="rounded-md px-2 py-0.5 text-xs font-medium">Fibonacci</button>
-                            <button type="button" data-method="lin" class="rounded-md px-2 py-0.5 text-xs font-medium">Linear</button>
-                          </span>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Unit</span>
-                          <span id="unit-chips" class="flex gap-1" role="group" aria-label="Estimate unit">
-                            <button type="button" data-unit="h" class="rounded-md px-2 py-0.5 text-xs font-medium">Hours</button>
-                            <button type="button" data-unit="d" class="rounded-md px-2 py-0.5 text-xs font-medium">Days</button>
-                            <button type="button" data-unit="w" class="rounded-md px-2 py-0.5 text-xs font-medium">Weeks</button>
-                          </span>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Likely</span>
-                          <span id="low-chips" class="flex gap-1" role="group" aria-label="Likely-case statistic">
-                            <button type="button" data-low="mode" class="rounded-md px-2 py-0.5 text-xs font-medium">Mode</button>
-                            <button type="button" data-low="avg" class="rounded-md px-2 py-0.5 text-xs font-medium">Average</button>
-                          </span>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                          <span class="text-[11px] font-normal uppercase tracking-wide text-slate-400">Worst</span>
-                          <span id="high-chips" class="flex gap-1" role="group" aria-label="Worst-case percentile">
-                            <button type="button" data-high="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
-                            <button type="button" data-high="95" class="rounded-md px-2 py-0.5 text-xs font-medium">P95</button>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </span>
-                </span>
-                <span data-estimates-hint class="hidden font-normal text-slate-400"></span>
+                <span
+                  data-estimates-hint
+                  class="block text-[11px] font-normal leading-4 text-slate-500"
+                >Choose a likely, then a worst</span>
               </span>
               <span
                 data-estimates-high-header
@@ -431,9 +471,13 @@
           <p id="known-dates-locked-hint" class="mt-1 hidden text-xs text-slate-500">
             Frozen with the baseline — not editable while locked.
           </p>
+          <p id="known-dates-empty-hint" class="mt-1 text-xs text-slate-500">
+            Optional holidays, vacations, or shutdowns that pause the schedule.
+          </p>
         </div>
         <div
-          class="grid items-center gap-x-3 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(12rem,1fr)_11rem_11rem_5rem_auto]"
+          id="known-dates-headers"
+          class="hidden grid items-center gap-x-3 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(12rem,1fr)_11rem_11rem_5rem_auto]"
         >
           <span class="text-sm font-medium text-slate-700">Name</span>
           <span class="text-sm font-medium text-slate-700">Start</span>
@@ -448,7 +492,7 @@
             type="button"
             class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
-            + Add date
+            + Add fixed date
           </button>
         </div>
       </section>
@@ -605,38 +649,31 @@
           <h2 class="text-sm font-medium text-slate-700">Critical Chain</h2>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500">Plan buffer based on</span>
-            <div id="buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
+            <div id="buffer-target-chips" class="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Buffer target">
               <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
               <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
               <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Σ Worst</button>
             </div>
             <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
-            <button
-              id="rainbow-buffer-toggle"
-              type="button"
-              aria-pressed="false"
-              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            >
-              <span
-                class="h-2.5 w-2.5 shrink-0 rounded-full"
-                style="background: conic-gradient(#0072B2 0 90deg, #E69F00 90deg 180deg, #009E73 180deg 270deg, #CC79A7 270deg 360deg);"
-                aria-hidden="true"
-              ></span>
-              Rainbow
-            </button>
-            <button
-              id="schedule-points-btn"
-              type="button"
-              aria-pressed="false"
-              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            >
-              <span class="inline-flex items-center gap-0.5" aria-hidden="true">
-                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
-              </span>
-              Points
-            </button>
+            <span class="inline-flex items-center gap-1" role="group" aria-label="Chart view options">
+              <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">View</span>
+              <button
+                id="rainbow-buffer-toggle"
+                type="button"
+                aria-pressed="false"
+                class="rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Rainbow
+              </button>
+              <button
+                id="schedule-points-btn"
+                type="button"
+                aria-pressed="false"
+                class="rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Points
+              </button>
+            </span>
             <span
               id="tracking-detail-toggles"
               class="hidden items-center gap-2"
@@ -689,25 +726,23 @@
           <h2 class="text-sm font-medium text-slate-700">Graph</h2>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500">Plan schedule based on</span>
-            <div id="graph-buffer-target-chips" class="flex gap-1" role="group" aria-label="Buffer target">
+            <div id="graph-buffer-target-chips" class="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Buffer target">
               <button type="button" data-target="70" class="rounded-md px-2 py-0.5 text-xs font-medium">P70</button>
               <button type="button" data-target="90" class="rounded-md px-2 py-0.5 text-xs font-medium">P90</button>
               <button type="button" data-target="worst" class="rounded-md px-2 py-0.5 text-xs font-medium">Σ Worst</button>
             </div>
             <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
-            <button
-              id="graph-schedule-points-btn"
-              type="button"
-              aria-pressed="false"
-              class="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-            >
-              <span class="inline-flex items-center gap-0.5" aria-hidden="true">
-                <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
-              </span>
-              Points
-            </button>
+            <span class="inline-flex items-center gap-1" role="group" aria-label="Chart view options">
+              <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">View</span>
+              <button
+                id="graph-schedule-points-btn"
+                type="button"
+                aria-pressed="false"
+                class="rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                Points
+              </button>
+            </span>
             <button
               id="graph-baseline-toggle"
               type="button"
@@ -825,7 +860,6 @@
       const estimatesLockedBadgeEl = document.getElementById("estimates-locked-badge");
       const estimateSettingsBtnEl = document.getElementById("estimate-settings-btn");
       const estimateSettingsMenuEl = document.getElementById("estimate-settings-menu");
-      const estimateSettingsLabelEl = document.getElementById("estimate-settings-label");
       const methodChipsEl = document.getElementById("method-chips");
       const unitChipsEl = document.getElementById("unit-chips");
       const lowChipsEl = document.getElementById("low-chips");
@@ -1095,6 +1129,13 @@
         return null;
       }
 
+      function chipCenterPercent(value, series) {
+        if (value == null || series.length === 0) return null;
+        const idx = series.findIndex((day) => Math.abs(day - value) < 1e-9);
+        if (idx >= 0) return ((idx + 0.5) / series.length) * 100;
+        return caretPercent(value, series);
+      }
+
       function estimateToHours(value) {
         if (estimateUnit === "h") return value;
         if (estimateUnit === "w") return value * HOURS_PER_DAY * DAYS_PER_WEEK;
@@ -1147,6 +1188,11 @@
       function bufferTargetLabel(target = bufferTarget) {
         if (target == null) return "Off";
         return target === "worst" ? LABEL_SUM_WORST : `P${target}`;
+      }
+
+      // Diagonal callout on the project buffer's end date.
+      function recommendedPlanningDateLabel() {
+        return "Recommended planning date";
       }
 
       function hoursToDays(hours) {
@@ -1286,16 +1332,33 @@
         return fallback;
       }
 
+      function settingsChoiceClass(selected) {
+        return selected
+          ? `rounded-md border border-slate-900 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white ${focusRingOnDark}`
+          : `rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 ${focusRing}`;
+      }
+
+      function calendarIncludedCopy() {
+        const days = weekends ? "Monday–Friday" : "every calendar day";
+        const skipped = [];
+        if (federalHolidays) skipped.push("US federal holidays");
+        if (winterBreak) skipped.push("December 24–January 1");
+        if (skipped.length === 0) return `Included: ${days}.`;
+        const extra =
+          skipped.length === 1 ? skipped[0] : `${skipped[0]} and ${skipped[1]}`;
+        return `Included: ${days}, except ${extra}.`;
+      }
+
       function renderCalendarToggles() {
         weekendsToggleEl.checked = weekends;
         federalHolidaysToggleEl.checked = federalHolidays;
         winterBreakToggleEl.checked = winterBreak;
-        const customized =
-          weekends !== DEFAULT_WEEKENDS ||
-          federalHolidays !== DEFAULT_FEDERAL_HOLIDAYS ||
-          winterBreak !== DEFAULT_WINTER_BREAK;
-        calendarMenuBtnEl.classList.toggle("text-slate-900", customized);
-        calendarMenuBtnEl.classList.toggle("text-slate-500", !customized);
+        const includedEl = document.getElementById("calendar-included");
+        if (includedEl) includedEl.textContent = calendarIncludedCopy();
+        const locked = lockedBaseline != null;
+        calendarMenuBtnEl.disabled = locked;
+        calendarMenuBtnEl.classList.toggle("pointer-events-none", locked);
+        calendarMenuBtnEl.classList.toggle("opacity-50", locked);
       }
 
       function setCalendarMenuOpen(open) {
@@ -1319,8 +1382,14 @@
         return "Days";
       }
 
+      function unitMark(unit = estimateUnit) {
+        if (unit === "h") return "h";
+        if (unit === "w") return "w";
+        return "d";
+      }
+
       function lowLabel(kind = lowKind) {
-        return kind === "avg" ? "Average" : "Mode";
+        return kind === "avg" ? "Median" : "Mode";
       }
 
       function highLabel(target = highTarget) {
@@ -1328,11 +1397,15 @@
       }
 
       function renderEstimateSettingsLabel() {
-        estimateSettingsLabelEl.textContent = `${methodLabel()} · ${unitLabel()} · ${lowLabel()} · ${highLabel()}`;
+        const locked = lockedBaseline != null;
+        estimateSettingsBtnEl.disabled = locked;
+        estimateSettingsBtnEl.classList.toggle("pointer-events-none", locked);
+        estimateSettingsBtnEl.classList.toggle("opacity-60", locked);
         estimateSettingsBtnEl.setAttribute(
           "aria-label",
-          `Estimate settings: ${methodLabel()}, ${unitLabel()}, ${lowLabel()}, ${highLabel()}`,
+          `Estimate settings, likely means ${lowLabel()}, worst means ${highLabel()}`,
         );
+        estimateSettingsBtnEl.title = `Likely means ${lowLabel()} · Worst means ${highLabel()}`;
       }
 
       function setEstimateSettingsOpen(open) {
@@ -1347,9 +1420,7 @@
           const selected = btn.getAttribute("data-unit") === estimateUnit;
           btn.disabled = false;
           btn.setAttribute("aria-pressed", String(selected));
-          btn.className = selected
-            ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          btn.className = settingsChoiceClass(selected);
         }
         renderEstimateSettingsLabel();
       }
@@ -1358,9 +1429,7 @@
         for (const btn of methodChipsEl.querySelectorAll("[data-method]")) {
           const selected = btn.getAttribute("data-method") === estimateMethod;
           btn.setAttribute("aria-pressed", String(selected));
-          btn.className = selected
-            ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          btn.className = settingsChoiceClass(selected);
         }
         document.documentElement.style.setProperty(
           "--estimate-row-w",
@@ -1425,18 +1494,15 @@
         const unit = parseUnit(next);
         if (unit === estimateUnit) return;
         estimateUnit = unit;
-        renderUnitChips();
-        writeHash();
         invalidateOutput();
+        render({ preserveOutput: true });
       }
 
       function renderLowChips() {
         for (const btn of lowChipsEl.querySelectorAll("[data-low]")) {
           const selected = btn.getAttribute("data-low") === lowKind;
           btn.setAttribute("aria-pressed", String(selected));
-          btn.className = selected
-            ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          btn.className = settingsChoiceClass(selected);
         }
         renderEstimateSettingsLabel();
       }
@@ -1446,7 +1512,7 @@
         const kind = parseLowKind(next);
         if (kind === lowKind) return;
         lowKind = kind;
-        // Keep the numbers; the low bound now means mode or average.
+        // Keep the numbers; the low bound now means mode or median.
         renderLowChips();
         writeHash();
         invalidateOutput();
@@ -1456,9 +1522,7 @@
         for (const btn of highChipsEl.querySelectorAll("[data-high]")) {
           const selected = Number(btn.getAttribute("data-high")) === highTarget;
           btn.setAttribute("aria-pressed", String(selected));
-          btn.className = selected
-            ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          btn.className = settingsChoiceClass(selected);
         }
         renderEstimateSettingsLabel();
       }
@@ -1483,7 +1547,7 @@
             btn.setAttribute("aria-pressed", String(selected));
             btn.className = selected
               ? `rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-              : `rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+              : `rounded-md bg-transparent px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 ${focusRing}`;
           }
         }
       }
@@ -1501,6 +1565,13 @@
         renderWorkflowRail();
       }
 
+      function viewToggleClass(pressed, { muted = false } = {}) {
+        const base = pressed
+          ? `rounded-md bg-slate-200/80 px-1.5 py-0.5 text-xs font-medium text-slate-900 ${focusRing}`
+          : `rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 ${focusRing}`;
+        return muted ? `${base} opacity-60` : base;
+      }
+
       function renderRainbowToggle() {
         if (!rainbowBufferToggleEl) return;
         const muted = bufferTarget === null;
@@ -1508,19 +1579,13 @@
         rainbowBufferToggleEl.title = muted
           ? `Applies once P70, P90, or ${LABEL_SUM_WORST} is selected`
           : "Color-code buffer segments by each task’s share";
-        rainbowBufferToggleEl.className =
-          (rainbowBuffer
-            ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`) +
-          (muted ? " opacity-60" : "");
+        rainbowBufferToggleEl.className = viewToggleClass(rainbowBuffer, { muted });
       }
 
       function renderSchedulePointsToggle() {
         for (const btn of schedulePointsBtns()) {
           btn.setAttribute("aria-pressed", String(showSchedulePoints));
-          btn.className = showSchedulePoints
-            ? `inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white ${focusRingOnDark}`
-            : `inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 ${focusRing}`;
+          btn.className = viewToggleClass(showSchedulePoints);
         }
       }
 
@@ -1726,6 +1791,27 @@
 
       function formatChipLabel(day) {
         return day === 0.5 ? "½" : String(day);
+      }
+
+      // Selected likely/worst chips carry a quiet unit so the scale still reads
+      // if the Hours/Days/Weeks control was glanced past.
+      function fillChipLabel(btn, day, selected) {
+        const label = formatChipLabel(day);
+        btn.replaceChildren();
+        if (!selected) {
+          btn.textContent = label;
+          btn.removeAttribute("aria-label");
+          return;
+        }
+        const num = document.createElement("span");
+        num.textContent = label;
+        const mark = document.createElement("span");
+        mark.className =
+          "ml-px text-[0.625rem] font-semibold leading-none text-white/60";
+        mark.textContent = unitMark();
+        mark.setAttribute("aria-hidden", "true");
+        btn.append(num, mark);
+        btn.setAttribute("aria-label", `${label} ${unitLabel()}`);
       }
 
       function clampRuns(value) {
@@ -1944,13 +2030,6 @@
         knownNextId = knownDates.length + 1;
       }
 
-      function ensureStarterKnown() {
-        if (knownDates.length > 0) return false;
-        knownNextId = 1;
-        knownDates = [{ id: knownNextId++, name: "", start: null, end: null }];
-        return true;
-      }
-
       function ensureStarterTask() {
         if (tasks.length > 0) return false;
         nextId = 1;
@@ -2011,7 +2090,6 @@
         starterMethod = estimateMethod;
         starterStep = "ready";
         const seeded = ensureStarterTask();
-        ensureStarterKnown();
         runsSliderEl.value = String(runs);
         runsLabelEl.textContent = runs.toLocaleString("en-US");
         startDateEl.value = startDate;
@@ -2331,16 +2409,12 @@
         };
 
         consider(document.getElementById("project-start-section"), showPlanner);
+        consider(document.getElementById("estimate-toolbar"), showEntry);
         consider(columnHeadersEl, showPlanner);
-        consider(
-          columnHeadersEl?.querySelector("[data-estimate-settings]"),
-          showEntry,
-        );
         consider(
           columnHeadersEl?.querySelector("[data-actions-header]"),
           showEntry,
         );
-        consider(columnHeadersEl?.querySelector("[data-estimates-hint]"), false);
         consider(document.getElementById("add-task-footer"), showEntry);
         consider(addTaskBottomBtn, showEntry);
 
@@ -2480,7 +2554,6 @@
         estimateMethod = parseMethod(starterMethod);
         hasStarted = true;
         ensureStarterTask();
-        ensureStarterKnown();
         startDateEl.value = startDate;
         writeHash();
 
@@ -2867,8 +2940,8 @@
       function originalToggleClass(pressed, withInlineFlex = false) {
         const layout = withInlineFlex ? "inline-flex items-center gap-1.5 " : "";
         return pressed
-          ? `${layout}rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900`
-          : `${layout}rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900`;
+          ? `${layout}rounded-md bg-slate-200/80 px-1.5 py-0.5 text-xs font-medium text-slate-900 ${focusRing}`
+          : `${layout}rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 ${focusRing}`;
       }
 
       function renderOriginalToggle() {
@@ -2997,8 +3070,24 @@
 
       function renameTask(id, name) {
         const task = tasks.find((t) => t.id === id);
-        if (task) task.name = name;
+        if (!task) return;
+        const wasEmpty = !(task.name.trim() || task.mode != null || task.p90 != null);
+        task.name = name;
+        const isEmpty = !(task.name.trim() || task.mode != null || task.p90 != null);
         writeHash();
+        // Re-render only to toggle the delete control; keep caret in the name field.
+        if (wasEmpty !== isEmpty) {
+          render({ preserveOutput: true, focusTaskId: id });
+        }
+        // preserveOutput skips invalidateOutput, so the Simulate reason would
+        // stay generic after a name is typed. Refresh it while estimates block a run.
+        if (!simulating) {
+          const { ready, incomplete } = classifyTasks();
+          const unfit = incomplete.length === 0 ? unfitEstimateTasks(ready) : [];
+          if (ready.length === 0 || incomplete.length > 0 || unfit.length > 0) {
+            updateSimControls();
+          }
+        }
       }
 
       function knownIndex(id) {
@@ -3028,9 +3117,8 @@
             renderUndo();
           }, 5000),
         };
-        if (knownDates.length === 0) ensureStarterKnown();
         const focus = knownDates[index] || knownDates[index - 1] || knownDates[0];
-        render({ focusKnownId: focus?.id });
+        render({ focusKnownId: focus?.id, preserveOutput: true });
       }
 
       function commitKnown(item) {
@@ -3186,34 +3274,16 @@
         return { ready, incomplete };
       }
 
-      function missingLabel(task) {
-        const name = task.name.trim() || "Untitled task";
-        const needMode = task.mode == null;
-        const needP90 = task.p90 == null;
-        if (needMode && needP90) return `${name} (estimate)`;
-        if (needMode) return `${name} (low bound)`;
-        return `${name} (high bound)`;
-      }
-
-      function maxAverageHighRatio(target = highTarget) {
-        const z = highZ(target);
-        return Math.exp((z * z) / 2);
-      }
-
       function fitLogNormal(low, high) {
         if (!(low > 0) || !(high > 0) || high < low) return null;
         if (high === low) return { mu: Math.log(low), sigma: 0 };
         const z = highZ();
         if (lowKind === "avg") {
-          // mean = exp(mu + sigma²/2), P = exp(mu + z·sigma)
-          // ⇒ ln(P/mean) = z·sigma − sigma²/2
-          // Possible only when high/low ≤ exp(z²/2).
-          const logRatio = Math.log(high / low);
-          const disc = z * z - 2 * logRatio;
-          if (!(disc >= 0)) return null;
-          const sigma = z - Math.sqrt(disc);
+          // median = exp(mu), P = exp(mu + z·sigma)
+          // ⇒ sigma = ln(P/median) / z
+          const sigma = Math.log(high / low) / z;
           if (!(sigma >= 0) || !Number.isFinite(sigma)) return null;
-          const mu = Math.log(low) - (sigma * sigma) / 2;
+          const mu = Math.log(low);
           if (!Number.isFinite(mu)) return null;
           return { mu, sigma };
         }
@@ -3235,17 +3305,10 @@
       }
 
       function unfitEstimateMessage(unfitTasks) {
-        if (lowKind === "avg") {
-          const maxRatio = maxAverageHighRatio();
-          const names = unfitTasks
-            .map((task) => task.name.trim() || "Untitled task")
-            .join("; ");
-          return (
-            `With Average + ${highLabel()}, a task’s high bound can be at most ~${maxRatio.toFixed(1)}× its low bound ` +
-            `(no log-normal sits that far below its ${highLabel()}). Too wide: ${names}.`
-          );
-        }
-        return "Could not simulate these estimates.";
+        const names = unfitTasks
+          .map((task) => task.name.trim() || "Untitled task")
+          .join("; ");
+        return `Could not simulate these estimates: ${names}.`;
       }
 
       function mulberry32(seed) {
@@ -3691,11 +3754,19 @@
       }
 
       function setOutputStatusTone(tone = "normal") {
+        const blocked = tone === "blocked";
         forecastEmptyStatusEl.classList.toggle("text-slate-700", tone === "normal");
         forecastEmptyStatusEl.classList.toggle("text-amber-700", tone === "stale");
         forecastEmptyStatusEl.classList.toggle("text-emerald-700", tone === "confirmed");
         forecastEmptyStatusEl.classList.toggle("text-red-600", tone === "error");
+        forecastEmptyStatusEl.classList.toggle("text-amber-900", blocked);
         forecastEmptyStatusEl.classList.toggle("font-medium", tone !== "normal");
+        forecastEmptyStatusEl.classList.toggle("rounded-md", blocked);
+        forecastEmptyStatusEl.classList.toggle("bg-amber-50", blocked);
+        forecastEmptyStatusEl.classList.toggle("px-3", blocked);
+        forecastEmptyStatusEl.classList.toggle("py-2", blocked);
+        forecastEmptyStatusEl.classList.toggle("ring-1", blocked);
+        forecastEmptyStatusEl.classList.toggle("ring-amber-200", blocked);
       }
 
       function setSimProgress(visible, compact = false) {
@@ -3719,9 +3790,19 @@
       }
 
       function setForecastStatus(message, tone = "normal") {
+        const show = Boolean(message);
         forecastEmptyStatusEl.textContent = message;
-        forecastEmptyStatusEl.classList.toggle("hidden", !message);
-        setOutputStatusTone(message ? tone : "normal");
+        forecastEmptyStatusEl.classList.toggle("hidden", !show);
+        setOutputStatusTone(show ? tone : "normal");
+        // Disabled Simulate swallows clicks and often tooltips; keep the same
+        // sentence on the button for hover and screen readers whenever it is shown.
+        if (show) {
+          resimulateBtn.title = message;
+          resimulateBtn.setAttribute("aria-describedby", forecastEmptyStatusEl.id);
+        } else {
+          resimulateBtn.removeAttribute("title");
+          resimulateBtn.removeAttribute("aria-describedby");
+        }
       }
 
       function placeSimActions() {
@@ -3743,8 +3824,11 @@
         if (forecastHeaderEl) {
           forecastHeaderEl.className = "flex items-center justify-between gap-3 px-6 pt-5 pb-3";
         }
-        resimulateBtn.className =
-          "inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300";
+        const awaitingFirstRun =
+          !resimulateBtn.disabled && !resultsFresh && !simulating;
+        resimulateBtn.className = awaitingFirstRun
+          ? `inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white ring-2 ring-slate-900/20 ring-offset-2 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300`
+          : `inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300`;
       }
 
       function computeWorkflowSteps() {
@@ -3759,7 +3843,7 @@
         const isLocked = lockedBaseline != null;
 
         let defineStatus = "current";
-        let defineSub = "Add tasks & bounds";
+        let defineSub = "Add tasks & estimates";
         const stage = guideStage();
         if (tasksReady) {
           defineStatus = "done";
@@ -3767,7 +3851,7 @@
         } else if (incomplete.length > 0) {
           defineSub = `${ready.length} of ${totalNonBlank} ready`;
         } else if (unfit.length > 0) {
-          defineSub = "Adjust bounds";
+          defineSub = "Adjust estimates";
         }
 
         let simulateStatus = "locked";
@@ -3941,20 +4025,16 @@
         workflowScrollLockUntil = performance.now() + 700;
         renderWorkflowRail();
         target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (step.id === "simulate" && resimulateBtn && !resimulateBtn.disabled) {
+          window.setTimeout(() => resimulateBtn.focus(), 320);
+        }
       }
 
       function shownWorkflowSteps(steps) {
-        const stage = revealedStage;
-        const hasSim = resultsFresh && lastResult != null;
-        const isLocked = lockedBaseline != null;
-        return steps.filter((step) => {
-          if (step.id === "define") return true;
-          if (step.id === "known") return hasStarted || isLocked;
-          if (step.id === "simulate") return hasStarted || isLocked;
-          if (step.id === "lock") return Boolean(hasSim || isLocked);
-          if (step.id === "track") return isLocked;
-          return false;
-        });
+        // Once the planner shell is up, list the whole journey. Steps that are
+        // not available yet stay in the list and remain disabled.
+        if (hasStarted || lockedBaseline != null) return steps;
+        return steps.filter((step) => step.id === "define");
       }
 
       function renderWorkflowRail() {
@@ -4104,22 +4184,27 @@
                   defineStep.tone === "stale" ? "bg-amber-500" : "bg-slate-900";
               }
               btn.className =
-                `flex w-full items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-left transition-colors ${focusRing} ` +
+                `flex w-full flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center transition-colors ${focusRing} ` +
                 (step.disabled
                   ? "cursor-not-allowed opacity-55 text-slate-400"
                   : isViewed
                     ? "text-slate-700"
                     : "text-slate-500 hover:text-slate-700");
+              const tick = document.createElement("span");
+              tick.className =
+                "inline-flex h-4 w-4 shrink-0 items-center justify-center";
+              tick.setAttribute("aria-hidden", "true");
               const dot = document.createElement("span");
-              dot.className = `h-1 w-1 shrink-0 rounded-full ${barDotClass}`;
-              dot.setAttribute("aria-hidden", "true");
+              dot.className = `h-1 w-1 rounded-full ${barDotClass}`;
+              tick.append(dot);
               const labelEl = document.createElement("span");
-              labelEl.className = "truncate text-[11px] font-medium";
+              labelEl.className =
+                "max-w-full whitespace-nowrap text-[11px] font-medium leading-tight";
               labelEl.textContent = step.shortLabel;
-              btn.append(dot, labelEl);
+              btn.append(tick, labelEl);
             } else {
               btn.className =
-                `flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors ${focusRing} ` +
+                `flex w-full flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center transition-colors ${focusRing} ` +
                 (step.disabled
                   ? "cursor-not-allowed opacity-55"
                   : isViewed
@@ -4128,7 +4213,7 @@
               const badge = createWorkflowBadge(step, true);
               const labelEl = document.createElement("span");
               labelEl.className =
-                "truncate text-xs " +
+                "max-w-full whitespace-nowrap text-[11px] leading-tight " +
                 (step.disabled
                   ? "font-medium text-slate-400"
                   : step.status === "current"
@@ -4217,15 +4302,21 @@
           return;
         }
         if (tasks.length === 0 || (ready.length === 0 && incomplete.length === 0)) {
-          setForecastStatus("Enter a task with a likely case and worst case to enable Simulate.");
+          setForecastStatus(
+            "Name a task and set a likely–worst estimate to enable Simulate.",
+            "blocked",
+          );
           return;
         }
         if (incomplete.length > 0) {
-          setForecastStatus(`Finish estimates before simulating: ${incomplete.map(missingLabel).join("; ")}.`);
+          setForecastStatus(
+            "Finish the likely–worst estimates before simulating.",
+            "blocked",
+          );
           return;
         }
         if (unfit.length > 0) {
-          setForecastStatus(unfitEstimateMessage(unfit));
+          setForecastStatus(unfitEstimateMessage(unfit), "blocked");
           return;
         }
         if (!resultsFresh) {
@@ -5592,8 +5683,10 @@
         topPad,
         baseRowH,
         preferredLeaderPx = 14,
+        anchorLift = 2,
+        maxWidth = 240,
       }) {
-        const lift = 2;
+        const lift = anchorLift;
         const padX = 7;
         const padY = 2.5;
         const tipGap = 4;
@@ -5626,7 +5719,7 @@
           borderRadius: 3,
           font: { size: 10, weight: "600" },
           padding: { x: padX, y: padY },
-          maxWidth: 240,
+          maxWidth,
           textAlign: "center",
           z: 20,
           callout: { display: false },
@@ -5664,9 +5757,9 @@
         const fit = fitLogNormal(lowHours, highHours);
         if (!fit || fit.sigma === 0) return 0;
         if (lowKind === "avg") {
-          const meanHours = Math.exp(fit.mu + (fit.sigma * fit.sigma) / 2);
+          const medianHours = Math.exp(fit.mu);
           return hoursToDays(
-            meanHours * Math.sqrt(Math.max(0, Math.exp(fit.sigma * fit.sigma) - 1)),
+            medianHours * Math.sqrt(Math.max(0, Math.exp(fit.sigma * fit.sigma) - 1)),
           );
         }
         const z = BUFFER_Z[bufferTarget] ?? HIGH_Z[90];
@@ -6311,6 +6404,7 @@
           originalPlan = null,
           comparison = null,
           bestCaseFinishTag = null,
+          planningDateTag = null,
         } = {},
       ) {
         const scales = dayDateScales(0, xMax);
@@ -6343,6 +6437,11 @@
           Number.isFinite(bestCaseFinishTag.x) &&
           typeof bestCaseFinishTag.label === "string" &&
           bestCaseFinishTag.label.length > 0;
+        const hasPlanningDateTag =
+          planningDateTag &&
+          Number.isFinite(planningDateTag.x) &&
+          typeof planningDateTag.label === "string" &&
+          planningDateTag.label.length > 0;
         let labelEl;
         if (isBuffer) {
           labelEl = document.createElement("div");
@@ -6360,7 +6459,11 @@
         const wrap = document.createElement("div");
         const baseRowH = 32;
         wrap.className =
-          hasPoints || hasConnector || hasComparison || hasBestCaseFinishTag
+          hasPoints ||
+          hasConnector ||
+          hasComparison ||
+          hasBestCaseFinishTag ||
+          hasPlanningDateTag
             ? ""
             : "h-8";
         const canvas = document.createElement("canvas");
@@ -6739,6 +6842,64 @@
             clip: false,
             xValue: bestCaseFinishTag.x,
             yValue: 0,
+            radius: 3.25,
+            backgroundColor: tagColor,
+            borderColor: "#ffffff",
+            borderWidth: 1.25,
+            z: 19,
+          };
+          wrap.style.height = `${baseRowH + topPad}px`;
+        }
+
+        if (hasPlanningDateTag) {
+          const tagColor = planningDateTag.color || "rgb(71 85 105)";
+          // Same 45° pill as "Best case finish". The date chip sits on the
+          // bar center, so the leader starts at the top edge of the bar.
+          const anchorLift = 14;
+          const padX = 7;
+          const leaderPx = 16;
+          const tipGap = 4;
+          const boxW = measureAnnotationLabelWidth(planningDateTag.label, padX);
+          const need = leaderPx + boxW + tipGap + 8;
+          const canvasW =
+            wrap.clientWidth ||
+            Math.max(0, (scheduleRowsEl.clientWidth || 0) - CHART_GUTTER) ||
+            640;
+          const plotW = Math.max(120, canvasW - CHART_EDGE_PAD * 2);
+          const anchorPx =
+            CHART_EDGE_PAD +
+            (planningDateTag.x / Math.max(xMax, 1)) * plotW;
+          const roomRight = canvasW - anchorPx;
+          const roomLeft = anchorPx;
+          const elbowDir =
+            roomRight >= need
+              ? 1
+              : roomLeft >= need
+                ? -1
+                : roomRight >= roomLeft
+                  ? 1
+                  : -1;
+          const planningTag = pushDiagonalTagAnnotation({
+            annotations,
+            tagLeaders,
+            key: "planningDateLabel",
+            anchorX: planningDateTag.x,
+            label: planningDateTag.label,
+            color: tagColor,
+            elbowDir,
+            topPad,
+            baseRowH,
+            preferredLeaderPx: leaderPx,
+            anchorLift,
+            maxWidth: Math.ceil(boxW + 16),
+          });
+          topPad = planningTag.topPad;
+          annotations.planningDateDot = {
+            type: "point",
+            clip: false,
+            xValue: planningDateTag.x,
+            yValue: 0,
+            yAdjust: -anchorLift,
             radius: 3.25,
             backgroundColor: tagColor,
             borderColor: "#ffffff",
@@ -7472,7 +7633,15 @@
             overallEndLabel,
             null,
             null,
-            { bufferSegments: overallSegments, points: overallPoints },
+            {
+              bufferSegments: overallSegments,
+              points: overallPoints,
+              planningDateTag: {
+                x: overallTo,
+                label: recommendedPlanningDateLabel(),
+                color: "rgb(71 85 105)",
+              },
+            },
           );
         } else if (showSchedulePoints && !hasSelectedRows) {
           const overallPoints = buildRowMilestonePoints(
@@ -7642,7 +7811,7 @@
             setSimProgress(false);
             setOutputBusy(false);
             updateSimControls();
-            setForecastStatus(unfitEstimateMessage(ready));
+            setForecastStatus(unfitEstimateMessage(ready), "blocked");
             return;
           }
           simProgressLabelEl.textContent = "Rendering charts…";
@@ -7738,9 +7907,9 @@
         input.dataset.bound = which;
         input.setAttribute(
           "aria-label",
-          which === "low" ? "Likely case (low bound)" : "Worst case (high bound)",
+          which === "low" ? "Likely estimate" : "Worst estimate",
         );
-        input.placeholder = which === "low" ? "Low" : "High";
+        input.placeholder = which === "low" ? "Likely" : "Worst";
         input.value = formatEstimateInput(which === "low" ? task.mode : task.p90);
         input.readOnly = locked;
         if (locked) input.tabIndex = -1;
@@ -7792,11 +7961,29 @@
           `Locked estimate for ${task.name.trim() || "untitled task"}`,
         );
         const low = document.createElement("span");
-        low.className = "min-w-[1.75rem] text-sm font-medium text-slate-700";
-        low.textContent = formatEstimateInput(task.mode) || "—";
+        low.className =
+          "inline-flex min-w-[1.75rem] items-baseline text-sm font-medium text-slate-700";
         const high = document.createElement("span");
-        high.className = "min-w-[1.75rem] text-sm text-slate-500";
-        high.textContent = formatEstimateInput(task.p90) || "—";
+        high.className =
+          "inline-flex min-w-[1.75rem] items-baseline text-sm text-slate-500";
+        const fillLockedValue = (el, value) => {
+          const label = formatEstimateInput(value);
+          if (!label) {
+            el.textContent = "—";
+            return;
+          }
+          const num = document.createElement("span");
+          num.textContent = label;
+          const mark = document.createElement("span");
+          mark.className =
+            "ml-px text-[0.625rem] font-semibold leading-none text-slate-400";
+          mark.textContent = unitMark();
+          mark.setAttribute("aria-hidden", "true");
+          el.append(num, mark);
+          el.setAttribute("aria-label", `${label} ${unitLabel()}`);
+        };
+        fillLockedValue(low, task.mode);
+        fillLockedValue(high, task.p90);
         row.append(low, high);
         return row;
       }
@@ -7809,6 +7996,8 @@
         const low = task.mode;
         const high = task.p90;
         const isSet = low != null || high != null;
+        const hasRange =
+          low != null && high != null && Math.abs(low - high) >= 1e-9;
         const row = document.createElement("div");
         row.className = "estimate-row flex items-center gap-4";
         row.setAttribute("role", "group");
@@ -7819,8 +8008,21 @@
 
         const track = document.createElement("div");
         track.className = "relative min-w-0 flex-1";
+        if (hasRange) {
+          const startPct = chipCenterPercent(Math.min(low, high), series);
+          const endPct = chipCenterPercent(Math.max(low, high), series);
+          if (startPct != null && endPct != null && endPct > startPct) {
+            const bar = document.createElement("div");
+            bar.className = "estimate-range-bar";
+            bar.style.left = `${startPct}%`;
+            bar.style.width = `${endPct - startPct}%`;
+            bar.setAttribute("aria-hidden", "true");
+            track.append(bar);
+          }
+        }
+
         const chips = document.createElement("div");
-        chips.className = "grid gap-1";
+        chips.className = "relative z-[1] grid gap-1";
         chips.style.gridTemplateColumns = `repeat(${series.length}, minmax(0, 1fr))`;
         const chipBase =
           "box-border inline-flex h-8 w-full items-center justify-center rounded-md border border-transparent px-0 text-sm font-medium tabular-nums";
@@ -7829,25 +8031,25 @@
           const isEnd =
             (low != null && Math.abs(day - low) < 1e-9) ||
             (high != null && Math.abs(day - high) < 1e-9);
-          const inBetween = low != null && high != null && day > low && day < high;
+          const inBetween = hasRange && day > low && day < high;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.tabIndex = -1;
-          btn.textContent = formatChipLabel(day);
+          fillChipLabel(btn, day, isEnd);
           btn.setAttribute("aria-pressed", String(isEnd));
           btn.className = isEnd
             ? `${chipBase} bg-slate-900 text-white ${focusRingOnDark}`
             : inBetween
-              ? `${chipBase} bg-slate-200 text-slate-600 hover:bg-slate-300 ${focusRing}`
+              ? `${chipBase} bg-transparent text-slate-500 hover:border-slate-500 hover:bg-white/90 hover:text-slate-900 ${focusRing}`
               : isSet
-                ? `${chipBase} bg-transparent text-slate-300 hover:bg-slate-100 hover:text-slate-700 ${focusRing}`
-                : `${chipBase} bg-slate-100 text-slate-600 hover:bg-slate-200 ${focusRing}`;
+                ? `${chipBase} bg-transparent text-slate-300 hover:border-slate-400 hover:bg-white/90 hover:text-slate-800 ${focusRing}`
+                : `${chipBase} bg-slate-100 text-slate-600 hover:border-slate-400 hover:bg-white hover:text-slate-900 ${focusRing}`;
           btn.addEventListener("click", () => setBounds(task.id, day));
           chips.append(btn);
         }
 
         const carets = document.createElement("div");
-        carets.className = "pointer-events-none absolute inset-0";
+        carets.className = "pointer-events-none absolute inset-0 z-[1]";
         for (const value of low != null && high != null && Math.abs(low - high) < 1e-9 ? [low] : [low, high]) {
           const pct = caretPercent(value, series);
           if (pct == null) continue;
@@ -7867,17 +8069,25 @@
         const locked = lockedBaseline != null;
         const knownLockedBadgeEl = document.getElementById("known-dates-locked-badge");
         const knownLockedHintEl = document.getElementById("known-dates-locked-hint");
+        const knownEmptyHintEl = document.getElementById("known-dates-empty-hint");
+        const knownHeadersEl = document.getElementById("known-dates-headers");
+        const hasRows = knownDates.length > 0;
         if (knownLockedBadgeEl) knownLockedBadgeEl.classList.toggle("hidden", !locked);
         if (knownLockedHintEl) knownLockedHintEl.classList.toggle("hidden", !locked);
+        if (knownEmptyHintEl) {
+          knownEmptyHintEl.classList.toggle("hidden", locked || hasRows);
+        }
+        if (knownHeadersEl) {
+          knownHeadersEl.classList.toggle("hidden", !hasRows);
+          knownHeadersEl.classList.toggle("grid", hasRows);
+        }
         addKnownBtn.classList.toggle("hidden", locked);
         addKnownBtn.disabled = locked;
-
         const lockedFieldClass =
           "cursor-default border-slate-100 bg-slate-50 text-slate-500";
         const openFieldClass = `bg-white text-slate-900 focus:border-slate-400 ${focusRing}`;
 
         knownListEl.replaceChildren();
-        ensureStarterKnown();
         for (const item of knownDates) {
           const li = document.createElement("li");
           li.dataset.knownId = String(item.id);
@@ -7984,7 +8194,11 @@
           }
 
           const nodes = [name, start, end, days];
-          if (!locked) {
+          const knownHasContent = Boolean(
+            item.name.trim() || item.start || item.end,
+          );
+          const showKnownDelete = !locked && (knownHasContent || knownDates.length > 1);
+          if (showKnownDelete) {
             const remove = document.createElement("button");
             remove.type = "button";
             remove.tabIndex = -1;
@@ -8046,16 +8260,15 @@
         if (actionsHeader && !actionsHeader.dataset.actionsHeader) {
           actionsHeader.dataset.actionsHeader = "1";
         }
-        const estimatesTitle = estimatesHeader.querySelector("[data-estimates-title]");
-        const estimatesTitleWrap = estimatesTitle?.parentElement?.parentElement;
         const estimatesLowHeader = estimatesHeader.querySelector(
           "[data-estimates-low-header]",
         );
         const estimatesHighHeader = estimatesHeader.querySelector(
           "[data-estimates-high-header]",
         );
-        const estimateSettingsWrap = estimatesHeader.querySelector("[data-estimate-settings]");
         const estimatesHint = estimatesHeader.querySelector("[data-estimates-hint]");
+        const estimateToolbarEl = document.getElementById("estimate-toolbar");
+        if (estimateToolbarEl) estimateToolbarEl.classList.toggle("hidden", tracking);
         for (const el of columnHeadersEl.querySelectorAll(
           "[data-actual-header],[data-dates-header],[data-effort-header]",
         )) {
@@ -8065,18 +8278,12 @@
         if (estimatesLockedBadgeEl) {
           estimatesLockedBadgeEl.classList.toggle("hidden", !tracking);
         }
-        estimateSettingsBtnEl.disabled = tracking;
-        estimateSettingsBtnEl.classList.toggle("pointer-events-none", tracking);
-        estimateSettingsBtnEl.classList.toggle("opacity-60", tracking);
-        estimateSettingsBtnEl.classList.toggle("cursor-default", tracking);
-        if (estimateSettingsWrap) estimateSettingsWrap.classList.toggle("hidden", tracking);
         if (tracking) setEstimateSettingsOpen(false);
         if (tracking) {
           // Collapse the wide estimate-row so Likely/Worst sit in the 4.5rem
           // track and don't spill over Best case / Actual headers.
           estimatesHeader.className = "flex items-end gap-3";
           estimatesHeader.style.width = "auto";
-          if (estimatesTitleWrap) estimatesTitleWrap.classList.add("hidden");
           if (estimatesLowHeader) {
             estimatesLowHeader.textContent = "Likely";
             estimatesLowHeader.className =
@@ -8088,14 +8295,9 @@
               "min-w-[1.75rem] text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesHint) {
-            estimatesHint.replaceChildren();
+            estimatesHint.textContent = "";
             estimatesHint.classList.add("hidden");
           }
-          if (estimatesLockedBadgeEl && tasksLabel && !tasksLabel.contains(estimatesLockedBadgeEl)) {
-            tasksLabel.classList.add("flex", "items-center", "gap-2");
-            tasksLabel.append(estimatesLockedBadgeEl);
-          }
-
           const insertDateHeader = (label, { border = false } = {}) => {
             const el = document.createElement("span");
             el.dataset.datesHeader = "1";
@@ -8129,7 +8331,12 @@
         } else {
           estimatesHeader.className = "estimate-row flex items-end gap-4";
           estimatesHeader.style.width = "";
-          if (estimatesTitleWrap) estimatesTitleWrap.classList.remove("hidden");
+          const needsEstimateHint = !tasks.some(
+            (task) =>
+              task.mode != null &&
+              task.p90 != null &&
+              Math.abs(task.mode - task.p90) >= 1e-9,
+          );
           if (estimatesLowHeader) {
             estimatesLowHeader.textContent = "Likely";
             estimatesLowHeader.className =
@@ -8140,27 +8347,20 @@
             estimatesHighHeader.className =
               "w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700";
           }
-          if (estimatesTitle) {
-            estimatesTitle.className = "text-sm font-medium leading-5 text-slate-700";
-            estimatesTitle.textContent = "Scale";
-          }
           if (estimatesHint) {
-            estimatesHint.classList.add("hidden");
-            estimatesHint.replaceChildren();
-          }
-          if (
-            estimatesLockedBadgeEl &&
-            estimatesTitle &&
-            estimatesTitle.parentElement &&
-            !estimatesTitle.parentElement.contains(estimatesLockedBadgeEl)
-          ) {
-            estimatesTitle.after(estimatesLockedBadgeEl);
+            if (needsEstimateHint) {
+              estimatesHint.textContent = "Choose a likely, then a worst";
+              estimatesHint.classList.remove("hidden");
+            } else {
+              estimatesHint.textContent = "";
+              estimatesHint.classList.add("hidden");
+            }
           }
         }
         if (tasksLabel) {
           tasksLabel.className = tracking
             ? "flex items-center gap-2 border-r border-slate-100 pr-3 text-sm font-medium leading-5 text-slate-700"
-            : "border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700";
+            : "flex items-center gap-2 border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700";
         }
       }
 
@@ -8332,15 +8532,23 @@
             actions.dataset.guideActions = "1";
             actions.className =
               "flex w-10 items-center justify-center border-l border-slate-100 pl-3";
-            const label = task.name.trim() ? `Delete ${task.name}` : "Delete untitled task";
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.tabIndex = -1;
-            remove.setAttribute("aria-label", label);
-            remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
-            remove.append(trashIcon());
-            remove.addEventListener("click", () => deleteTask(task.id));
-            actions.append(remove);
+            const taskHasContent = Boolean(
+              task.name.trim() || task.mode != null || task.p90 != null,
+            );
+            const showDelete = taskHasContent || tasks.length > 1;
+            if (showDelete) {
+              const label = task.name.trim()
+                ? `Delete ${task.name}`
+                : "Delete untitled task";
+              const remove = document.createElement("button");
+              remove.type = "button";
+              remove.tabIndex = -1;
+              remove.setAttribute("aria-label", label);
+              remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
+              remove.append(trashIcon());
+              remove.addEventListener("click", () => deleteTask(task.id));
+              actions.append(remove);
+            }
             nodes.push(actions);
           }
 
@@ -8374,7 +8582,15 @@
           const input = taskListEl.querySelector(
             `[data-task-id="${focusTaskId}"] input:not([data-bound]):not([data-actual-finish])`,
           );
-          if (input) input.focus();
+          if (input) {
+            input.focus();
+            const len = input.value.length;
+            try {
+              input.setSelectionRange(len, len);
+            } catch {
+              /* some input types reject selection */
+            }
+          }
         } else if (shouldFocusAdd) {
           focusAdd();
         }
