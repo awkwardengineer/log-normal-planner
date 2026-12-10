@@ -2834,13 +2834,6 @@
         return activeBufferMilestoneKey(lockedBaseline.target);
       }
 
-      function lockedPlanTargetShortLabel() {
-        const target = lockedBaseline?.target;
-        if (target == null) return null;
-        if (target === "worst") return LABEL_SUM_WORST;
-        return `P${target}`;
-      }
-
       function fillScheduleDateStack(wrap, primary, original = null) {
         wrap.replaceChildren();
         const top = document.createElement("span");
@@ -9299,7 +9292,7 @@
             tone(
               className,
               "Finished",
-              effort ? `${position} (${effort})` : position,
+              position,
               effort ? `${title}, after ${effort} of effort` : title,
             );
           if (estimateBestISO && actualISO < estimateBestISO) {
@@ -9384,6 +9377,8 @@
           if (!li) continue;
           const statusEl = li.querySelector("[data-tracking-status]");
           if (statusEl) fillTrackingStatus(statusEl, task, byId.get(task.id));
+          const baselineEl = li.querySelector("[data-baseline-range]");
+          if (baselineEl) fillBaselineCell(baselineEl, task);
           syncActualQuickButtons(li, task.actualFinish);
         }
       }
@@ -9456,10 +9451,11 @@
         const actual = task?.actualFinish ? parseISODate(task.actualFinish) : null;
         const best = actual ? null : info?.bestFinish || info?.origBestFinish || null;
         const origBest = actual ? null : info?.origBestFinish || null;
-        const plan = actual ? null : info?.planFinish || info?.origPlanFinish || null;
+        let worst = actual ? null : info?.worstFinish || info?.origWorstFinish || null;
+        if (best && worst && worst < best) worst = best;
         const nextKey = actual
           ? `actual:${task.actualFinish}`
-          : [best ? formatISODate(best) : "", plan ? formatISODate(plan) : ""].join("|");
+          : [best ? formatISODate(best) : "", worst ? formatISODate(worst) : ""].join("|");
 
         // Same dates: keep the cell (and any in-flight cascade) as-is.
         if (prevKey === nextKey && wrap.childNodes.length > 0) {
@@ -9483,17 +9479,16 @@
           wrap.append(sub);
           wrap.setAttribute("aria-label", `Actual finish ${actualLabel}`);
         } else {
-          const short = lockedPlanTargetShortLabel();
           const bestLabel = best ? formatAxisDate(best) : "—";
           top.textContent = bestLabel;
           wrap.append(top);
           const spoken = [`Best case finish ${bestLabel}`];
-          if (plan && short) {
+          if (worst) {
             const sub = document.createElement("span");
             sub.className = "text-[11px] tabular-nums leading-4 text-slate-400";
-            sub.textContent = `${short} ${formatAxisDate(plan)}`;
+            sub.textContent = `Worst ${formatAxisDate(worst)}`;
             wrap.append(sub);
-            spoken.push(`${short} ${formatAxisDate(plan)}`);
+            spoken.push(`worst case ${formatAxisDate(worst)}`);
           }
           if (best && origBest && !sameWorkdayDate(best, origBest)) {
             const prev = document.createElement("span");
@@ -9528,15 +9523,38 @@
       }
 
       function makeBaselineCell(task) {
-        const el = document.createElement("span");
+        const el = document.createElement("div");
         el.dataset.baselineRange = "1";
-        el.className = "text-sm tabular-nums text-slate-500";
+        fillBaselineCell(el, task);
+        return el;
+      }
+
+      function fillBaselineCell(el, task) {
+        el.replaceChildren();
+        el.className = "flex min-w-0 flex-col justify-center leading-tight";
         const text = baselineRangeText(task);
-        el.textContent = text;
+        const range = document.createElement("span");
+        range.className = "text-sm tabular-nums text-slate-500";
+        range.textContent = text;
+        el.append(range);
+        const index = tasks.findIndex((item) => item.id === task.id);
+        const effortDays = task.actualFinish && index >= 0 ? derivedActualEffortDays(index) : null;
+        const effort =
+          effortDays != null && Number.isFinite(effortDays) ? formatEffortDisplay(effortDays) : null;
+        if (effort) {
+          const sub = document.createElement("span");
+          sub.className = "text-[11px] font-normal leading-4 tabular-nums text-slate-400";
+          sub.textContent = `${effort} actual`;
+          el.append(sub);
+        }
         const name = task.name.trim() || "task";
         el.title = `Baseline estimate for ${name}`;
-        if (text !== "—") el.setAttribute("aria-label", `Estimate ${text}`);
-        return el;
+        const label = text !== "—" ? `Estimate ${text}` : "";
+        if (label || effort) {
+          el.setAttribute("aria-label", [label, effort ? `actual ${effort}` : ""].filter(Boolean).join(", "));
+        } else {
+          el.removeAttribute("aria-label");
+        }
       }
 
       function lockedTaskGridTemplate() {
