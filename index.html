@@ -344,19 +344,38 @@
 
       <section id="tasks-section" class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div
+          id="plan-version-row"
+          class="hidden flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-2.5"
+        >
+          <label for="plan-version-tasks" class="text-xs font-medium text-slate-500">Plan</label>
+          <select
+            id="plan-version-tasks"
+            data-plan-version
+            class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          ></select>
+          <p id="plan-version-note" class="hidden text-xs text-slate-500"></p>
+          <button
+            id="plan-version-back"
+            type="button"
+            class="hidden rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Back to current plan
+          </button>
+        </div>
+        <div
           id="plan-locked-banner"
           class="hidden items-start justify-between gap-4 border-b border-blue-100 bg-blue-50/70 px-4 py-3"
           role="status"
         >
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h2 class="text-sm font-medium text-slate-900">Tracking</h2>
+              <h2 id="tracking-banner-title" class="text-sm font-medium text-slate-900">Tracking to plan</h2>
               <span class="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-blue-800 ring-1 ring-inset ring-blue-600/25">
                 <svg class="h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                   <rect x="4.5" y="9" width="11" height="8" rx="2" />
                   <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
                 </svg>
-                Locked
+                Baseline
               </span>
             </div>
             <p class="mt-0.5 text-sm text-slate-600">Record when each task finishes. The forecasted best case finish updates from what actually happened.</p>
@@ -375,9 +394,27 @@
               type="button"
               class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
             >
-              Unlock
+              Replan
             </button>
           </div>
+        </div>
+
+        <div
+          id="replan-banner"
+          class="hidden items-start justify-between gap-4 border-b border-amber-100 bg-amber-50/70 px-4 py-3"
+          role="status"
+        >
+          <div class="min-w-0">
+            <h2 id="replan-banner-title" class="text-sm font-medium text-slate-900">Replanning</h2>
+            <p class="mt-0.5 text-sm text-slate-600">Revise open estimates and record actuals, then simulate and set a new baseline. Finished tasks stay as they happened.</p>
+          </div>
+          <button
+            id="replan-banner-cancel"
+            type="button"
+            class="shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Cancel replan
+          </button>
         </div>
 
         <div
@@ -454,7 +491,7 @@
                   <rect x="4.5" y="9" width="11" height="8" rx="2" />
                   <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
                 </svg>
-                Locked
+                Baseline
               </span>
             </span>
             <span class="estimate-row flex items-end gap-4">
@@ -504,10 +541,10 @@
             <span
               id="known-dates-locked-badge"
               class="hidden inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800 ring-1 ring-inset ring-blue-600/20"
-            >Locked</span>
+            >Baseline</span>
           </div>
           <p id="known-dates-locked-hint" class="mt-1 hidden text-xs text-slate-500">
-            Frozen with the baseline — not editable while locked.
+            Frozen with the baseline. Replan to change them.
           </p>
           <p id="known-dates-empty-hint" class="mt-1 text-xs text-slate-500">
             Optional holidays, vacations, or shutdowns that pause the schedule.
@@ -684,7 +721,14 @@
 
       <section id="schedule-section" class="hidden scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Critical Chain</h2>
+          <div class="flex items-center gap-3">
+            <h2 class="text-sm font-medium text-slate-700">Critical Chain</h2>
+            <select
+              data-plan-version
+              aria-label="Plan version"
+              class="hidden rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            ></select>
+          </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500">Plan buffer based on</span>
             <div id="buffer-target-chips" class="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Buffer target">
@@ -761,7 +805,14 @@
 
       <section id="waterfall-section" class="hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <h2 class="text-sm font-medium text-slate-700">Graph</h2>
+          <div class="flex items-center gap-3">
+            <h2 class="text-sm font-medium text-slate-700">Graph</h2>
+            <select
+              data-plan-version
+              aria-label="Plan version"
+              class="hidden rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            ></select>
+          </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500">Plan schedule based on</span>
             <div id="graph-buffer-target-chips" class="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Buffer target">
@@ -805,7 +856,7 @@
 
       <section id="lock-plan-section" class="mx-auto mt-6 hidden w-full max-w-xl scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm lg:scroll-mt-8">
         <div class="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
-          <h2 class="text-sm font-medium text-slate-700">Lock plan</h2>
+          <h2 id="lock-plan-title" class="text-sm font-medium text-slate-700">Set baseline</h2>
           <span
             id="lock-plan-badge"
             class="hidden inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800 ring-1 ring-inset ring-blue-600/20"
@@ -818,22 +869,25 @@
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <button
+              id="cancel-replan-btn"
+              type="button"
+              class="hidden rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              Cancel replan
+            </button>
+            <button
               id="unlock-plan-btn"
               type="button"
               class="hidden rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
             >
-              Unlock plan
+              Replan
             </button>
             <button
               id="lock-plan-btn"
               type="button"
               class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:hover:bg-slate-300"
             >
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <rect x="4.5" y="9" width="11" height="8" rx="2" />
-                <path d="M7 9V6.5a3 3 0 016 0V9" stroke-linecap="round" />
-              </svg>
-              <span>Lock plan</span>
+              <span id="lock-plan-btn-label">Set baseline</span>
             </button>
           </div>
         </div>
@@ -841,44 +895,6 @@
       </div>
       </div>
       </main>
-    </div>
-
-    <div
-      id="unlock-confirm-modal"
-      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4"
-      role="presentation"
-      hidden
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="unlock-confirm-title"
-        aria-describedby="unlock-confirm-copy"
-        class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
-      >
-        <h2 id="unlock-confirm-title" class="text-base font-semibold text-slate-900">
-          Unlock this plan?
-        </h2>
-        <p id="unlock-confirm-copy" class="mt-2 text-sm text-slate-600">
-          Unlocking discards the frozen baseline and actual finish dates stay, but tracking against the locked plan stops until you lock again.
-        </p>
-        <div class="mt-5 flex justify-end gap-2">
-          <button
-            id="unlock-confirm-cancel"
-            type="button"
-            class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
-            Cancel
-          </button>
-          <button
-            id="unlock-confirm-ok"
-            type="button"
-            class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
-            Unlock plan
-          </button>
-        </div>
-      </div>
     </div>
 
     <script>
@@ -893,9 +909,32 @@
       const planLockedBannerEl = document.getElementById("plan-locked-banner");
       const bannerUnlockBtn = document.getElementById("banner-unlock-btn");
       const trackingMoreDatesBtn = document.getElementById("tracking-more-dates-btn");
-      const unlockConfirmModalEl = document.getElementById("unlock-confirm-modal");
-      const unlockConfirmCancelBtn = document.getElementById("unlock-confirm-cancel");
-      const unlockConfirmOkBtn = document.getElementById("unlock-confirm-ok");
+      const trackingBannerTitleEl = document.getElementById("tracking-banner-title");
+      const replanBannerEl = document.getElementById("replan-banner");
+      const replanBannerTitleEl = document.getElementById("replan-banner-title");
+      const replanBannerCancelBtn = document.getElementById("replan-banner-cancel");
+      const cancelReplanBtn = document.getElementById("cancel-replan-btn");
+      const lockPlanTitleEl = document.getElementById("lock-plan-title");
+      const lockPlanBtnLabelEl = document.getElementById("lock-plan-btn-label");
+      const planVersionRowEl = document.getElementById("plan-version-row");
+      const planVersionNoteEl = document.getElementById("plan-version-note");
+      const planVersionBackBtn = document.getElementById("plan-version-back");
+      const planVersionSelectEls = [...document.querySelectorAll("[data-plan-version]")];
+      // Editable areas that go inert while an archived plan is on screen.
+      const planViewReadOnlyEls = [
+        "project-start-section",
+        "estimate-toolbar",
+        "task-list",
+        "add-task-footer",
+        "known-dates-section",
+        "forecast-bar",
+        "lock-plan-section",
+        "buffer-target-chips",
+        "graph-buffer-target-chips",
+        "banner-unlock-btn",
+      ]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
       const estimatesLockedBadgeEl = document.getElementById("estimates-locked-badge");
       const estimateSettingsBtnEl = document.getElementById("estimate-settings-btn");
       const estimateSettingsMenuEl = document.getElementById("estimate-settings-menu");
@@ -1054,6 +1093,13 @@
       let knownNextId = 1;
       let tasks = [];
       let knownDates = [];
+      // Earlier locked baselines (encoded), oldest first. Plan N is planHistory[N - 1].
+      let planHistory = [];
+      // While viewing an archived plan, the page is loaded read-only from that
+      // plan's lock-time state and "today" is pinned to its lock date.
+      let viewingPlanIndex = null;
+      let viewAsOfISO = null;
+      let livePlanLabel = "";
       let startDate = todayISO();
       let weekends = DEFAULT_WEEKENDS;
       let federalHolidays = DEFAULT_FEDERAL_HOLIDAYS;
@@ -1074,10 +1120,20 @@
       let applyingHash = false;
       let waterfallCharts = [];
       let scheduleCharts = [];
+      const SCHEDULE_MOVE_MS = 450;
+      const SCHEDULE_FIT_MS = 450;
+      let scheduleShownXMax = null;
+      let scheduleTransitionPending = false;
+      let scheduleRowPool = null;
+      let scheduleRowAnimate = false;
+      let scheduleTaskIndexById = new Map();
+      let scheduleFitTimer = null;
+      let scheduleFitFrame = null;
       let lastResult = null;
       let resultsFresh = false;
       let simulating = false;
       let simToken = 0;
+      let keepOutputForNextRun = false;
       let confirmStatusTimeout = null;
       let outputResizeTimer = null;
       let workflowViewedStep = "define";
@@ -1089,12 +1145,17 @@
       // date → unit → scale → ready (Enter your first task)
       let starterStep = "date";
       let lockedBaseline = null;
+      // The baseline being replanned: still the plan of record until a new
+      // baseline is set (then it moves to history) or the replan is cancelled.
+      let replanBaseline = null;
       let simSeed = null;
       let rngNext = null;
       let showOriginal = true;
       let showTrackingStartSlip = false;
       let showTrackingPlanPoints = false;
       let showTrackingMoreDates = false;
+      // Session-only: finished tasks stay estimate-locked until Revise is chosen.
+      let estimateReviseIds = new Set();
 
       function bytesToBase64Url(bytes) {
         let binary = "";
@@ -1263,7 +1324,7 @@
       }
 
       function todayISO() {
-        return formatISODate(new Date());
+        return viewAsOfISO || formatISODate(new Date());
       }
 
       function formatISODate(date) {
@@ -1924,6 +1985,9 @@
         };
         const bl = encodeLockedBaseline(lockedBaseline);
         if (bl) payload.bl = bl;
+        if (planHistory.length > 0) payload.ph = planHistory;
+        const rb = encodeLockedBaseline(replanBaseline);
+        if (rb) payload.rb = rb;
         return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
       }
 
@@ -1948,6 +2012,8 @@
             showTrackingStartSlip: false,
             showTrackingPlanPoints: false,
             lockedBaselineRaw: null,
+            replanBaselineRaw: null,
+            planHistoryRaw: [],
             simSeed: null,
             hasStarted: true,
             guideSkipped: false,
@@ -2016,6 +2082,10 @@
             showTrackingStartSlip: parseFlag(data.ss, false),
             showTrackingPlanPoints: parseFlag(data.pp, false),
             lockedBaselineRaw: data.bl || null,
+            replanBaselineRaw: data.rb || null,
+            planHistoryRaw: Array.isArray(data.ph)
+              ? data.ph.filter((item) => parseLockedBaseline(item) != null)
+              : [],
             simSeed: Number.isFinite(Number(data.bl?.sd))
               ? Number(data.bl.sd) >>> 0
               : null,
@@ -2054,7 +2124,8 @@
           lowKind !== DEFAULT_LOW_KIND ||
           highTarget !== DEFAULT_HIGH_TARGET ||
           bufferTarget !== DEFAULT_BUFFER_TARGET ||
-          lockedBaseline != null
+          lockedBaseline != null ||
+          replanBaseline != null
         );
       }
 
@@ -2068,7 +2139,7 @@
       }
 
       function writeHash() {
-        if (applyingHash) return;
+        if (applyingHash || viewingPlanIndex != null) return;
         const encoded = hasHashState() ? encodeState() : "";
         const next = encoded ? `#${encoded}` : location.pathname + location.search;
         const current = encoded
@@ -2110,10 +2181,10 @@
         return true;
       }
 
-      function loadFromHash() {
+      function loadFromHash(hash = location.hash) {
         applyingHash = true;
         resetGuideFlow();
-        const doc = decodeDocument(location.hash);
+        const doc = decodeDocument(hash);
         if (doc === null) {
           applyTasks([]);
           applyKnown([]);
@@ -2132,6 +2203,8 @@
           showTrackingStartSlip = false;
           showTrackingPlanPoints = false;
           lockedBaseline = null;
+          replanBaseline = null;
+          planHistory = [];
           simSeed = null;
           rngNext = null;
           hasStarted = true;
@@ -2154,6 +2227,8 @@
           showTrackingStartSlip = Boolean(doc.showTrackingStartSlip);
           showTrackingPlanPoints = Boolean(doc.showTrackingPlanPoints);
           lockedBaseline = parseLockedBaseline(doc.lockedBaselineRaw);
+          planHistory = doc.planHistoryRaw || [];
+          replanBaseline = lockedBaseline ? null : parseLockedBaseline(doc.replanBaselineRaw);
           simSeed = lockedBaseline?.seed ?? doc.simSeed;
           rngNext = null;
           hasStarted = true;
@@ -2820,12 +2895,26 @@
         const display = lastResult ? displayByTask() : [];
         const tracking = trackingScheduleState(ready);
         const finished = tracking?.finished ?? 0;
-        const hasRevision = Boolean(lastResult?.revisedByTask) && finished > 0;
+        const hasRevision = Boolean(lastResult?.revisedByTask) && tracking != null;
+        const savedDays = baselineTaskDays(ready.length);
 
         let origBestCum = 0;
         let origWorstCum = 0;
         const originals = [];
-        for (let i = 0; i < ready.length; i++) {
+        for (let i = 0; savedDays && i < ready.length; i++) {
+          const span = baselinePlanSpan(i, ready);
+          const planDays = savedDays.taskPlan?.[i];
+          originals.push({
+            bestStart: workdayStartAfterCumulative(span.startDays),
+            bestFinish: dateForWorkingDays(startDate, Math.max(span.endDays, 0)),
+            worstFinish: dateForWorkingDays(startDate, Math.max(savedDays.taskWorst[i], 0)),
+            planFinish:
+              planDays != null && Number.isFinite(planDays)
+                ? dateForWorkingDays(startDate, planDays)
+                : null,
+          });
+        }
+        for (let i = 0; !savedDays && i < ready.length; i++) {
           const task = ready[i];
           const best =
             task.mode != null && Number.isFinite(task.mode)
@@ -2860,16 +2949,26 @@
           let bestFinish = orig.bestFinish;
           let worstFinish = orig.worstFinish;
           let planFinish = orig.planFinish;
+          let paceBestFinish = null;
+          let paceWorstFinish = null;
 
-          if (finished > 0 && i >= finished && tracking) {
+          if (tracking && i >= finished) {
             let liveBestBefore = tracking.actualChainDays;
             let liveWorstBefore = tracking.actualChainDays;
             for (let j = finished; j < i; j++) {
-              liveBestBefore += estimateToBusinessDays(ready[j].mode);
-              liveWorstBefore += estimateToBusinessDays(ready[j].p90);
+              liveBestBefore += liveBestDays(tracking, ready, j);
+              liveWorstBefore += liveWorstDays(tracking, ready, j);
             }
-            const best = estimateToBusinessDays(ready[i].mode);
-            const worst = estimateToBusinessDays(ready[i].p90);
+            const best = liveBestDays(tracking, ready, i);
+            const worst = liveWorstDays(tracking, ready, i);
+            paceBestFinish = dateForWorkingDays(
+              startDate,
+              liveBestBefore + estimateToBusinessDays(ready[i].mode),
+            );
+            paceWorstFinish = dateForWorkingDays(
+              startDate,
+              liveWorstBefore + estimateToBusinessDays(ready[i].p90),
+            );
             bestStart = workdayStartAfterCumulative(liveBestBefore);
             bestFinish = dateForWorkingDays(startDate, liveBestBefore + best);
             worstFinish = dateForWorkingDays(startDate, liveWorstBefore + worst);
@@ -2904,6 +3003,8 @@
             bestFinish,
             worstFinish,
             planFinish,
+            paceBestFinish: paceBestFinish || bestFinish,
+            paceWorstFinish: paceWorstFinish || worstFinish,
             origBestStart: orig.bestStart,
             origBestFinish: orig.bestFinish,
             origWorstFinish: orig.worstFinish,
@@ -2943,6 +3044,7 @@
         const next = value && parseISODate(value) ? value : null;
         if (task.actualFinish === next) return;
         task.actualFinish = next;
+        if (!next) estimateReviseIds.delete(id);
         const index = taskIndex(id);
         const finishInput = taskListEl.querySelector(
           `[data-task-id="${id}"] [data-actual-finish]`,
@@ -2953,6 +3055,10 @@
         if (index >= 0) refreshActualEffortDisplays(index);
         writeHash();
         renderWorkflowRail();
+        if (replanBaseline != null) {
+          render({ preserveOutput: true });
+          renderLockPlanSection();
+        }
         // Revise charts first without touching date cells, then cascade once
         // from the previous dates to the final best-case and plan targets.
         void Promise.resolve(ensureTaskHoursForRevision({ refreshDates: false })).finally(() => {
@@ -2984,18 +3090,140 @@
         return Math.max(0, calendarDaysBetween(origin, date));
       }
 
-      function trackingScheduleState(readyTasks) {
-        if (!lockedBaseline || !Array.isArray(readyTasks) || readyTasks.length === 0) {
+      // Where the plan stands today: the last actual finish (anchor), when the
+      // remaining work resumes, and how long the in-progress task has already run.
+      // Elapsed time on a first task with nothing finished only counts once a
+      // plan is locked, so planning with a past start date stays a pure forecast.
+      function forwardPlanState(
+        readyTasks,
+        { includeElapsedWithoutFinish = lockedBaseline != null } = {},
+      ) {
+        if (!Array.isArray(readyTasks) || readyTasks.length === 0 || !startDate) return null;
+        const finished = trackingFrontier(readyTasks);
+        let anchorDays = 0;
+        let resumeISO;
+        if (finished > 0) {
+          const doneISO = readyTasks[finished - 1].actualFinish;
+          const days = countWorkdaysInclusive(startDate, doneISO);
+          if (days == null) return null;
+          anchorDays = days;
+          resumeISO = formatISODate(
+            nextWorkdayOnOrAfter(addCalendarDays(parseISODate(doneISO), 1)),
+          );
+        } else {
+          const origin = parseISODate(startDate);
+          if (!origin) return null;
+          resumeISO = formatISODate(nextWorkdayOnOrAfter(origin));
+        }
+        const activeIndex = finished < readyTasks.length ? finished : -1;
+        let elapsedDays = 0;
+        if (
+          activeIndex >= 0 &&
+          (finished > 0 || includeElapsedWithoutFinish) &&
+          todayISO() > resumeISO
+        ) {
+          elapsedDays = countWorkdaysInclusive(resumeISO, yesterdayISO()) ?? 0;
+        }
+        // A task that has outrun an estimate can finish today at the earliest.
+        const pastElapsed = (days) =>
+          elapsedDays > 0 && days <= elapsedDays ? elapsedDays + 1 : days;
+        const active = activeIndex >= 0 ? readyTasks[activeIndex] : null;
+        return {
+          finished,
+          anchorDays,
+          resumeISO,
+          activeIndex,
+          elapsedDays,
+          activeBest: active ? pastElapsed(estimateToBusinessDays(active.mode)) : 0,
+          activeWorst: active ? pastElapsed(estimateToBusinessDays(active.p90)) : 0,
+        };
+      }
+
+      function liveBestDays(state, readyTasks, index) {
+        return state && index === state.activeIndex
+          ? state.activeBest
+          : estimateToBusinessDays(readyTasks[index].mode);
+      }
+
+      function liveWorstDays(state, readyTasks, index) {
+        return state && index === state.activeIndex
+          ? state.activeWorst
+          : estimateToBusinessDays(readyTasks[index].p90);
+      }
+
+      // Redraw one sampled duration on the condition that the task is still
+      // running after elapsedHours: map its CDF position into the tail past the
+      // elapsed point, reusing the same draw so revisions stay jitter-free.
+      function sampleStillRunning(hours, fit, elapsedHours) {
+        if (!(elapsedHours > 0)) return hours;
+        if (!fit || !(fit.sigma > 0)) {
+          return hours > elapsedHours ? hours : elapsedHours + HOURS_PER_DAY;
+        }
+        const u = normalCdf((Math.log(hours) - fit.mu) / fit.sigma);
+        const floor = normalCdf((Math.log(elapsedHours) - fit.mu) / fit.sigma);
+        const p = Math.min(1 - 1e-12, floor + u * (1 - floor));
+        return Math.max(
+          elapsedHours,
+          Math.exp(fit.mu + fit.sigma * inverseNormalCdf(p)),
+        );
+      }
+
+      // Per-task finish days saved with the locked baseline (from the original
+      // start). Old links without them fall back to estimate math.
+      function baselineTaskDays(taskCount) {
+        const bl = lockedBaseline;
+        if (
+          !bl ||
+          !Array.isArray(bl.taskBest) ||
+          bl.taskBest.length !== taskCount ||
+          !Array.isArray(bl.taskWorst) ||
+          bl.taskWorst.length !== taskCount
+        ) {
           return null;
         }
-        const finished = trackingFrontier(readyTasks);
-        if (finished <= 0) return null;
-        const lastDone = readyTasks[finished - 1];
-        const actualChainDays = countWorkdaysInclusive(startDate, lastDone.actualFinish);
-        if (actualChainDays == null) return null;
+        return {
+          finishedAtLock: bl.finishedAtLock || 0,
+          anchorDays: bl.anchorDays || 0,
+          taskBest: bl.taskBest,
+          taskWorst: bl.taskWorst,
+          taskPlan:
+            Array.isArray(bl.taskPlan) && bl.taskPlan.length === taskCount
+              ? bl.taskPlan
+              : null,
+        };
+      }
+
+      function baselinePlanSpan(index, readyTasks) {
+        const days = baselineTaskDays(readyTasks.length);
+        if (days) {
+          const f = days.finishedAtLock;
+          const startDays =
+            index === 0
+              ? 0
+              : f > 0 && index === f
+                ? days.anchorDays
+                : days.taskBest[index - 1];
+          return { startDays, endDays: days.taskBest[index] };
+        }
+        let startDays = 0;
+        for (let j = 0; j < index; j++) {
+          startDays += estimateToBusinessDays(readyTasks[j].mode);
+        }
+        return {
+          startDays,
+          endDays: startDays + estimateToBusinessDays(readyTasks[index].mode),
+        };
+      }
+
+      function trackingScheduleState(readyTasks) {
+        if (!lockedBaseline) return null;
+        const state = forwardPlanState(readyTasks, { includeElapsedWithoutFinish: true });
+        if (!state || (state.finished <= 0 && state.elapsedDays <= 0)) return null;
+        const finished = state.finished;
+        const actualChainDays = state.anchorDays;
         let remainingBest = 0;
         for (let i = finished; i < readyTasks.length; i++) {
-          remainingBest += estimateToBusinessDays(readyTasks[i].mode);
+          remainingBest += liveBestDays(state, readyTasks, i);
         }
         const chainEndNow = actualChainDays + remainingBest;
         const chainEnd0 = lockedBaseline.chainDays;
@@ -3015,6 +3243,7 @@
               ? 100
               : 0;
         return {
+          ...state,
           finished,
           actualChainDays,
           remainingBest,
@@ -3024,9 +3253,6 @@
           buffer0,
           workCompletePct,
           bufferConsumedPct,
-          resumeISO: formatISODate(
-            nextWorkdayOnOrAfter(addCalendarDays(parseISODate(lastDone.actualFinish), 1)),
-          ),
         };
       }
 
@@ -3474,7 +3700,24 @@
           h: baseline.federalHolidays ? 1 : 0,
           wb: baseline.winterBreak ? 1 : 0,
           t: compactBaselineTasks(baseline.tasks),
+          ...(baseline.lockContext || {}),
+          ...(Array.isArray(baseline.taskBest)
+            ? {
+                f: baseline.finishedAtLock || 0,
+                an: roundDayValue(baseline.anchorDays || 0),
+                bb: baseline.taskBest.map(roundDayValue),
+                bw: baseline.taskWorst.map(roundDayValue),
+                bp: (baseline.taskPlan || []).map((d) => (d == null ? null : roundDayValue(d))),
+              }
+            : {}),
         };
+      }
+
+      function parseBaselineDayList(raw, length, { allowNull = false } = {}) {
+        if (!Array.isArray(raw) || raw.length !== length) return null;
+        const out = raw.map((v) => (v == null ? null : Number(v)));
+        const valid = out.every((v) => (v == null ? allowNull : Number.isFinite(v)));
+        return valid ? out : null;
       }
 
       function parseLockedBaseline(raw) {
@@ -3503,7 +3746,27 @@
         const commitDateLabel = frozenStart
           ? formatAxisDate(dateForWorkingDays(frozenStart, commitDays))
           : `${formatDayCount(commitDays)}d`;
+        const taskBest = parseBaselineDayList(raw.bb, tasks.length);
+        const taskWorst = parseBaselineDayList(raw.bw, tasks.length);
+        const taskPlan = parseBaselineDayList(raw.bp, tasks.length, { allowNull: true });
+        const finishedAtLock = Math.max(0, Math.floor(Number(raw.f) || 0));
+        const anchorDays = Math.max(0, Number(raw.an) || 0);
+        const hasTaskDays = taskBest != null && taskWorst != null;
+        const lockContext = {};
+        for (const key of ["fa", "u", "l", "p", "k", "ea", "ed"]) {
+          if (raw[key] != null) lockContext[key] = raw[key];
+        }
         return {
+          lockContext,
+          ...(hasTaskDays
+            ? {
+                finishedAtLock: finishedAtLock < tasks.length ? finishedAtLock : 0,
+                anchorDays: finishedAtLock > 0 ? anchorDays : 0,
+                taskBest,
+                taskWorst,
+                taskPlan,
+              }
+            : {}),
           lockedAt: parseISODate(raw.a) ? raw.a : todayISO(),
           target,
           targetLabel: bufferTargetLabel(target),
@@ -3629,30 +3892,52 @@
           refreshForecastCharts({ refreshDates });
           return false;
         }
-        const finished = trackingFrontier(ready);
-        if (finished <= 0 || finished >= ready.length) {
+        const state = forwardPlanState(ready);
+        const finished = state?.finished ?? 0;
+        if (
+          !state ||
+          finished >= ready.length ||
+          (finished <= 0 && state.elapsedDays <= 0)
+        ) {
           lastResult.revisedByTask = null;
           refreshForecastCharts({ refreshDates });
+          renderLockPlanSection();
+          renderWorkflowRail();
           return false;
         }
-        const doneISO = ready[finished - 1].actualFinish;
-        const resumeISO = formatISODate(
-          nextWorkdayOnOrAfter(addCalendarDays(parseISODate(doneISO), 1)),
-        );
+        const resumeISO = state.resumeISO;
         const runCount = taskHours[0].length;
+        let activeHours = null;
+        if (state.elapsedDays > 0 && state.activeIndex >= 0) {
+          const active = ready[state.activeIndex];
+          const fit = fitLogNormal(estimateToHours(active.mode), estimateToHours(active.p90));
+          const elapsedHours = state.elapsedDays * HOURS_PER_DAY;
+          activeHours = taskHours[state.activeIndex].map((hours) =>
+            sampleStillRunning(hours, fit, elapsedHours),
+          );
+        }
         const revised = lastResult.byTask.map((entry) => entry);
         for (let k = finished; k < ready.length; k++) {
           const hoursSamples = new Array(runCount);
           for (let r = 0; r < runCount; r++) {
             let sum = 0;
-            for (let j = finished; j <= k; j++) sum += taskHours[j][r];
+            for (let j = finished; j <= k; j++) {
+              sum += activeHours && j === state.activeIndex ? activeHours[r] : taskHours[j][r];
+            }
             hoursSamples[r] = sum;
           }
           revised[k] = summarizeSamplesFromResume(hoursSamples, resumeISO, lastResult.xMax);
         }
         lastResult.revisedByTask = revised;
         refreshForecastCharts({ refreshDates });
+        renderLockPlanSection();
+        renderWorkflowRail();
         return true;
+      }
+
+      function forwardRevisionNeeded() {
+        const state = forwardPlanState(lastResult?.ready);
+        return Boolean(state && (state.finished > 0 || state.elapsedDays > 0));
       }
 
       async function ensureTaskHoursForRevision({ refreshDates = true } = {}) {
@@ -3729,7 +4014,13 @@
         return true;
       }
 
+      // Every plan's results this session, so switching plans redraws at once.
+      const sessionSimCache = new Map();
+      const SESSION_SIM_CACHE_LIMIT = 12;
+
       function loadCachedSimulation(expectedKey, taskCount) {
+        const remembered = sessionSimCache.get(expectedKey);
+        if (remembered && remembered.byTask?.length === taskCount) return remembered;
         try {
           const raw = localStorage.getItem(SIM_CACHE_KEY);
           if (!raw) return null;
@@ -3746,6 +4037,11 @@
       }
 
       function saveCachedSimulation(key, sim) {
+        sessionSimCache.delete(key);
+        sessionSimCache.set(key, sim);
+        if (sessionSimCache.size > SESSION_SIM_CACHE_LIMIT) {
+          sessionSimCache.delete(sessionSimCache.keys().next().value);
+        }
         try {
           localStorage.setItem(
             SIM_CACHE_KEY,
@@ -3903,6 +4199,7 @@
           forecastEmptySlotEl.append(simActionsEl);
         }
         simActionsEl.className = "flex flex-col items-center gap-3 sm:items-end";
+        simActionsEl.classList.toggle("hidden", lockedBaseline != null);
         forecastEmptyEl.classList.remove("hidden");
         if (forecastBarEl) {
           const keepHidden = forecastBarEl.classList.contains("hidden");
@@ -3975,37 +4272,30 @@
           simulateTitle = "Jump to Forecast results";
         }
 
+        const replanning = replanBaseline != null;
         let lockStatus = "locked";
-        let lockSub = "Simulate first";
-        let lockTitle = "Run a simulation before locking a plan";
+        let lockSub = replanning ? "Replanning · simulate" : "Simulate first";
+        let lockTitle = "Run a simulation before setting a baseline";
         if (isLocked) {
           lockStatus = "done";
-          lockSub = `Locked · ${lockedBaseline.targetLabel} ${lockedBaseline.commitDateLabel}`.trim();
-          lockTitle = "Jump to locked plan";
+          lockSub = `Plan ${planHistory.length + 1} · ${lockedBaseline.targetLabel} ${lockedBaseline.commitDateLabel}`.trim();
+          lockTitle = "Jump to the baseline";
         } else if (hasSim && !simulating) {
           if (!hasTarget) {
             lockStatus = "locked";
             lockSub = "Pick a Plan to target";
-            lockTitle = `Select P70, P90, or ${LABEL_SUM_WORST} before locking a plan`;
+            lockTitle = `Select P70, P90, or ${LABEL_SUM_WORST} before setting a baseline`;
           } else {
             lockStatus = "current";
-            const sumWorst = lastResult.ready.reduce(
-              (sum, task) => sum + estimateToBusinessDays(task.p90),
-              0,
-            );
-            const commitDays = commitTargetDays(lastResult.overall, sumWorst);
-            const dateStr =
-              commitDays != null
-                ? formatScheduleMilestoneValue(commitDays)
-                : "";
-            lockSub = `Ready · ${bufferTargetLabel()} ${dateStr}`.trim();
-            lockTitle = "Jump to Lock plan";
+            const snapshot = currentLockSnapshot();
+            lockSub = `Ready · ${bufferTargetLabel()} ${snapshot?.commitDateLabel ?? ""}`.trim();
+            lockTitle = "Jump to Set baseline";
           }
         }
 
         let trackStatus = "locked";
-        let trackSub = "Lock plan first";
-        let trackTitle = "Lock a plan before tracking actual dates";
+        let trackSub = replanning ? "Replanning" : "Set baseline first";
+        let trackTitle = "Set a baseline before tracking actual dates";
         if (isLocked) {
           const doneCount = finishedTaskCount();
           const totalCount = trackableTaskCount();
@@ -4063,8 +4353,8 @@
           {
             id: "lock",
             num: 3,
-            label: "Lock plan",
-            shortLabel: "Lock",
+            label: replanning ? "Set new baseline" : "Set baseline",
+            shortLabel: "Baseline",
             sub: lockSub,
             status: lockStatus,
             tone: "default",
@@ -4075,7 +4365,7 @@
           {
             id: "track",
             num: 4,
-            label: "Track",
+            label: "Track to plan",
             shortLabel: "Track",
             sub: trackSub,
             status: trackStatus,
@@ -4478,19 +4768,64 @@
 
       function currentLockSnapshot() {
         if (!lastResult || bufferTarget == null) return null;
-        const chainDays = lastResult.ready.reduce(
-          (sum, task) => sum + estimateToBusinessDays(task.mode),
-          0,
-        );
-        const sumWorst = lastResult.ready.reduce(
-          (sum, task) => sum + estimateToBusinessDays(task.p90),
-          0,
-        );
-        const commitDays = commitTargetDays(lastResult.overall, sumWorst);
+        const ready = lastResult.ready;
+        const planKey = activeBufferMilestoneKey(bufferTarget);
+        // With finished tasks, the new plan keeps the original start: finished
+        // work is fixed history, and the remaining work (the in-progress task
+        // conditioned on still running) is chained from the last actual finish.
+        const state = forwardPlanState(ready, { includeElapsedWithoutFinish: false });
+        const forward = Boolean(state && state.finished > 0 && state.finished < ready.length);
+        if (forward && planKey !== "worst" && !lastResult.revisedByTask) return null;
+        const taskBest = [];
+        const taskWorst = [];
+        const taskPlan = [];
+        let bestCum = 0;
+        let worstCum = 0;
+        for (let i = 0; i < ready.length; i++) {
+          const fromResume = forward && i >= state.finished;
+          if (forward && i === state.finished) {
+            bestCum = state.anchorDays;
+            worstCum = state.anchorDays;
+          }
+          bestCum += fromResume ? liveBestDays(state, ready, i) : estimateToBusinessDays(ready[i].mode);
+          worstCum += fromResume ? liveWorstDays(state, ready, i) : estimateToBusinessDays(ready[i].p90);
+          let planDays = null;
+          if (planKey === "worst") {
+            planDays = worstCum;
+          } else {
+            const entry = fromResume ? lastResult.revisedByTask?.[i] : lastResult.byTask?.[i];
+            const days = planKey === "p70" ? entry?.p70 : entry?.p90;
+            if (days != null && Number.isFinite(days)) {
+              planDays = fromResume ? state.anchorDays + days : days;
+            }
+          }
+          taskBest.push(roundDayValue(bestCum));
+          taskWorst.push(roundDayValue(worstCum));
+          taskPlan.push(planDays == null ? null : roundDayValue(planDays));
+        }
+        const last = ready.length - 1;
+        const chainDays = bestCum;
+        const commitDays = taskPlan[last];
         if (commitDays == null) return null;
         const bufferDays = Math.max(0, commitDays - chainDays);
         const seed = ensureSimSeed();
+        const actualsAtLock = ready.map((task) => task.actualFinish || null);
+        const known = knownDates
+          .filter((item) => item.name.trim() || item.start || item.end)
+          .map((item) => [item.name, item.start, item.end]);
         return {
+          lockContext: {
+            ...(actualsAtLock.some(Boolean) ? { fa: actualsAtLock } : {}),
+            u: estimateUnit,
+            l: lowKind,
+            p: highTarget,
+            ...(known.length > 0 ? { k: known } : {}),
+          },
+          finishedAtLock: forward ? state.finished : 0,
+          anchorDays: forward ? state.anchorDays : 0,
+          taskBest,
+          taskWorst,
+          taskPlan,
           lockedAt: todayISO(),
           target: bufferTarget,
           targetLabel: bufferTargetLabel(),
@@ -4513,12 +4848,39 @@
         };
       }
 
+      function lockPlanWorkSummary(snapshot) {
+        const runsText = `${snapshot.runs.toLocaleString("en-US")} runs`;
+        const bufferText = `${formatDayCount(snapshot.bufferDays)} days of buffer`;
+        const finished = snapshot.finishedAtLock || 0;
+        if (finished > 0) {
+          const remaining = snapshot.taskCount - finished;
+          const remainingBest = Math.max(0, snapshot.chainDays - (snapshot.anchorDays || 0));
+          return `${finished} finished. ${formatDayCount(remainingBest)} business days of remaining best-case work plus ${bufferText} across ${remaining} remaining ${remaining === 1 ? "task" : "tasks"} (${runsText}).`;
+        }
+        return `${formatDayCount(snapshot.chainDays)} business days of best-case work plus ${bufferText} across ${snapshot.taskCount} ${snapshot.taskCount === 1 ? "task" : "tasks"} (${runsText}).`;
+      }
+
       function renderLockPlanSection() {
+        renderPlanVersionPickers();
         if (!lockPlanSectionEl) return;
         const hasSim = resultsFresh && lastResult != null;
         const isLocked = lockedBaseline != null;
-        const canShow = hasSim || isLocked;
+        const replanning = replanBaseline != null;
+        const planNumber = planHistory.length + 1;
+        const canShow = hasSim || isLocked || replanning;
         revealSection(lockPlanSectionEl, canShow);
+        cancelReplanBtn?.classList.toggle("hidden", !replanning);
+        simActionsEl?.classList.toggle("hidden", isLocked);
+        if (lockPlanTitleEl) {
+          lockPlanTitleEl.textContent = isLocked
+            ? "Baseline"
+            : replanning
+              ? "Set new baseline"
+              : "Set baseline";
+        }
+        if (lockPlanBtnLabelEl) {
+          lockPlanBtnLabelEl.textContent = replanning ? "Set new baseline" : "Set baseline";
+        }
         if (!canShow) {
           lockPlanBadgeEl.classList.add("hidden");
           unlockPlanBtn.classList.add("hidden");
@@ -4527,59 +4889,69 @@
           return;
         }
 
-        const snapshot = isLocked ? lockedBaseline : currentLockSnapshot();
+        const snapshot = isLocked ? lockedBaseline : hasSim ? currentLockSnapshot() : null;
         const hasTarget = bufferTarget != null;
         const canLock = hasSim && hasTarget && !simulating;
 
         if (isLocked && snapshot) {
           lockPlanBadgeEl.classList.remove("hidden");
-          lockPlanBadgeEl.textContent = `Locked · ${snapshot.targetLabel} ${snapshot.commitDateLabel}`;
+          lockPlanBadgeEl.textContent = `Plan ${planNumber} · ${snapshot.targetLabel} ${snapshot.commitDateLabel}`;
           lockPlanCopyEl.textContent =
-            `Plan locked to ${snapshot.targetLabel} on ${snapshot.commitDateLabel}.`;
-          lockPlanSubEl.textContent =
-            `${formatDayCount(snapshot.chainDays)} business days of best-case work plus ${formatDayCount(snapshot.bufferDays)} days of buffer across ${snapshot.taskCount} ${snapshot.taskCount === 1 ? "task" : "tasks"} (${snapshot.runs.toLocaleString("en-US")} runs). Tracking comes next.`;
+            `Tracking to plan ${planNumber}: baseline ${snapshot.targetLabel} on ${snapshot.commitDateLabel}.`;
+          lockPlanSubEl.textContent = `${lockPlanWorkSummary(snapshot)} Replan to revise estimates and set a new baseline.`;
           lockPlanBtn.classList.add("hidden");
           unlockPlanBtn.classList.remove("hidden");
+          return;
+        }
+        lockPlanBadgeEl.classList.add("hidden");
+        unlockPlanBtn.classList.add("hidden");
+        lockPlanBtn.classList.remove("hidden");
+        if (!hasSim) {
+          lockPlanCopyEl.textContent = replanning
+            ? `Replanning plan ${planNumber}. Simulate to forecast the remaining work and size a new buffer.`
+            : "Run a simulation before setting a baseline.";
+          lockPlanSubEl.textContent = replanning
+            ? `Plan ${planNumber} stays the baseline until you set a new one.`
+            : "";
+          lockPlanBtn.disabled = true;
         } else if (!hasTarget) {
-          lockPlanBadgeEl.classList.add("hidden");
           lockPlanCopyEl.textContent =
-            `Pick P70, P90, or ${LABEL_SUM_WORST} above to choose a commit date, then lock the plan.`;
+            `Pick P70, P90, or ${LABEL_SUM_WORST} above to choose a commit date, then set the baseline.`;
           lockPlanSubEl.textContent =
-            "Locking freezes this forecast as the baseline you'll track actuals against.";
-          lockPlanBtn.classList.remove("hidden");
+            "The baseline freezes this forecast so you can track actuals against it.";
           lockPlanBtn.disabled = true;
-          unlockPlanBtn.classList.add("hidden");
         } else if (snapshot) {
-          lockPlanBadgeEl.classList.add("hidden");
-          lockPlanCopyEl.textContent =
-            `Ready to lock ${snapshot.targetLabel} · ${snapshot.commitDateLabel}.`;
-          lockPlanSubEl.textContent =
-            `${formatDayCount(snapshot.chainDays)} business days of best-case work plus ${formatDayCount(snapshot.bufferDays)} days of buffer across ${snapshot.taskCount} ${snapshot.taskCount === 1 ? "task" : "tasks"} (${snapshot.runs.toLocaleString("en-US")} runs).`;
-          lockPlanBtn.classList.remove("hidden");
+          lockPlanCopyEl.textContent = replanning
+            ? `Ready to set plan ${planNumber + 1}: ${snapshot.targetLabel} · ${snapshot.commitDateLabel}.`
+            : `Ready to set baseline ${snapshot.targetLabel} · ${snapshot.commitDateLabel}.`;
+          lockPlanSubEl.textContent = replanning
+            ? `${lockPlanWorkSummary(snapshot)} Plan ${planNumber} moves to plan history.`
+            : lockPlanWorkSummary(snapshot);
           lockPlanBtn.disabled = !canLock;
-          unlockPlanBtn.classList.add("hidden");
         } else {
-          lockPlanBadgeEl.classList.add("hidden");
-          lockPlanCopyEl.textContent = "Run a simulation before locking a plan.";
+          lockPlanCopyEl.textContent = "Run a simulation before setting a baseline.";
           lockPlanSubEl.textContent = "";
-          lockPlanBtn.classList.remove("hidden");
           lockPlanBtn.disabled = true;
-          unlockPlanBtn.classList.add("hidden");
         }
       }
 
       function lockPlan() {
         const snapshot = currentLockSnapshot();
         if (!snapshot) return;
+        if (replanBaseline) {
+          archiveBaseline(replanBaseline);
+          replanBaseline = null;
+        }
         lockedBaseline = snapshot;
         simSeed = snapshot.seed;
         showTrackingMoreDates = false;
+        estimateReviseIds = new Set();
         const focusId = firstOpenActualTaskId();
         writeHash();
         render({ preserveOutput: true, focusActualId: focusId });
         renderLockPlanSection();
         renderWorkflowRail();
-        if (finishedTaskCount() > 0) void ensureTaskHoursForRevision();
+        if (forwardRevisionNeeded()) void ensureTaskHoursForRevision();
         jumpToWorkflowStep({
           id: "track",
           disabled: false,
@@ -4587,42 +4959,259 @@
         });
       }
 
-      let unlockConfirmOpen = false;
-      let unlockConfirmPrevFocus = null;
+      function startReplan() {
+        if (lockedBaseline == null) return;
+        replanBaseline = lockedBaseline;
+        lockedBaseline = null;
+        estimateReviseIds = new Set();
+        showTrackingMoreDates = false;
+        invalidateOutput();
+        writeHash();
+        render({ preserveOutput: true });
+        renderLockPlanSection();
+        renderWorkflowRail();
+        jumpToWorkflowStep({ id: "define", disabled: false, targetId: "tasks-section" });
+      }
 
-      function setUnlockConfirmOpen(open) {
-        if (!unlockConfirmModalEl) return;
-        unlockConfirmOpen = Boolean(open) && lockedBaseline != null;
-        unlockConfirmModalEl.classList.toggle("hidden", !unlockConfirmOpen);
-        unlockConfirmModalEl.classList.toggle("flex", unlockConfirmOpen);
-        unlockConfirmModalEl.hidden = !unlockConfirmOpen;
-        if (unlockConfirmOpen) {
-          unlockConfirmPrevFocus =
-            document.activeElement instanceof HTMLElement
-              ? document.activeElement
-              : null;
-          unlockConfirmOkBtn?.focus();
-        } else if (unlockConfirmPrevFocus?.isConnected) {
-          unlockConfirmPrevFocus.focus();
-          unlockConfirmPrevFocus = null;
+      // Put the baseline back: its estimates, calendar, and fixed dates, keeping
+      // any actuals recorded while replanning.
+      function cancelReplan() {
+        const baseline = replanBaseline;
+        if (!baseline) return;
+        const actualsByIndex = tasks.map((task) => task.actualFinish || null);
+        applyTasks(
+          baseline.tasks.map((task, i) => ({
+            name: task.name,
+            mode: task.mode,
+            p90: task.p90,
+            actualFinish: actualsByIndex[i] || null,
+          })),
+        );
+        startDate = baseline.startDate || startDate;
+        weekends = baseline.weekends;
+        federalHolidays = baseline.federalHolidays;
+        winterBreak = baseline.winterBreak;
+        const context = baseline.lockContext || {};
+        if (Array.isArray(context.k)) {
+          applyKnown(context.k.map(([name, start, end]) => ({ name, start, end })));
+        }
+        if (context.u) estimateUnit = parseUnit(context.u);
+        if (context.l) lowKind = parseLowKind(context.l);
+        if (context.p != null) highTarget = parseHighTarget(context.p);
+        bufferTarget = baseline.target;
+        replanBaseline = null;
+        lockedBaseline = baseline;
+        simSeed = baseline.seed;
+        estimateReviseIds = new Set();
+        invalidateOutput();
+        startDateEl.value = startDate;
+        renderCalendarToggles();
+        writeHash();
+        bootFromHash(false);
+        renderLockPlanSection();
+        renderWorkflowRail();
+      }
+
+      // Archive the active plan with where it ended: the actuals recorded while
+      // it was active and the day it was replaced.
+      function archiveBaseline(baseline) {
+        const encoded = encodeLockedBaseline(baseline);
+        if (!encoded) return;
+        const endActuals = compactBaselineTasks(encoded.t).map(
+          (_, i) => tasks[i]?.actualFinish || null,
+        );
+        planHistory = [
+          ...planHistory,
+          {
+            ...encoded,
+            ...(endActuals.some(Boolean) ? { ea: endActuals } : {}),
+            ed: formatISODate(new Date()),
+          },
+        ];
+      }
+
+      function livePayload() {
+        try {
+          return JSON.parse(new TextDecoder().decode(base64UrlToBytes(location.hash.slice(1))));
+        } catch {
+          return JSON.parse(new TextDecoder().decode(base64UrlToBytes(encodeState())));
         }
       }
 
-      function requestUnlockPlan() {
-        if (lockedBaseline == null) return;
-        setUnlockConfirmOpen(true);
+      // The day an archived plan stopped being active. Older archives without
+      // an end date use the next plan's lock date, or today for the latest one.
+      function archivedPlanEndISO(index, live = livePayload()) {
+        const raw = planHistory[index];
+        if (parseISODate(raw?.ed)) return raw.ed;
+        const next = planHistory[index + 1]?.a ?? live.bl?.a;
+        return parseISODate(next) ? next : formatISODate(new Date());
       }
 
-      function unlockPlan() {
-        setUnlockConfirmOpen(false);
-        if (lockedBaseline == null) return;
-        lockedBaseline = null;
-        if (lastResult) lastResult.revisedByTask = null;
-        writeHash();
-        render({ preserveOutput: true });
-        refreshForecastCharts();
-        renderLockPlanSection();
-        renderWorkflowRail();
+      // Actuals as they stood when the plan ended. Older archives fall back to
+      // today's actuals dated on or before the plan's end.
+      function archivedPlanActuals(index, live = livePayload()) {
+        const raw = planHistory[index];
+        const count = compactBaselineTasks(raw.t).length;
+        if (Array.isArray(raw.ea)) return raw.ea.slice(0, count);
+        const endISO = archivedPlanEndISO(index, live);
+        const liveRows = Array.isArray(live.t) ? live.t : [];
+        return Array.from({ length: count }, (_, i) => {
+          const actual = Array.isArray(liveRows[i]) ? liveRows[i][3] : null;
+          if (parseISODate(actual) && actual <= endISO) return actual;
+          return Array.isArray(raw.fa) ? raw.fa[i] || null : null;
+        });
+      }
+
+      function currentPlanOptionLabel() {
+        const number = planHistory.length + 1;
+        const baselineText = (baseline) =>
+          `baseline ${formatAxisDate(parseISODate(baseline.lockedAt))} · ${baseline.targetLabel} ${baseline.commitDateLabel}`;
+        if (replanBaseline) return `Plan ${number} · ${baselineText(replanBaseline)} · replanning`;
+        if (!lockedBaseline) return `Plan ${number} · no baseline yet`;
+        return `Plan ${number} · ${baselineText(lockedBaseline)}`;
+      }
+
+      function archivedPlanOptionLabel(index) {
+        const baseline = parseLockedBaseline(planHistory[index]);
+        if (!baseline) return `Plan ${index + 1}`;
+        return `Plan ${index + 1} · baseline ${formatAxisDate(parseISODate(baseline.lockedAt))} · ${baseline.targetLabel} ${baseline.commitDateLabel}`;
+      }
+
+      function renderPlanVersionPickers() {
+        const viewing = viewingPlanIndex != null;
+        if (!viewing) livePlanLabel = currentPlanOptionLabel();
+        const show =
+          viewing || lockedBaseline != null || replanBaseline != null || planHistory.length > 0;
+        const options = [{ value: "current", label: livePlanLabel }];
+        for (let i = planHistory.length - 1; i >= 0; i--) {
+          options.push({ value: `plan-${i}`, label: archivedPlanOptionLabel(i) });
+        }
+        const selected = viewing ? `plan-${viewingPlanIndex}` : "current";
+        for (const select of planVersionSelectEls) {
+          select.classList.toggle("hidden", !show);
+          select.replaceChildren(
+            ...options.map(({ value, label }) => {
+              const option = document.createElement("option");
+              option.value = value;
+              option.textContent = label;
+              return option;
+            }),
+          );
+          select.value = selected;
+        }
+        if (planVersionRowEl) {
+          planVersionRowEl.classList.toggle("hidden", !show);
+          planVersionRowEl.classList.toggle("flex", show);
+        }
+        if (planVersionNoteEl) {
+          planVersionNoteEl.classList.toggle("hidden", !viewing);
+          planVersionNoteEl.textContent = viewing && lockedBaseline
+            ? `Baseline set ${formatAxisDate(parseISODate(lockedBaseline.lockedAt))}, shown as of ${formatAxisDate(parseISODate(todayISO()))} when Plan ${viewingPlanIndex + 2} replaced it. Read-only.`
+            : "";
+        }
+        planVersionBackBtn?.classList.toggle("hidden", !viewing);
+        for (const el of planViewReadOnlyEls) {
+          el.inert = viewing;
+          el.classList.toggle("opacity-60", viewing);
+        }
+      }
+
+      function resetSimulationForPlanSwitch() {
+        simToken++;
+        simulating = false;
+        setSimProgress(false);
+        setOutputBusy(false);
+        lastResult = null;
+        resultsFresh = false;
+        scheduleTransitionPending = true;
+      }
+
+      // Rebuild the hash payload an archived plan was locked from: its tasks,
+      // the actuals known at lock time, its calendar, and its estimate settings.
+      function archivedPlanHash(index) {
+        const raw = planHistory[index];
+        const live = livePayload();
+        const actuals = archivedPlanActuals(index, live);
+        const payload = {
+          ...live,
+          r: raw.r ?? live.r,
+          s: raw.st ?? live.s,
+          w: raw.w ?? live.w,
+          h: raw.h ?? live.h,
+          b: raw.wb ?? live.b,
+          u: raw.u ?? live.u,
+          l: raw.l ?? live.l,
+          p: raw.p ?? live.p,
+          c: raw.c,
+          t: compactBaselineTasks(raw.t).map(([name, mode, p90], i) =>
+            actuals[i] ? [name, mode, p90, actuals[i]] : [name, mode, p90],
+          ),
+          k: Array.isArray(raw.k) ? raw.k : live.k,
+          bl: raw,
+          ph: planHistory,
+        };
+        return `#${bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)))}`;
+      }
+
+      function enterPlanView(index) {
+        if (index < 0 || index >= planHistory.length) return;
+        if (viewingPlanIndex == null) livePlanLabel = currentPlanOptionLabel();
+        const hash = archivedPlanHash(index);
+        const endISO = archivedPlanEndISO(index);
+        resetSimulationForPlanSwitch();
+        viewingPlanIndex = index;
+        viewAsOfISO = endISO;
+        holdLayoutHeightUntil(() => bootFromHash(loadFromHash(hash), { keepOutput: true }));
+      }
+
+      function exitPlanView() {
+        if (viewingPlanIndex == null) return;
+        resetSimulationForPlanSwitch();
+        viewingPlanIndex = null;
+        viewAsOfISO = null;
+        holdLayoutHeightUntil(() => bootFromHash(loadFromHash(), { keepOutput: true }));
+      }
+
+      // Switching plans clears and rebuilds the charts; hold the page height
+      // until they're back so the scroll position doesn't jump.
+      // A shorter plan keeps the held height until dropping it wouldn't move
+      // the viewport (i.e. the reader has scrolled up from the bottom).
+      let layoutHoldToken = 0;
+      let layoutHoldRelease = null;
+      function holdLayoutHeightUntil(run) {
+        const token = ++layoutHoldToken;
+        if (layoutHoldRelease) window.removeEventListener("scroll", layoutHoldRelease);
+        layoutHoldRelease = null;
+        const held = Math.max(
+          document.documentElement.scrollHeight,
+          parseFloat(document.body.style.minHeight) || 0,
+        );
+        document.body.style.minHeight = `${held}px`;
+        const shell = document.getElementById("app-shell");
+        const tryRelease = () => {
+          if (token !== layoutHoldToken) return;
+          const natural = shell.getBoundingClientRect().bottom + window.scrollY;
+          if (natural >= held || natural >= window.scrollY + window.innerHeight) {
+            document.body.style.minHeight = "";
+            window.removeEventListener("scroll", tryRelease);
+            if (layoutHoldRelease === tryRelease) layoutHoldRelease = null;
+          }
+        };
+        Promise.resolve()
+          .then(run)
+          .finally(() => {
+            requestAnimationFrame(() => {
+              if (token !== layoutHoldToken) return;
+              layoutHoldRelease = tryRelease;
+              window.addEventListener("scroll", tryRelease, { passive: true });
+              tryRelease();
+            });
+          });
+      }
+
+      function selectPlanVersion(value) {
+        if (value === "current") exitPlanView();
+        else if (value?.startsWith("plan-")) enterPlanView(Number(value.slice(5)));
       }
 
       let lastScheduleToggleId = null;
@@ -5309,8 +5898,10 @@
         const visibleMilestoneKeys = visibleWaterfallMilestoneKeys();
         const baselineByTask = lastResult?.byTask || byTask;
         const tracking = trackingScheduleState(readyTasks);
-        const finishedPrefix = tracking?.finished ?? 0;
         const hasRevision = Boolean(lastResult?.revisedByTask);
+        const forward = hasRevision ? forwardPlanState(readyTasks) : null;
+        const finishedPrefix = forward?.finished ?? 0;
+        const savedDays = baselineTaskDays(readyTasks.length);
         let bestCum = 0;
         let worstCum = 0;
         byTask.forEach((entry, index) => {
@@ -5325,16 +5916,16 @@
           const rowTitle =
             byTask.length > 1 && isFinal ? `${name} (Total)` : name;
           const isCompleted = Boolean(tracking) && Boolean(task.actualFinish);
-          const isRemainingRevised = hasRevision && index >= finishedPrefix;
+          const isRemainingRevised = Boolean(forward) && index >= finishedPrefix;
 
           let revisedBestCum = bestCum;
           let revisedWorstCum = worstCum;
-          if (isRemainingRevised && tracking) {
-            revisedBestCum = tracking.actualChainDays;
-            revisedWorstCum = tracking.actualChainDays;
-            for (let j = tracking.finished; j <= index; j++) {
-              revisedBestCum += estimateToBusinessDays(readyTasks[j].mode);
-              revisedWorstCum += estimateToBusinessDays(readyTasks[j].p90);
+          if (isRemainingRevised) {
+            revisedBestCum = forward.anchorDays;
+            revisedWorstCum = forward.anchorDays;
+            for (let j = forward.finished; j <= index; j++) {
+              revisedBestCum += liveBestDays(forward, readyTasks, j);
+              revisedWorstCum += liveWorstDays(forward, readyTasks, j);
             }
           }
           const sliceDays = {
@@ -5344,7 +5935,7 @@
             p90: entry.p90,
             worst: revisedWorstCum,
           };
-          const resumeISO = isRemainingRevised ? tracking?.resumeISO : null;
+          const resumeISO = isRemainingRevised ? forward.resumeISO : null;
           const milestoneX = (key, workDays) => {
             if (
               resumeISO &&
@@ -5393,13 +5984,17 @@
             if (planKey) {
               const origDays = isFinal
                 ? lockedBaseline.commitDays
-                : planKey === "p70"
-                  ? baselineEntry.p70
-                  : planKey === "p90"
-                    ? baselineEntry.p90
-                    : planKey === "worst"
-                      ? worstCum
-                      : bestCum;
+                : savedDays
+                  ? planKey === "worst"
+                    ? savedDays.taskWorst[index]
+                    : savedDays.taskPlan?.[index] ?? savedDays.taskBest[index]
+                  : planKey === "p70"
+                    ? baselineEntry.p70
+                    : planKey === "p90"
+                      ? baselineEntry.p90
+                      : planKey === "worst"
+                        ? worstCum
+                        : bestCum;
               const origX = scheduleBoundary(origDays);
               const revisedX = byKey[planKey]?.x;
               let deltaLabel = "";
@@ -5551,9 +6146,154 @@
       }
 
       function clearScheduleCharts() {
+        cancelScheduleFit();
         for (const chart of scheduleCharts) chart.destroy();
         scheduleCharts = [];
         scheduleRowsEl.replaceChildren();
+        scheduleShownXMax = null;
+        scheduleTransitionPending = false;
+      }
+
+      // Rows keep their Chart instance across redraws (matched by row key) so a
+      // plan switch can animate bars and annotations from where they were.
+      const scheduleTagLeaderPlugin = {
+        id: "diagonalTagLeaders",
+        afterDatasetsDraw(chart) {
+          const leaders = chart.canvas.$tagLeaders;
+          if (!leaders?.length) return;
+          const anim = chart.canvas.$leaderAnim;
+          let ease = 1;
+          if (anim) {
+            const t = Math.min(1, (performance.now() - anim.start) / anim.duration);
+            ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            if (t >= 1) chart.canvas.$leaderAnim = null;
+          }
+          for (const cfg of leaders) {
+            const from = anim?.from.get(cfg.key);
+            const anchorX =
+              Number.isFinite(from) && ease < 1
+                ? from + (cfg.anchorX - from) * ease
+                : cfg.anchorX;
+            drawDiagonalTagLeader(chart, cfg, anchorX);
+          }
+        },
+      };
+
+      function cancelScheduleFit() {
+        if (scheduleFitTimer != null) clearTimeout(scheduleFitTimer);
+        if (scheduleFitFrame != null) cancelAnimationFrame(scheduleFitFrame);
+        scheduleFitTimer = null;
+        scheduleFitFrame = null;
+      }
+
+      function scheduleRowKey(kind, taskId = null) {
+        if (kind !== "task") return kind;
+        return `task-${scheduleTaskIndexById.get(taskId) ?? taskId}`;
+      }
+
+      function beginScheduleRows(readyTasks, animate) {
+        scheduleTaskIndexById = new Map(readyTasks.map((task, i) => [task.id, i]));
+        scheduleRowPool = new Map();
+        for (const chart of scheduleCharts) {
+          if (chart.$rowKey) scheduleRowPool.set(chart.$rowKey, chart);
+          else chart.destroy();
+        }
+        scheduleCharts = [];
+        scheduleRowAnimate = animate;
+        scheduleRowsEl.replaceChildren();
+      }
+
+      function endScheduleRows() {
+        for (const chart of scheduleRowPool?.values() ?? []) chart.destroy();
+        scheduleRowPool = null;
+        scheduleRowAnimate = false;
+      }
+
+      function takeScheduleRowShell(key) {
+        const chart = scheduleRowPool?.get(key) ?? null;
+        if (chart) {
+          scheduleRowPool.delete(key);
+          const wrap = chart.canvas.parentElement;
+          wrap.className = "";
+          wrap.style.height = "";
+          return { wrap, canvas: chart.canvas, chart };
+        }
+        const wrap = document.createElement("div");
+        const canvas = document.createElement("canvas");
+        wrap.append(canvas);
+        return { wrap, canvas, chart: null };
+      }
+
+      function syncChartDatasets(target, source) {
+        const previous = target.datasets || [];
+        target.labels = source.labels;
+        target.datasets = source.datasets.map((dataset, i) => {
+          const prev = previous[i];
+          if (!prev || prev.type !== dataset.type) return dataset;
+          for (const key of Object.keys(prev)) {
+            if (!(key in dataset)) delete prev[key];
+          }
+          return Object.assign(prev, dataset);
+        });
+      }
+
+      function mountScheduleChart(key, shell, config, tagLeaders = []) {
+        const { canvas } = shell;
+        let chart = shell.chart;
+        if (chart && chart.config.type !== config.type) {
+          chart.destroy();
+          chart = null;
+        }
+        const previousLeaders = canvas.$tagLeaders || [];
+        canvas.$tagLeaders = tagLeaders;
+        canvas.$leaderAnim = null;
+        if (!chart) {
+          chart = new Chart(canvas, { ...config, plugins: [scheduleTagLeaderPlugin] });
+        } else {
+          const animate = scheduleRowAnimate;
+          if (animate) {
+            config.options.animation = {
+              duration: SCHEDULE_MOVE_MS,
+              easing: "easeInOutCubic",
+            };
+            canvas.$leaderAnim = {
+              start: performance.now(),
+              duration: SCHEDULE_MOVE_MS,
+              from: new Map(previousLeaders.map((cfg) => [cfg.key, cfg.anchorX])),
+            };
+          }
+          syncChartDatasets(chart.config.data, config.data);
+          chart.options = config.options;
+          chart.update(animate ? undefined : "none");
+        }
+        chart.$rowKey = key;
+        scheduleCharts.push(chart);
+        return chart;
+      }
+
+      function tweenScheduleXMax(fromXMax, toXMax, done) {
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / SCHEDULE_FIT_MS);
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const value = fromXMax + (toXMax - fromXMax) * ease;
+          scheduleShownXMax = value;
+          for (const chart of scheduleCharts) {
+            const scales = chart.options.scales;
+            if (scales?.x) scales.x.max = value;
+            if (scales?.xDate) scales.xDate.max = value;
+            const axisLine = chart.config.type === "line" ? chart.data.datasets[0] : null;
+            if (axisLine?.data?.[1]) axisLine.data[1].x = value;
+            chart.update("none");
+          }
+          if (t < 1) {
+            scheduleFitFrame = requestAnimationFrame(step);
+          } else {
+            scheduleFitFrame = null;
+            done();
+          }
+        };
+        scheduleFitFrame = requestAnimationFrame(step);
       }
 
       function scheduleBoundary(businessDays) {
@@ -5584,6 +6324,31 @@
         if (rounded > 0.049) return "rgb(185 28 28)";
         if (rounded < -0.049) return "rgb(5 150 105)";
         return "rgb(100 116 139)";
+      }
+
+      // Inverse standard normal CDF (Acklam's rational approximation).
+      function inverseNormalCdf(p) {
+        if (!(p > 0)) return -Infinity;
+        if (!(p < 1)) return Infinity;
+        const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+        const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+        const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+        const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+        const low = 0.02425;
+        if (p < low) {
+          const q = Math.sqrt(-2 * Math.log(p));
+          return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+        }
+        if (p > 1 - low) {
+          const q = Math.sqrt(-2 * Math.log(1 - p));
+          return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+        }
+        const q = p - 0.5;
+        const r = q * q;
+        return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+          (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
       }
 
       // Standard normal CDF via Abramowitz & Stegun 7.1.26 erf approximation.
@@ -5673,11 +6438,11 @@
 
       // True 45° tag leader: diagonal from the anchor to the label's near edge.
       // Label sits to the side of the endpoint — no horizontal shelf/underline.
-      function drawDiagonalTagLeader(chart, cfg) {
-        if (!cfg || !Number.isFinite(cfg.anchorX)) return;
+      function drawDiagonalTagLeader(chart, cfg, anchorX = cfg?.anchorX) {
+        if (!cfg || !Number.isFinite(anchorX)) return;
         const xScale = chart.scales?.x;
         if (!xScale) return;
-        const ax = xScale.getPixelForValue(cfg.anchorX);
+        const ax = xScale.getPixelForValue(anchorX);
         let ay;
         if (Number.isFinite(cfg.anchorYValue) && chart.scales?.y) {
           ay = chart.scales.y.getPixelForValue(cfg.anchorYValue);
@@ -5823,6 +6588,7 @@
           callout: { display: false },
         };
         tagLeaders.push({
+          key,
           anchorX,
           anchorLift: lift,
           xAdjust,
@@ -5942,13 +6708,12 @@
         scales.x.beforeFit = unlockAxisHeight;
         scales.xDate.beforeFit = unlockAxisHeight;
         const label = labelEl ?? document.createElement("div");
-        const wrap = document.createElement("div");
+        const rowKey = scheduleRowKey(`axis-${axis}`);
+        const shell = takeScheduleRowShell(rowKey);
+        const { wrap } = shell;
         wrap.className = "h-16";
-        const canvas = document.createElement("canvas");
-        wrap.append(canvas);
         scheduleRowsEl.append(label, wrap);
-        scheduleCharts.push(
-          new Chart(canvas, {
+        mountScheduleChart(rowKey, shell, {
             type: "line",
             data: { datasets: [dummyAxisLine(axis === "date" ? "xDate" : "x", xMax)] },
             options: {
@@ -5979,8 +6744,7 @@
                 },
               },
             },
-          }),
-        );
+          });
       }
 
       function scheduleAllLabel(readyTasks, selectedCount) {
@@ -6554,7 +7318,9 @@
           labelEl = scheduleTaskLabel(name, taskId, taskColor);
           labelEl.classList.add("self-end", "h-8");
         }
-        const wrap = document.createElement("div");
+        const rowKey = scheduleRowKey(isBuffer ? "buffer" : "task", taskId);
+        const shell = takeScheduleRowShell(rowKey);
+        const { wrap } = shell;
         const baseRowH = 32;
         wrap.className =
           hasPoints ||
@@ -6564,8 +7330,6 @@
           hasPlanningDateTag
             ? ""
             : "h-8";
-        const canvas = document.createElement("canvas");
-        wrap.append(canvas);
         scheduleRowsEl.append(labelEl, wrap);
 
         let topPad = 0;
@@ -7202,21 +7966,11 @@
             });
           }
         }
-        scheduleCharts.push(
-          new Chart(canvas, {
+        mountScheduleChart(
+          rowKey,
+          shell,
+          {
             type: "bar",
-            plugins: tagLeaders.length
-              ? [
-                  {
-                    id: "diagonalTagLeaders",
-                    afterDatasetsDraw(chart) {
-                      for (const cfg of tagLeaders) {
-                        drawDiagonalTagLeader(chart, cfg);
-                      }
-                    },
-                  },
-                ]
-              : [],
             data: {
               labels: [name],
               datasets,
@@ -7277,15 +8031,47 @@
               },
               scales: { ...scales, y: { display: false } },
             },
-          }),
+          },
+          tagLeaders,
         );
       }
 
+      // On a plan switch the new plan first animates in at the previous scale,
+      // then the axis eases to fit it.
       function drawSchedule(readyTasks, overall, xMax, byTask = []) {
         if (typeof Chart === "undefined" || readyTasks.length === 0) return;
-        clearScheduleCharts();
+        cancelScheduleFit();
+        const transition =
+          scheduleTransitionPending && scheduleCharts.length > 0 && scheduleShownXMax != null;
+        scheduleTransitionPending = false;
+        const shownXMax = transition ? scheduleShownXMax : xMax;
+        beginScheduleRows(readyTasks, transition);
+        try {
+          drawScheduleRows(readyTasks, overall, shownXMax, byTask);
+        } finally {
+          endScheduleRows();
+        }
+        scheduleShownXMax = shownXMax;
+        if (transition && Math.abs(shownXMax - xMax) > 0.01) {
+          scheduleFitTimer = setTimeout(() => {
+            scheduleFitTimer = null;
+            tweenScheduleXMax(shownXMax, xMax, () =>
+              drawSchedule(readyTasks, overall, xMax, byTask),
+            );
+          }, SCHEDULE_MOVE_MS);
+        }
+      }
+
+      function drawScheduleRows(readyTasks, overall, xMax, byTask) {
         syncPlanningMethodVisibility();
 
+        const tracking = trackingScheduleState(readyTasks);
+        // Untracked rows chain estimates from the start date, so they read the
+        // from-start forecast rather than entries revised from the resume date.
+        if (!tracking && lastResult?.revisedByTask && byTask === lastResult.revisedByTask) {
+          byTask = lastResult.byTask;
+          overall = byTask[byTask.length - 1];
+        }
         const selectedIndices = selectedScheduleIndices(readyTasks);
         const selectedIndexSet = new Set(selectedIndices);
         const hasSelectedRows = selectedIndices.length > 0;
@@ -7293,7 +8079,6 @@
         const hasBufferTarget = bufferTarget !== null;
         const showRainbow = rainbowBuffer && hasBufferTarget;
         const targetLabel = bufferTargetLabel();
-        const tracking = trackingScheduleState(readyTasks);
         addScheduleAxisRow(xMax, "date", scheduleAllLabel(readyTasks, selectedIndices.length));
 
         let chainDays = 0;
@@ -7301,16 +8086,15 @@
         const doneColor = "rgb(37 99 235 / 0.85)";
 
         if (tracking) {
-          let planCursor = 0;
           // Through the frontier: finished tasks (any with actualFinish) draw blue
           // actual bars; unfinished gaps keep planned placement and stay incomplete.
           for (let i = 0; i < tracking.finished; i++) {
             const task = readyTasks[i];
             const plannedBest = estimateToBusinessDays(task.mode);
-            const plannedStartDays = planCursor;
-            const planFrom = scheduleBoundary(planCursor);
-            planCursor += plannedBest;
-            const planTo = scheduleBoundary(planCursor);
+            const span = baselinePlanSpan(i, readyTasks);
+            const plannedStartDays = span.startDays;
+            const planFrom = scheduleBoundary(span.startDays);
+            const planTo = scheduleBoundary(span.endDays);
             const name = task.name.trim() || "Untitled task";
 
             if (!task.actualFinish) {
@@ -7321,7 +8105,7 @@
                 plannedBest,
                 barColor,
                 xMax,
-                formatAxisDate(dateForWorkingDays(startDate, planCursor)),
+                formatAxisDate(dateForWorkingDays(startDate, span.endDays)),
                 task.id,
                 null,
                 {
@@ -7422,15 +8206,15 @@
           chainDays = tracking.actualChainDays;
           for (let i = tracking.finished; i < readyTasks.length; i++) {
             const task = readyTasks[i];
-            const best = estimateToBusinessDays(task.mode);
+            const best = liveBestDays(tracking, readyTasks, i);
             const liveStartDays = chainDays;
-            const plannedStartDays = planCursor;
+            const span = baselinePlanSpan(i, readyTasks);
+            const plannedStartDays = span.startDays;
             const from = scheduleBoundary(liveStartDays);
             const name = task.name.trim() || "Untitled task";
             const workTo = scheduleBoundary((chainDays += best));
-            const planFrom = scheduleBoundary(planCursor);
-            planCursor += best;
-            const planTo = scheduleBoundary(planCursor);
+            const planFrom = scheduleBoundary(span.startDays);
+            const planTo = scheduleBoundary(span.endDays);
             const workEndDate = formatAxisDate(dateForWorkingDays(startDate, chainDays));
             const taskColor = showRainbow ? taskRainbowColor(i) : null;
             const startSlipDays = liveStartDays - plannedStartDays;
@@ -7463,7 +8247,7 @@
                   ? {
                       from: planFrom,
                       to: planTo,
-                      days: best,
+                      days: span.endDays - span.startDays,
                     }
                   : null,
                 comparison:
@@ -7861,7 +8645,7 @@
             if (resultsFresh && !simulating) updateSimControls();
           }, 1400);
         }
-        if (fromCache && !lastResult.taskHours && finishedTaskCount() > 0) {
+        if (fromCache && !lastResult.taskHours && forwardRevisionNeeded()) {
           void ensureTaskHoursForRevision();
         }
         return true;
@@ -7887,7 +8671,9 @@
           return;
         }
         clearConfirmStatusTimeout();
-        const hadOutput = resultsFresh && lastResult != null;
+        const quietRun = keepOutputForNextRun;
+        const hadOutput = (resultsFresh && lastResult != null) || quietRun;
+        keepOutputForNextRun = false;
         const simStartMs = performance.now();
         const token = ++simToken;
         simulating = true;
@@ -7899,7 +8685,7 @@
         }
         updateSimControls();
         simProgressLabelEl.textContent = "Running simulation…";
-        setSimProgress(true, hadOutput);
+        if (!quietRun) setSimProgress(true, hadOutput);
         updateSimProgress(0, runs);
         try {
           const result = await simulateRuns(ready, token, (done, total) => {
@@ -8058,7 +8844,7 @@
         row.setAttribute("role", "group");
         row.setAttribute(
           "aria-label",
-          `Locked estimate for ${task.name.trim() || "untitled task"}`,
+          `Baseline estimate for ${task.name.trim() || "untitled task"}`,
         );
         const low = document.createElement("span");
         low.className =
@@ -8088,9 +8874,80 @@
         return row;
       }
 
+      function beginReviseFinishedEstimate(id) {
+        estimateReviseIds.add(id);
+        render({ preserveOutput: true, focusEstimate: { id, which: "low" } });
+      }
+
+      function endReviseFinishedEstimate(id) {
+        estimateReviseIds.delete(id);
+        render({ preserveOutput: true });
+      }
+
+      function finishedOutcomeSummary(task, taskIndex) {
+        const wrap = document.createElement("div");
+        wrap.className = "estimate-row flex flex-wrap items-end gap-5";
+        wrap.setAttribute("role", "group");
+        const name = task.name.trim() || "untitled task";
+        wrap.setAttribute(
+          "aria-label",
+          `Finished outcome for ${name}`,
+        );
+
+        const metric = (label, value) => {
+          const col = document.createElement("div");
+          col.className = "flex min-w-[4.5rem] flex-col gap-0.5";
+          const lab = document.createElement("span");
+          lab.className = "text-[11px] font-medium text-slate-400";
+          lab.textContent = label;
+          const val = document.createElement("span");
+          val.className = "text-sm tabular-nums text-slate-800";
+          val.textContent = value;
+          col.append(lab, val);
+          return col;
+        };
+
+        const finish = parseISODate(task.actualFinish);
+        const actualDays = derivedActualEffortDays(taskIndex);
+        wrap.append(
+          metric("Estimate", baselineRangeText(task)),
+          metric("Actual", formatEffortDisplay(actualDays)),
+        );
+        if (replanBaseline != null) {
+          const col = document.createElement("label");
+          col.className = "flex flex-col gap-0.5";
+          const lab = document.createElement("span");
+          lab.className = "text-[11px] font-medium text-slate-400";
+          lab.textContent = "Finished";
+          const input = document.createElement("input");
+          input.type = "date";
+          input.value = task.actualFinish || "";
+          input.className = `rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-sm text-slate-900 outline-none focus:border-slate-400 ${focusRing}`;
+          input.addEventListener("change", (event) => setActualFinish(task.id, event.target.value));
+          col.append(lab, input);
+          wrap.append(col);
+        } else {
+          wrap.append(metric("Finished", finish ? formatAxisDate(finish) : "—"));
+        }
+
+        const revise = document.createElement("button");
+        revise.type = "button";
+        revise.textContent = "Revise estimates";
+        revise.className = `rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 ${focusRing}`;
+        revise.title = "Edit the likely–worst estimate for this finished task";
+        revise.addEventListener("click", () => beginReviseFinishedEstimate(task.id));
+        wrap.append(revise);
+        return wrap;
+      }
+
       function estimateGroup(task) {
         const locked = lockedBaseline != null;
         if (locked) return lockedEstimateDisplay(task);
+
+        const index = taskIndex(task.id);
+        if (task.actualFinish && !estimateReviseIds.has(task.id)) {
+          return finishedOutcomeSummary(task, index);
+        }
 
         const series = estimateDays();
         const low = task.mode;
@@ -8099,12 +8956,37 @@
         const hasRange =
           low != null && high != null && Math.abs(low - high) >= 1e-9;
         const row = document.createElement("div");
-        row.className = "estimate-row flex items-center gap-4";
+        row.className = "estimate-row flex min-w-0 flex-col gap-2";
         row.setAttribute("role", "group");
         row.setAttribute(
           "aria-label",
           `Estimate for ${task.name.trim() || "untitled task"}`,
         );
+
+        if (task.actualFinish && estimateReviseIds.has(task.id)) {
+          const note = document.createElement("div");
+          note.className = "flex flex-wrap items-center gap-2 text-[11px] text-slate-500";
+          const finish = parseISODate(task.actualFinish);
+          const actualDays = derivedActualEffortDays(index);
+          note.textContent = [
+            finish ? `Finished ${formatAxisDate(finish)}` : null,
+            actualDays != null ? `Actual ${formatEffortDisplay(actualDays)}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const done = document.createElement("button");
+          done.type = "button";
+          done.textContent = "Done revising";
+          done.className = `rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 ${focusRing}`;
+          done.addEventListener("click", () => endReviseFinishedEstimate(task.id));
+          const noteRow = document.createElement("div");
+          noteRow.className = "flex flex-wrap items-center justify-between gap-2";
+          noteRow.append(note, done);
+          row.append(noteRow);
+        }
+
+        const controls = document.createElement("div");
+        controls.className = "flex items-center gap-4";
 
         const track = document.createElement("div");
         track.className = "relative min-w-0 flex-1";
@@ -8161,7 +9043,20 @@
         }
 
         track.append(chips, carets);
-        row.append(boundInput(task, "low"), track, boundInput(task, "high"));
+        controls.append(boundInput(task, "low"), track, boundInput(task, "high"));
+        row.append(controls);
+        const previous = index > 0 ? tasks[index - 1] : null;
+        if (replanBaseline != null && !task.actualFinish && (index === 0 || previous?.actualFinish)) {
+          const actualRow = document.createElement("div");
+          actualRow.className = "flex items-center gap-2";
+          const label = document.createElement("span");
+          label.className = "text-[11px] font-medium text-slate-400";
+          label.textContent = "Record actual finish";
+          const control = makeActualFinishControl(task);
+          control.classList.remove("border-l", "pl-3");
+          actualRow.append(label, control);
+          row.append(actualRow);
+        }
         return row;
       }
 
@@ -8367,12 +9262,10 @@
         if (estimateBestISO && estimateWorstISO && estimateWorstISO < estimateBestISO) {
           estimateWorstISO = estimateBestISO;
         }
-        const liveBestISO = (info?.bestFinish || info?.origBestFinish)
-          ? formatISODate(info?.bestFinish || info?.origBestFinish)
-          : null;
-        let liveWorstISO = (info?.worstFinish || info?.origWorstFinish)
-          ? formatISODate(info?.worstFinish || info?.origWorstFinish)
-          : null;
+        const liveBest = info?.paceBestFinish || info?.bestFinish || info?.origBestFinish;
+        const liveWorst = info?.paceWorstFinish || info?.worstFinish || info?.origWorstFinish;
+        const liveBestISO = liveBest ? formatISODate(liveBest) : null;
+        let liveWorstISO = liveWorst ? formatISODate(liveWorst) : null;
         if (liveBestISO && liveWorstISO && liveWorstISO < liveBestISO) {
           liveWorstISO = liveBestISO;
         }
@@ -8396,25 +9289,35 @@
         };
 
         if (actualISO) {
-          if (estimateBestISO && actualISO < estimateBestISO) {
-            return tone(
-              "font-medium text-emerald-700",
+          const taskIndex = tasks.findIndex((item) => item.id === task?.id);
+          const effortDays = taskIndex >= 0 ? derivedActualEffortDays(taskIndex) : null;
+          const effort =
+            effortDays != null && Number.isFinite(effortDays)
+              ? formatEffortDisplay(effortDays)
+              : null;
+          const finished = (className, position, title) =>
+            tone(
+              className,
               "Finished",
+              effort ? `${position} (${effort})` : position,
+              effort ? `${title}, after ${effort} of effort` : title,
+            );
+          if (estimateBestISO && actualISO < estimateBestISO) {
+            return finished(
+              "font-medium text-emerald-700",
               "before best case",
               "Finished before the best case",
             );
           }
           if (estimateWorstISO && actualISO > estimateWorstISO) {
-            return tone(
+            return finished(
               "font-medium text-amber-800",
-              "Finished",
               "past worst case",
               "Finished after the worst case",
             );
           }
-          return tone(
+          return finished(
             "font-medium text-slate-700",
-            "Finished",
             "within estimate",
             "Finished within the estimate",
           );
@@ -8631,7 +9534,7 @@
         const text = baselineRangeText(task);
         el.textContent = text;
         const name = task.name.trim() || "task";
-        el.title = `Locked estimate for ${name}`;
+        el.title = `Baseline estimate for ${name}`;
         if (text !== "—") el.setAttribute("aria-label", `Estimate ${text}`);
         return el;
       }
@@ -8781,9 +9684,21 @@
         taskListEl.replaceChildren();
         ensureStarterTask();
         const tracking = lockedBaseline != null;
+        renderPlanVersionPickers();
         if (planLockedBannerEl) {
           planLockedBannerEl.classList.toggle("hidden", !tracking);
           planLockedBannerEl.classList.toggle("flex", tracking);
+        }
+        if (trackingBannerTitleEl) {
+          trackingBannerTitleEl.textContent = `Tracking to plan ${planHistory.length + 1}`;
+        }
+        const replanning = replanBaseline != null;
+        if (replanBannerEl) {
+          replanBannerEl.classList.toggle("hidden", !replanning);
+          replanBannerEl.classList.toggle("flex", replanning);
+        }
+        if (replanBannerTitleEl) {
+          replanBannerTitleEl.textContent = `Replanning plan ${planHistory.length + 1}`;
         }
         startDateEl.disabled = tracking;
         startDateEl.classList.toggle("cursor-not-allowed", tracking);
@@ -8813,7 +9728,9 @@
           const li = document.createElement("li");
           li.dataset.taskId = String(task.id);
           if (tracking) {
-            li.className = "grid items-center gap-x-3 px-4 py-3";
+            // Fits the tallest status / best-case stack so rows don't change
+            // height as dates and statuses change.
+            li.className = "grid min-h-[4.875rem] items-center gap-x-3 px-4 py-3";
             applyLockedTaskGrid(li);
           } else {
             clearLockedTaskGrid(li);
@@ -9147,32 +10064,25 @@
           refreshForecastCharts();
         }, 150);
       });
-      resimulateBtn.addEventListener("click", () => runSimulation());
+      resimulateBtn.addEventListener("click", () => void runSimulation());
       runsSliderEl.addEventListener("input", () => setRuns(runsSliderEl.value));
       lockPlanBtn.addEventListener("click", () => lockPlan());
-      unlockPlanBtn.addEventListener("click", () => requestUnlockPlan());
-      bannerUnlockBtn?.addEventListener("click", () => requestUnlockPlan());
+      unlockPlanBtn.addEventListener("click", () => startReplan());
+      bannerUnlockBtn?.addEventListener("click", () => startReplan());
+      cancelReplanBtn?.addEventListener("click", () => cancelReplan());
+      replanBannerCancelBtn?.addEventListener("click", () => cancelReplan());
       trackingMoreDatesBtn?.addEventListener("click", () => {
         if (lockedBaseline == null) return;
         showTrackingMoreDates = !showTrackingMoreDates;
         render({ preserveOutput: true });
         trackingMoreDatesBtn.focus();
       });
-      unlockConfirmCancelBtn?.addEventListener("click", () =>
-        setUnlockConfirmOpen(false),
-      );
-      unlockConfirmOkBtn?.addEventListener("click", () => unlockPlan());
-      unlockConfirmModalEl?.addEventListener("click", (event) => {
-        if (event.target === unlockConfirmModalEl) setUnlockConfirmOpen(false);
-      });
-      document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || !unlockConfirmOpen) return;
-        event.preventDefault();
-        setUnlockConfirmOpen(false);
-      });
+      for (const select of planVersionSelectEls) {
+        select.addEventListener("change", () => selectPlanVersion(select.value));
+      }
+      planVersionBackBtn?.addEventListener("click", () => exitPlanView());
       document.querySelector("main").addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
-        if (unlockConfirmOpen) return;
         if (event.target === event.currentTarget) return;
         event.preventDefault();
         const taskRow = event.target.closest?.("[data-task-id]");
@@ -9182,14 +10092,28 @@
         }
         event.target.blur();
       });
-      function bootFromHash(seeded) {
-        render(seeded ? { focusTaskId: tasks[0]?.id } : {});
-        if (restoreCachedSimulation()) return;
+      // keepOutput leaves the previous charts on screen (dimmed while a run is
+      // in flight) so switching plans doesn't collapse the page.
+      function bootFromHash(seeded, { keepOutput = false } = {}) {
+        render({
+          ...(seeded ? { focusTaskId: tasks[0]?.id } : {}),
+          preserveOutput: keepOutput,
+        });
+        if (restoreCachedSimulation()) return Promise.resolve();
         // Locked plans still show best-case dates without a cache hit; re-run
         // the simulation so plan targets and charts come back too.
-        if (lockedBaseline != null) void runSimulation();
+        if (lockedBaseline != null) {
+          keepOutputForNextRun = keepOutput;
+          return runSimulation();
+        }
+        if (keepOutput) invalidateOutput();
+        return Promise.resolve();
       }
       window.addEventListener("hashchange", () => {
+        if (viewingPlanIndex != null) {
+          exitPlanView();
+          return;
+        }
         bootFromHash(loadFromHash());
       });
       {
