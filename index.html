@@ -66,6 +66,39 @@
         animation: date-revise-flash 280ms ease-out both;
         animation-delay: var(--date-revise-delay, 0ms);
       }
+      @keyframes estimate-bars-enter {
+        from {
+          opacity: 0;
+          transform: translateY(0.35rem);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .estimate-bars-enter {
+        animation: estimate-bars-enter 280ms ease-out both;
+        animation-delay: var(--estimate-bars-delay, 0ms);
+      }
+      @keyframes estimate-gate-enter {
+        from {
+          opacity: 0;
+          transform: translateY(0.35rem);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .estimate-gate-enter {
+        animation: estimate-gate-enter 280ms ease-out both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .estimate-bars-enter,
+        .estimate-gate-enter {
+          animation: none;
+        }
+      }
       summary::-webkit-details-marker {
         display: none;
       }
@@ -419,24 +452,9 @@
 
         <div
           id="estimate-toolbar"
-          class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-100 px-4 py-2.5"
+          class="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 border-b border-slate-100 px-4 py-2.5"
         >
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-slate-500">Scale</span>
-            <span id="method-chips" class="flex gap-1.5" role="group" aria-label="Estimate scale">
-              <button type="button" data-method="fib" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Fibonacci</button>
-              <button type="button" data-method="lin" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Linear</button>
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-slate-500">Unit</span>
-            <span id="unit-chips" class="flex gap-1.5" role="group" aria-label="Estimate unit">
-              <button type="button" data-unit="h" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Hours</button>
-              <button type="button" data-unit="d" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Days</button>
-              <button type="button" data-unit="w" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Weeks</button>
-            </span>
-          </div>
-          <span data-estimate-settings class="relative ml-auto">
+          <span data-estimate-settings class="relative">
             <button
               id="estimate-settings-btn"
               type="button"
@@ -457,6 +475,21 @@
               hidden
             >
               <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Unit</span>
+                  <span id="unit-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Estimate unit">
+                    <button type="button" data-unit="h" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Hours</button>
+                    <button type="button" data-unit="d" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Days</button>
+                    <button type="button" data-unit="w" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Weeks</button>
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Scale</span>
+                  <span id="method-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Estimate scale">
+                    <button type="button" data-method="fib" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Fibonacci</button>
+                    <button type="button" data-method="lin" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Linear</button>
+                  </span>
+                </div>
                 <div class="flex flex-col gap-1.5">
                   <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Likely means</span>
                   <span id="low-chips" class="flex flex-wrap gap-1.5" role="group" aria-label="Likely-case statistic">
@@ -479,7 +512,7 @@
         <div id="task-table-scroll" class="overflow-x-auto">
           <div
             id="column-headers"
-            class="hidden grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
+            class="hidden grid items-center gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
           >
             <span class="flex items-center gap-2 border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700">
               Tasks
@@ -494,24 +527,26 @@
                 Baseline
               </span>
             </span>
-            <span class="estimate-row flex items-end gap-4">
-              <span
-                data-estimates-low-header
-                class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
-              >
-                Likely
-              </span>
-              <span class="relative min-w-0 flex-1">
+            <span data-estimates-header class="estimate-row">
+              <span data-estimates-ready class="hidden w-full items-center gap-4">
                 <span
-                  data-estimates-hint
-                  class="block text-[11px] font-normal leading-4 text-slate-500"
-                >Choose a likely, then a worst</span>
-              </span>
-              <span
-                data-estimates-high-header
-                class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
-              >
-                Worst
+                  data-estimates-low-header
+                  class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
+                >
+                  Likely
+                </span>
+                <span class="relative min-w-0 flex-1">
+                  <span
+                    data-estimates-hint
+                    class="block text-[11px] font-normal leading-4 text-slate-500"
+                  >Make a likely, then a worst case estimate</span>
+                </span>
+                <span
+                  data-estimates-high-header
+                  class="w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700"
+                >
+                  Worst
+                </span>
               </span>
             </span>
             <span data-actions-header class="w-10 border-l border-slate-100 pl-3">
@@ -519,7 +554,37 @@
             </span>
           </div>
 
-          <ul id="task-list" class="divide-y divide-slate-100"></ul>
+          <div id="task-body">
+            <ul id="task-list" class="divide-y divide-slate-100"></ul>
+            <div
+              id="unit-gate-panel"
+              class="hidden w-full items-center justify-center self-stretch px-2"
+              hidden
+            >
+              <div id="estimate-gate-stack" class="relative flex flex-col items-center">
+                <span
+                  id="estimate-gate-hint"
+                  class="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max -translate-x-1/2 text-center text-[11px] font-normal leading-4 text-slate-500"
+                >Choose hours, days, or weeks</span>
+                <span id="unit-gate-chips" class="flex gap-1.5" role="group" aria-label="Estimate unit">
+                  <button type="button" data-unit="h" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Hours</button>
+                  <button type="button" data-unit="d" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Days</button>
+                  <button type="button" data-unit="w" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Weeks</button>
+                </span>
+                <span
+                  id="scale-gate-chips"
+                  class="hidden gap-1.5"
+                  role="group"
+                  aria-label="Estimate scale"
+                  hidden
+                >
+                  <button type="button" data-method="fib" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Fibonacci</button>
+                  <button type="button" data-method="lin" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">Linear</button>
+                </span>
+              </div>
+            </div>
+            <div id="task-actions-col" class="hidden w-10 flex-col border-l border-slate-100 pl-3" hidden></div>
+          </div>
         </div>
 
         <div id="add-task-footer" class="border-t border-slate-100 px-4 py-3">
@@ -899,6 +964,9 @@
 
     <script>
       const taskListEl = document.getElementById("task-list");
+      const taskBodyEl = document.getElementById("task-body");
+      const unitGatePanelEl = document.getElementById("unit-gate-panel");
+      const taskActionsColEl = document.getElementById("task-actions-col");
       const startDateEl = document.getElementById("start-date");
       const calendarMenuBtnEl = document.getElementById("calendar-menu-btn");
       const calendarMenuEl = document.getElementById("calendar-menu");
@@ -1104,9 +1172,11 @@
       let weekends = DEFAULT_WEEKENDS;
       let federalHolidays = DEFAULT_FEDERAL_HOLIDAYS;
       let winterBreak = DEFAULT_WINTER_BREAK;
-      let estimateMethod = DEFAULT_METHOD;
+      // null until the user chooses Fibonacci / Linear (after unit, before estimates).
+      let estimateMethod = null;
       let planningMethod = DEFAULT_PLANNING_METHOD;
-      let estimateUnit = DEFAULT_UNIT;
+      // null until the user chooses Hours / Days / Weeks (required before estimates).
+      let estimateUnit = null;
       let lowKind = DEFAULT_LOW_KIND;
       let highTarget = DEFAULT_HIGH_TARGET;
       let bufferTarget = DEFAULT_BUFFER_TARGET;
@@ -1250,9 +1320,41 @@
         return ESTIMATE_UNITS.includes(unit) ? unit : DEFAULT_UNIT;
       }
 
+      function parseUnitOrNull(value) {
+        if (value == null || value === "") return null;
+        const unit = String(value);
+        return ESTIMATE_UNITS.includes(unit) ? unit : null;
+      }
+
+      function hasEstimateUnit() {
+        return estimateUnit != null;
+      }
+
       function parseMethod(value) {
         const method = String(value ?? DEFAULT_METHOD);
         return ESTIMATE_METHODS.includes(method) ? method : DEFAULT_METHOD;
+      }
+
+      function parseMethodOrNull(value) {
+        if (value == null || value === "") return null;
+        const method = String(value);
+        return ESTIMATE_METHODS.includes(method) ? method : null;
+      }
+
+      function hasEstimateMethod() {
+        return estimateMethod != null;
+      }
+
+      // Unit + scale must both be chosen before estimate bars appear.
+      function hasEstimateSetup() {
+        return hasEstimateUnit() && hasEstimateMethod();
+      }
+
+      // "unit" → "scale" → null (ready for estimate bars).
+      function estimateGateStep() {
+        if (!hasEstimateUnit()) return "unit";
+        if (!hasEstimateMethod()) return "scale";
+        return null;
       }
 
       function parsePlanningMethod(value) {
@@ -1272,7 +1374,7 @@
         return LOW_KINDS.includes(kind) ? kind : DEFAULT_LOW_KIND;
       }
 
-      function estimateDays(method = estimateMethod) {
+      function estimateDays(method = estimateMethod ?? DEFAULT_METHOD) {
         return method === "lin" ? LIN_DAYS : FIB_DAYS;
       }
 
@@ -1495,19 +1597,22 @@
       }
 
       function methodLabel(method = estimateMethod) {
+        if (method == null) return "";
         return method === "lin" ? "Linear" : "Fibonacci";
       }
 
       function unitLabel(unit = estimateUnit) {
         if (unit === "h") return "Hours";
         if (unit === "w") return "Weeks";
-        return "Days";
+        if (unit === "d") return "Days";
+        return "";
       }
 
       function unitMark(unit = estimateUnit) {
         if (unit === "h") return "h";
         if (unit === "w") return "w";
-        return "d";
+        if (unit === "d") return "d";
+        return "";
       }
 
       function lowLabel(kind = lowKind) {
@@ -1523,11 +1628,16 @@
         estimateSettingsBtnEl.disabled = locked;
         estimateSettingsBtnEl.classList.toggle("pointer-events-none", locked);
         estimateSettingsBtnEl.classList.toggle("opacity-60", locked);
-        estimateSettingsBtnEl.setAttribute(
-          "aria-label",
-          `Estimate settings, likely means ${lowLabel()}, worst means ${highLabel()}`,
-        );
-        estimateSettingsBtnEl.title = `Likely means ${lowLabel()} · Worst means ${highLabel()}`;
+        const summary = [
+          unitLabel() || null,
+          methodLabel(),
+          `Likely means ${lowLabel()}`,
+          `Worst means ${highLabel()}`,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        estimateSettingsBtnEl.setAttribute("aria-label", `Estimate settings, ${summary}`);
+        estimateSettingsBtnEl.title = summary;
       }
 
       function setEstimateSettingsOpen(open) {
@@ -1538,20 +1648,29 @@
       }
 
       function renderUnitChips() {
-        for (const btn of unitChipsEl.querySelectorAll("[data-unit]")) {
-          const selected = btn.getAttribute("data-unit") === estimateUnit;
-          btn.disabled = false;
-          btn.setAttribute("aria-pressed", String(selected));
-          btn.className = settingsChoiceClass(selected);
+        const roots = [unitChipsEl, document.getElementById("unit-gate-chips")].filter(Boolean);
+        for (const root of roots) {
+          for (const btn of root.querySelectorAll("[data-unit]")) {
+            const selected = btn.getAttribute("data-unit") === estimateUnit;
+            btn.disabled = false;
+            btn.setAttribute("aria-pressed", String(selected));
+            btn.className = settingsChoiceClass(selected);
+          }
         }
         renderEstimateSettingsLabel();
       }
 
       function renderMethodChips() {
-        for (const btn of methodChipsEl.querySelectorAll("[data-method]")) {
-          const selected = btn.getAttribute("data-method") === estimateMethod;
-          btn.setAttribute("aria-pressed", String(selected));
-          btn.className = settingsChoiceClass(selected);
+        const roots = [
+          methodChipsEl,
+          document.getElementById("scale-gate-chips"),
+        ].filter(Boolean);
+        for (const root of roots) {
+          for (const btn of root.querySelectorAll("[data-method]")) {
+            const selected = btn.getAttribute("data-method") === estimateMethod;
+            btn.setAttribute("aria-pressed", String(selected));
+            btn.className = settingsChoiceClass(selected);
+          }
         }
         document.documentElement.style.setProperty(
           "--estimate-row-w",
@@ -1562,11 +1681,15 @@
 
       function setEstimateMethod(next) {
         if (lockedBaseline != null) return;
-        const method = parseMethod(next);
+        const method = parseMethodOrNull(next) ?? parseMethod(next);
         if (method === estimateMethod) return;
+        const revealingEstimates = estimateMethod == null && hasEstimateUnit();
         estimateMethod = method;
         // Keep existing numbers; chip highlighting and switch policy TBD.
-        render({ preserveOutput: true });
+        render({
+          preserveOutput: true,
+          animateEstimates: revealingEstimates && !prefersReducedMotion(),
+        });
       }
 
       function planningMethodSelectedClass(selected) {
@@ -1613,11 +1736,15 @@
 
       function setEstimateUnit(next) {
         if (lockedBaseline != null) return;
-        const unit = parseUnit(next);
-        if (unit === estimateUnit) return;
+        const unit = parseUnitOrNull(next);
+        if (unit == null || unit === estimateUnit) return;
+        const revealingScale = estimateUnit == null && !hasEstimateMethod();
         estimateUnit = unit;
         invalidateOutput();
-        render({ preserveOutput: true });
+        render({
+          preserveOutput: true,
+          animateScaleGate: revealingScale && !prefersReducedMotion(),
+        });
       }
 
       function renderLowChips() {
@@ -1966,9 +2093,7 @@
           w: weekends ? 1 : 0,
           h: federalHolidays ? 1 : 0,
           b: winterBreak ? 1 : 0,
-          m: estimateMethod,
           pm: planningMethod,
-          u: estimateUnit,
           l: lowKind,
           p: highTarget,
           c: bufferTarget === null ? "off" : bufferTarget,
@@ -1985,6 +2110,8 @@
             .filter((item) => item.name.trim() || item.start || item.end)
             .map((item) => [item.name, item.start, item.end]),
         };
+        if (estimateMethod) payload.m = estimateMethod;
+        if (estimateUnit) payload.u = estimateUnit;
         const bl = encodeLockedBaseline(lockedBaseline);
         if (bl) payload.bl = bl;
         if (planHistory.length > 0) payload.ph = planHistory;
@@ -2004,9 +2131,9 @@
             weekends: DEFAULT_WEEKENDS,
             federalHolidays: DEFAULT_FEDERAL_HOLIDAYS,
             winterBreak: DEFAULT_WINTER_BREAK,
-            estimateMethod: DEFAULT_METHOD,
+            estimateMethod: null,
             planningMethod: DEFAULT_PLANNING_METHOD,
-            estimateUnit: DEFAULT_UNIT,
+            estimateUnit: null,
             lowKind: DEFAULT_LOW_KIND,
             highTarget: DEFAULT_HIGH_TARGET,
             bufferTarget: DEFAULT_BUFFER_TARGET,
@@ -2025,7 +2152,9 @@
           const json = new TextDecoder().decode(base64UrlToBytes(raw));
           const data = JSON.parse(json);
           if (!Array.isArray(data.t)) return null;
-          const estimateMethod = parseMethod(data.m);
+          const estimateMethod = Object.prototype.hasOwnProperty.call(data, "m")
+            ? parseMethodOrNull(data.m) ?? parseMethod(data.m)
+            : null;
           const planningMethod = parsePlanningMethod(data.pm);
           let records = null;
           if (data.v === 1) {
@@ -2070,7 +2199,9 @@
             winterBreak: parseFlag(data.b, DEFAULT_WINTER_BREAK),
             estimateMethod,
             planningMethod,
-            estimateUnit: parseUnit(data.u),
+            estimateUnit: Object.prototype.hasOwnProperty.call(data, "u")
+              ? parseUnitOrNull(data.u) ?? parseUnit(data.u)
+              : null,
             lowKind: parseLowKind(data.l),
             // Older hashes omitted `p` and meant P90; new empty state defaults to P95.
             highTarget: Object.prototype.hasOwnProperty.call(data, "p")
@@ -2110,9 +2241,10 @@
         return knownDates.some((item) => item.name.trim() || item.start || item.end);
       }
 
+      // Blank URL means defaults + no project content. hasStarted alone used to
+      // force a hash after the get-started flow was retired.
       function hasHashState() {
         return (
-          hasStarted ||
           hasTaskContent() ||
           hasKnownContent() ||
           runs !== DEFAULT_RUNS ||
@@ -2120,14 +2252,15 @@
           weekends !== DEFAULT_WEEKENDS ||
           federalHolidays !== DEFAULT_FEDERAL_HOLIDAYS ||
           winterBreak !== DEFAULT_WINTER_BREAK ||
-          estimateMethod !== DEFAULT_METHOD ||
+          estimateMethod != null ||
           planningMethod !== DEFAULT_PLANNING_METHOD ||
-          estimateUnit !== DEFAULT_UNIT ||
+          estimateUnit != null ||
           lowKind !== DEFAULT_LOW_KIND ||
           highTarget !== DEFAULT_HIGH_TARGET ||
           bufferTarget !== DEFAULT_BUFFER_TARGET ||
           lockedBaseline != null ||
-          replanBaseline != null
+          replanBaseline != null ||
+          planHistory.length > 0
         );
       }
 
@@ -2195,9 +2328,9 @@
           weekends = DEFAULT_WEEKENDS;
           federalHolidays = DEFAULT_FEDERAL_HOLIDAYS;
           winterBreak = DEFAULT_WINTER_BREAK;
-          estimateMethod = DEFAULT_METHOD;
+          estimateMethod = null;
           planningMethod = DEFAULT_PLANNING_METHOD;
-          estimateUnit = DEFAULT_UNIT;
+          estimateUnit = null;
           lowKind = DEFAULT_LOW_KIND;
           highTarget = DEFAULT_HIGH_TARGET;
           bufferTarget = DEFAULT_BUFFER_TARGET;
@@ -2577,7 +2710,7 @@
         consider(knownDatesSectionEl, showPlanner);
         consider(forecastBarEl, showPlanner);
 
-        if (!tracking && taskListEl) {
+        if (!tracking && taskListEl && hasEstimateSetup()) {
           const cols = "minmax(10rem,1fr) auto auto";
           for (const li of taskListEl.querySelectorAll(":scope > li")) {
             li.style.gridTemplateColumns = cols;
@@ -3511,19 +3644,24 @@
         const value = matchChip(days, series) ?? parseDay(days, series);
         if (value == null) return;
 
-        // While editing a real range, chips move only the active bound.
-        // Point estimates still use range logic so the second click can set high.
-        if (task.editBound === "low" && !isPointEstimate(task)) {
+        // While a real range is active and a bound field has focus, chips move
+        // only that bound. Empty / point estimates still use range logic so the
+        // second chip click can set high — and never steal focus back to the input.
+        const hasRealRange =
+          task.mode != null &&
+          task.p90 != null &&
+          Math.abs(task.mode - task.p90) >= 1e-9;
+        if (task.editBound === "low" && hasRealRange) {
           task.mode = value;
           orderBounds(task);
-          render({ focusEstimate: { id, which: "low" } });
+          render({ preserveOutput: true });
           return;
         }
-        if (task.editBound === "high" && !isPointEstimate(task)) {
+        if (task.editBound === "high" && hasRealRange) {
           task.p90 = value;
           orderBounds(task);
           task.editBound = "high";
-          render({ focusEstimate: { id, which: "high" } });
+          render({ preserveOutput: true });
           return;
         }
 
@@ -9632,6 +9770,101 @@
         el.style.minWidth = "";
       }
 
+      // Until unit + scale are chosen, names keep hairlines on the left and the
+      // estimate column is one shared, list-centered gate (no row rules through it).
+      function syncEstimateGatePanel({ animateScale = false } = {}) {
+        if (!unitGatePanelEl) return;
+        const step = estimateGateStep();
+        const stack = document.getElementById("estimate-gate-stack");
+        const hint = document.getElementById("estimate-gate-hint");
+        const unitChips = document.getElementById("unit-gate-chips");
+        const scaleChips = document.getElementById("scale-gate-chips");
+        if (hint) {
+          hint.textContent =
+            step === "scale"
+              ? "Set your estimation scale"
+              : "Choose hours, days, or weeks";
+        }
+        if (unitChips) {
+          const showUnit = step === "unit";
+          unitChips.hidden = !showUnit;
+          unitChips.classList.toggle("hidden", !showUnit);
+          unitChips.classList.toggle("flex", showUnit);
+        }
+        if (scaleChips) {
+          const showScale = step === "scale";
+          scaleChips.hidden = !showScale;
+          scaleChips.classList.toggle("hidden", !showScale);
+          scaleChips.classList.toggle("flex", showScale);
+        }
+        if (stack) {
+          stack.classList.remove("estimate-gate-enter");
+          if (animateScale && step === "scale") {
+            void stack.offsetWidth;
+            stack.classList.add("estimate-gate-enter");
+          }
+        }
+      }
+
+      function syncUnitGateBodyLayout(gateMode, { animateScale = false } = {}) {
+        if (!taskBodyEl || !unitGatePanelEl || !taskActionsColEl) return;
+        if (gateMode) {
+          taskBodyEl.className =
+            "grid items-stretch gap-x-6 px-4 [grid-template-columns:minmax(10rem,1fr)_minmax(0,1fr)_auto]";
+          taskListEl.className =
+            "col-start-1 divide-y divide-slate-100 border-r border-slate-100 pr-6";
+          unitGatePanelEl.hidden = false;
+          unitGatePanelEl.classList.remove("hidden");
+          unitGatePanelEl.classList.add("flex");
+          // Chips center on the task list; hint sits absolutely above so it
+          // does not push the buttons off the name-row midline.
+          unitGatePanelEl.className =
+            "col-start-2 row-start-1 flex w-full items-center justify-center self-stretch px-2";
+          syncEstimateGatePanel({ animateScale });
+          taskActionsColEl.hidden = false;
+          taskActionsColEl.classList.remove("hidden");
+          taskActionsColEl.classList.add("flex");
+          taskActionsColEl.className =
+            "col-start-3 row-start-1 flex w-10 flex-col self-stretch border-l border-slate-100 pl-3";
+        } else {
+          taskBodyEl.className = "";
+          taskListEl.className = "divide-y divide-slate-100";
+          unitGatePanelEl.hidden = true;
+          unitGatePanelEl.classList.add("hidden");
+          unitGatePanelEl.classList.remove("flex");
+          taskActionsColEl.hidden = true;
+          taskActionsColEl.classList.add("hidden");
+          taskActionsColEl.classList.remove("flex");
+          taskActionsColEl.replaceChildren();
+        }
+      }
+
+      function makeTaskDeleteButton(task) {
+        const taskHasContent = Boolean(
+          task.name.trim() || task.mode != null || task.p90 != null,
+        );
+        if (!(taskHasContent || tasks.length > 1)) return null;
+        const label = task.name.trim()
+          ? `Delete ${task.name}`
+          : "Delete untitled task";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.tabIndex = -1;
+        remove.setAttribute("aria-label", label);
+        remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
+        remove.append(trashIcon());
+        remove.addEventListener("click", () => deleteTask(task.id));
+        return remove;
+      }
+
+      function makeTaskDeleteActionCell(task) {
+        const cell = document.createElement("div");
+        cell.className = "flex min-h-[2.75rem] flex-1 items-center justify-center py-3";
+        const remove = makeTaskDeleteButton(task);
+        if (remove) cell.append(remove);
+        return cell;
+      }
+
       function renderTaskColumnHeaders(tracking) {
         if (tracking) {
           columnHeadersEl.className =
@@ -9639,8 +9872,10 @@
           applyLockedTaskGrid(columnHeadersEl);
         } else {
           clearLockedTaskGrid(columnHeadersEl);
-          columnHeadersEl.className =
-            "grid items-start gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]";
+          const setupReady = hasEstimateSetup();
+          columnHeadersEl.className = setupReady
+            ? "grid items-center gap-x-6 border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_auto_auto]"
+            : "grid items-center gap-x-6 px-4 py-2 text-xs font-medium text-slate-500 [grid-template-columns:minmax(10rem,1fr)_minmax(0,1fr)_auto]";
         }
 
         const tasksLabel = columnHeadersEl.children[0];
@@ -9657,8 +9892,12 @@
           "[data-estimates-high-header]",
         );
         const estimatesHint = estimatesHeader.querySelector("[data-estimates-hint]");
+        const estimatesReadyEl = estimatesHeader.querySelector("[data-estimates-ready]");
         const estimateToolbarEl = document.getElementById("estimate-toolbar");
-        if (estimateToolbarEl) estimateToolbarEl.classList.toggle("hidden", tracking);
+        const setupReady = hasEstimateSetup();
+        if (estimateToolbarEl) {
+          estimateToolbarEl.classList.toggle("hidden", tracking);
+        }
         for (const el of columnHeadersEl.querySelectorAll(
           "[data-actual-header],[data-dates-header],[data-effort-header],[data-tracking-header]",
         )) {
@@ -9705,9 +9944,15 @@
             insertTrackingHeader("Effort", { quiet: true });
           }
         } else {
+          // Keep the estimate column reserved; Likely/Worst only after unit+scale.
+          // Gate hint + chips live in the list-centered body panel.
           estimatesHeader.classList.remove("hidden");
-          estimatesHeader.className = "estimate-row flex items-end gap-4";
+          estimatesHeader.className = setupReady ? "estimate-row" : "min-w-0";
           estimatesHeader.style.width = "";
+          if (estimatesReadyEl) {
+            estimatesReadyEl.classList.toggle("hidden", !setupReady);
+            estimatesReadyEl.classList.toggle("flex", setupReady);
+          }
           const needsEstimateHint = !tasks.some(
             (task) =>
               task.mode != null &&
@@ -9725,8 +9970,8 @@
               "w-12 shrink-0 text-center text-sm font-medium leading-5 text-slate-700";
           }
           if (estimatesHint) {
-            if (needsEstimateHint) {
-              estimatesHint.textContent = "Choose a likely, then a worst";
+            if (setupReady && needsEstimateHint) {
+              estimatesHint.textContent = `Make a likely, then a worst case estimate in ${unitLabel().toLowerCase()}`;
               estimatesHint.classList.remove("hidden");
             } else {
               estimatesHint.textContent = "";
@@ -9735,9 +9980,18 @@
           }
         }
         if (tasksLabel) {
+          const setupReady = !tracking && hasEstimateSetup();
           tasksLabel.className = tracking
             ? "flex items-center gap-2 border-r border-slate-100 pr-3 text-sm font-medium leading-5 text-slate-700"
-            : "flex items-center gap-2 border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700";
+            : setupReady
+              ? "flex items-center gap-2 border-r border-slate-100 pr-6 text-sm font-medium leading-5 text-slate-700"
+              : "flex items-center gap-2 border-b border-r border-slate-100 py-2 pr-6 text-sm font-medium leading-5 text-slate-700";
+        }
+        if (actionsHeader && !tracking) {
+          const gating = !hasEstimateSetup();
+          actionsHeader.classList.toggle("border-b", gating);
+          actionsHeader.classList.toggle("border-slate-100", gating);
+          actionsHeader.classList.toggle("py-2", gating);
         }
       }
 
@@ -9751,6 +10005,8 @@
           focusAdd: shouldFocusAdd = false,
           preserveOutput = false,
           animateEnter = false,
+          animateEstimates = false,
+          animateScaleGate = false,
         } = options;
         syncGetStartedVisibility({ animateEnter });
         if (!hasStarted) {
@@ -9759,8 +10015,12 @@
           return;
         }
         taskListEl.replaceChildren();
+        if (taskActionsColEl) taskActionsColEl.replaceChildren();
         ensureStarterTask();
         const tracking = lockedBaseline != null;
+        const setupReady = hasEstimateSetup();
+        const estimateGateMode = !tracking && !setupReady;
+        syncUnitGateBodyLayout(estimateGateMode, { animateScale: animateScaleGate });
         renderPlanVersionPickers();
         if (planLockedBannerEl) {
           planLockedBannerEl.classList.toggle("hidden", !tracking);
@@ -9809,6 +10069,9 @@
             // height as dates and statuses change.
             li.className = "grid min-h-[4.875rem] items-center gap-x-3 px-4 py-3";
             applyLockedTaskGrid(li);
+          } else if (estimateGateMode) {
+            clearLockedTaskGrid(li);
+            li.className = "py-3";
           } else {
             clearLockedTaskGrid(li);
             li.className =
@@ -9821,7 +10084,9 @@
           const nameWrap = document.createElement("div");
           nameWrap.className = tracking
             ? "min-w-0 border-r border-slate-100 pr-3"
-            : "min-w-0 border-r border-slate-100 pr-6";
+            : estimateGateMode
+              ? "min-w-0"
+              : "min-w-0 border-r border-slate-100 pr-6";
 
           if (tracking) {
             const name = document.createElement("div");
@@ -9886,40 +10151,39 @@
               effort.title = "Working days from the start or previous finish to this actual";
               nodes.push(bestStart, effort);
             }
-          } else {
+          } else if (!estimateGateMode) {
             const estimates = document.createElement("div");
             estimates.dataset.guideEstimate = "1";
+            if (animateEstimates) {
+              estimates.classList.add("estimate-bars-enter");
+              estimates.style.setProperty(
+                "--estimate-bars-delay",
+                `${Math.min(taskIdx, 6) * 40}ms`,
+              );
+            }
             estimates.append(estimateGroup(task));
             nodes.push(estimates);
-          }
-
-          if (!tracking) {
             const actions = document.createElement("div");
             actions.dataset.guideActions = "1";
             actions.className =
               "flex w-10 items-center justify-center border-l border-slate-100 pl-3";
-            const taskHasContent = Boolean(
-              task.name.trim() || task.mode != null || task.p90 != null,
-            );
-            const showDelete = taskHasContent || tasks.length > 1;
-            if (showDelete) {
-              const label = task.name.trim()
-                ? `Delete ${task.name}`
-                : "Delete untitled task";
-              const remove = document.createElement("button");
-              remove.type = "button";
-              remove.tabIndex = -1;
-              remove.setAttribute("aria-label", label);
-              remove.className = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 ${focusRing}`;
-              remove.append(trashIcon());
-              remove.addEventListener("click", () => deleteTask(task.id));
-              actions.append(remove);
+            if (animateEstimates) {
+              actions.classList.add("estimate-bars-enter");
+              actions.style.setProperty(
+                "--estimate-bars-delay",
+                `${Math.min(taskIdx, 6) * 40}ms`,
+              );
             }
+            const remove = makeTaskDeleteButton(task);
+            if (remove) actions.append(remove);
             nodes.push(actions);
           }
 
           li.append(...nodes);
           taskListEl.append(li);
+          if (estimateGateMode && taskActionsColEl) {
+            taskActionsColEl.append(makeTaskDeleteActionCell(task));
+          }
         }
 
         renderUndo();
@@ -10061,10 +10325,12 @@
         setFederalHolidays(federalHolidaysToggleEl.checked),
       );
       winterBreakToggleEl.addEventListener("change", () => setWinterBreak(winterBreakToggleEl.checked));
-      methodChipsEl.addEventListener("click", (event) => {
+      function onMethodChipClick(event) {
         const btn = event.target.closest("[data-method]");
         if (btn) setEstimateMethod(btn.getAttribute("data-method"));
-      });
+      }
+      methodChipsEl.addEventListener("click", onMethodChipClick);
+      document.getElementById("scale-gate-chips")?.addEventListener("click", onMethodChipClick);
       planningMethodOptionsEl?.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-planning-method]");
         if (btn) setPlanningMethod(btn.getAttribute("data-planning-method"));
@@ -10094,10 +10360,12 @@
         setPlanningMethod(target.getAttribute("data-planning-method"));
         target.focus();
       });
-      unitChipsEl.addEventListener("click", (event) => {
+      function onUnitChipClick(event) {
         const btn = event.target.closest("[data-unit]");
         if (btn) setEstimateUnit(btn.getAttribute("data-unit"));
-      });
+      }
+      unitChipsEl.addEventListener("click", onUnitChipClick);
+      document.getElementById("unit-gate-chips")?.addEventListener("click", onUnitChipClick);
       lowChipsEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-low]");
         if (btn) setLowKind(btn.getAttribute("data-low"));
