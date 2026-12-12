@@ -1156,6 +1156,8 @@
       let showTrackingMoreDates = false;
       // Session-only: finished tasks stay estimate-locked until Revise is chosen.
       let estimateReviseIds = new Set();
+      // Session-only: finished tracking rows show the date until Revise is chosen.
+      let actualFinishReviseIds = new Set();
 
       function bytesToBase64Url(bytes) {
         let binary = "";
@@ -3038,13 +3040,14 @@
         if (task.actualFinish === next) return;
         task.actualFinish = next;
         if (!next) estimateReviseIds.delete(id);
+        // A chosen finish leaves revise mode; clearing keeps the edit controls open.
+        if (next) actualFinishReviseIds.delete(id);
+        else actualFinishReviseIds.add(id);
         const index = taskIndex(id);
-        const finishInput = taskListEl.querySelector(
-          `[data-task-id="${id}"] [data-actual-finish]`,
+        const control = taskListEl.querySelector(
+          `[data-task-id="${id}"] [data-actual-control]`,
         );
-        if (finishInput && finishInput.value !== (next || "")) {
-          finishInput.value = next || "";
-        }
+        if (control) fillActualFinishControl(control, task);
         if (index >= 0) refreshActualEffortDisplays(index);
         writeHash();
         renderWorkflowRail();
@@ -4939,6 +4942,7 @@
         simSeed = snapshot.seed;
         showTrackingMoreDates = false;
         estimateReviseIds = new Set();
+        actualFinishReviseIds = new Set();
         const focusId = firstOpenActualTaskId();
         writeHash();
         render({ preserveOutput: true, focusActualId: focusId });
@@ -4957,6 +4961,7 @@
         replanBaseline = lockedBaseline;
         lockedBaseline = null;
         estimateReviseIds = new Set();
+        actualFinishReviseIds = new Set();
         showTrackingMoreDates = false;
         invalidateOutput();
         writeHash();
@@ -4996,6 +5001,7 @@
         lockedBaseline = baseline;
         simSeed = baseline.seed;
         estimateReviseIds = new Set();
+        actualFinishReviseIds = new Set();
         invalidateOutput();
         startDateEl.value = startDate;
         renderCalendarToggles();
@@ -9379,7 +9385,8 @@
           if (statusEl) fillTrackingStatus(statusEl, task, byId.get(task.id));
           const baselineEl = li.querySelector("[data-baseline-range]");
           if (baselineEl) fillBaselineCell(baselineEl, task);
-          syncActualQuickButtons(li, task.actualFinish);
+          const actualEl = li.querySelector("[data-actual-control]");
+          if (actualEl) fillActualFinishControl(actualEl, task);
         }
       }
 
@@ -9408,8 +9415,37 @@
 
       function makeActualFinishControl(task) {
         const wrap = document.createElement("div");
-        wrap.className = "flex min-w-0 items-center gap-1 border-l border-slate-100 pl-3";
         wrap.dataset.actualControl = "1";
+        fillActualFinishControl(wrap, task);
+        return wrap;
+      }
+
+      function fillActualFinishControl(wrap, task, { focusFinish = false } = {}) {
+        const revising =
+          Boolean(task.actualFinish) && actualFinishReviseIds.has(task.id);
+        const showEditor = !task.actualFinish || revising;
+        wrap.replaceChildren();
+        wrap.className = showEditor
+          ? "flex min-w-0 items-center gap-1 border-l border-slate-100 pl-3"
+          : "flex min-w-0 items-center gap-2 border-l border-slate-100 pl-3";
+
+        if (!showEditor) {
+          // Date already appears under Best case finish as "actual".
+          const revise = document.createElement("button");
+          revise.type = "button";
+          revise.textContent = "Revise";
+          revise.className = actualQuickButtonClass(false);
+          revise.title = task.name.trim()
+            ? `Revise finish date for ${task.name.trim()}`
+            : "Revise finish date";
+          revise.setAttribute("aria-label", revise.title);
+          revise.addEventListener("click", () => {
+            actualFinishReviseIds.add(task.id);
+            fillActualFinishControl(wrap, task, { focusFinish: true });
+          });
+          wrap.append(revise);
+          return;
+        }
 
         const todayBtn = document.createElement("button");
         todayBtn.type = "button";
@@ -9442,8 +9478,31 @@
         });
 
         wrap.append(todayBtn, yesterdayBtn, finish);
+        if (revising) {
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.textContent = "Done";
+          cancel.className = actualQuickButtonClass(false);
+          cancel.title = "Keep this finish date";
+          cancel.addEventListener("click", () => {
+            actualFinishReviseIds.delete(task.id);
+            fillActualFinishControl(wrap, task);
+          });
+          wrap.append(cancel);
+        }
         syncActualQuickButtons(wrap, task.actualFinish);
-        return wrap;
+        if (focusFinish) {
+          requestAnimationFrame(() => {
+            finish.focus();
+            if (typeof finish.showPicker === "function") {
+              try {
+                finish.showPicker();
+              } catch {
+                // showPicker can reject when the input is not transiently activated.
+              }
+            }
+          });
+        }
       }
 
       function fillBestCasePlanCell(wrap, info, task, { animate = false, delayMs = 0 } = {}) {
